@@ -142,7 +142,9 @@ window.QFLive = (function(){
     }).join('');
     const T = (o.members || []).find(m => m.n === 'T'), tLast = latest.T;
     const dealer = `<div class="qft-seat dealer${T && T.on ? ' on' : ''}" style="left:50%;top:6.5%"><div class="qft-who">${av('T', '선생님', 34)}<div><b>선생님</b><small>${esc(STATUS[room.status] || '')}</small></div></div>${tLast ? `<div class="qft-bub"><i>📣</i>${esc(cut(tLast.x, 50))}</div>` : ''}</div>`;
-    const cards = list.filter(it => ['q', 'pick', 'next'].includes(it.k)).sort((a, b) => b.likes - a.likes || b.id - a.id).slice(0, 4);
+    // 같은 글(질문을 골라 선정 질문이 된 것 등)은 카드 한 장만
+    const seen = new Set(), cards = list.filter(it => ['q', 'pick', 'next'].includes(it.k)).sort((a, b) => b.likes - a.likes || (b.k === 'pick') - (a.k === 'pick') || b.id - a.id)
+      .filter(it => { const k = it.x.replace(/\s+/g, ''); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4);
     const ps = o.passage, sec = elapsed(room, o.offset), st = room.startAt ? stage(sec / 60, room.mode) : null;
     return `<div class="qft">
       <div class="qft-felt"><div class="qft-center">
