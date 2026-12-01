@@ -1515,7 +1515,7 @@ function liveItems(){
   r.next.forEach(n => { out['next:' + n.id] = { k:'next', x:n.text, s:pickQ(n.from) ? `Q${n.from + 1}. ${pickQ(n.from)}` : '' }; });
   return out;
 }
-// 다 쓰고 손을 뗀 것(두 번 연속 같은 내용)만 보낸다 — 쓰는 도중의 글자는 안 보낸다
+// 다 쓰고 손을 뗀 것(3초 동안 그대로인 내용)만 보낸다 — 쓰는 도중의 글자는 안 보낸다
 function liveCollect(){
   const r = R(), posts = [];
   const shareOk = $('lvAuto').checked && (!liveActive() || r.liveRid === LIVE.room.rid);
@@ -1524,7 +1524,9 @@ function liveCollect(){
     Object.entries(items).forEach(([key, it]) => {
       const v = it.x + '\u0001' + it.s;
       if(sh[key] === v){ delete LIVE.pending[key]; return; }
-      if(LIVE.pending[key] === v) posts.push(Object.assign({ key, _v:v }, it)); else LIVE.pending[key] = v;
+      const pd = LIVE.pending[key];
+      if(pd && pd.v === v && Date.now() - pd.t >= 2500) posts.push(Object.assign({ key, _v:v }, it));
+      else { if(!pd || pd.v !== v) LIVE.pending[key] = { v, t:Date.now() }; LIVE.soon = true; }   // 3초 동안 그대로면 다음에 보낸다
     });
     Object.keys(sh).forEach(key => { if(!items[key]) posts.push({ k:'del', key, _v:null }); });
   }
@@ -1534,7 +1536,14 @@ function liveStage(){
   const r = R();
   return { no:+passageNo(r.passage) || 0, kw:r.kws.filter(k => k.w.trim()).length, q:r.qs.length, pick:[0, 1].filter(i => pickQ(i)).length, sheet:!!r.sheetAt, ans:r.inq.filter(x => x.answer.trim()).length, next:r.next.length, ref:len(r.ref.a) + len(r.ref.b) + len(r.ref.c) };
 }
-function liveSchedule(ms){ clearTimeout(LIVE.timer); if(LIVE.on) LIVE.timer = setTimeout(livePoll, ms != null ? ms : document.hidden ? 20000 : 5000); }
+function liveSchedule(ms){
+  clearTimeout(LIVE.timer); if(!LIVE.on) return;
+  ms = ms != null ? ms : LIVE.soon ? 3000 : document.hidden ? 20000 : 5000; LIVE.soon = false;
+  LIVE.due = Date.now() + ms; LIVE.timer = setTimeout(livePoll, ms);
+}
+// 무언가 쓰면 3초 뒤에 한 번 확인한다 (그때 그대로면 보내기 준비 → 다음 확인에 보냄)
+function liveNudge(){ if(LIVE.on && !LIVE.busy && LIVE.due - Date.now() > 3000) liveSchedule(3000); }
+['input', 'change', 'click'].forEach(t => document.addEventListener(t, liveNudge));
 async function livePoll(){
   if(!LOGIN || !LIVE.on) return;
   if(LIVE.busy){ liveSchedule(1500); return; }
