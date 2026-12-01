@@ -2,9 +2,9 @@
 // 원래 KISPP 과학실(프놈펜한국국제학교)에서 만든 워크시트를 이 사이트로 가져와 쓰고 있어요.
 window.KISPP_CONFIG = {
   // ▣ 학생 워크시트 답안을 받을 구글 Apps Script 웹 앱 주소
-  //   이 사이트의 다른 워크시트(중1 g1/, 혈액의 구성 등)와 같은 스프레드시트 웹 앱(저장소 루트의 code.gs)을 씁니다.
+  //   아화중_중2_워크시트 스프레드시트의 웹 앱(저장소 루트의 code-grade.gs)으로 보내요.
   //   제출하면 워크시트 제목 이름의 탭에 한 줄씩 쌓입니다.
-  SUBMIT_URL: "https://script.google.com/macros/s/AKfycbyGI9pOFAtmqsAjjA-jC0tQgg6jcJwzb1N0ZQw9JcZ9p_52RJOIROQr50nhqToK_X6t5Q/exec",
+  SUBMIT_URL: "https://script.google.com/macros/s/AKfycbwSwS4qcP-m9l-iTmlXxVM9t3qbay9yeuJ92pKvAMG-kUvxqINIzx3fDG3_Fr6s7gaX/exec",
   GRADE_TAB: "중2",
 
   // ⑧ 별과 우주 워크시트는 답안을 JSON({ form, stuClass, stuNumber, name, '점수':'3/5', ... })으로 만들어요.

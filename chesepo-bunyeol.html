@@ -317,7 +317,13 @@
   다른 워크시트와 마찬가지로 worksheet 값으로 시트 탭이 자동으로 나뉩니다.
 =========================================================== -->
 <script>
-const SPREADSHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyGI9pOFAtmqsAjjA-jC0tQgg6jcJwzb1N0ZQw9JcZ9p_52RJOIROQr50nhqToK_X6t5Q/exec";
+const SPREADSHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzwRey-af1BoWs7MKBSDzUsB5aM6zMV04YnDZiTCLasXkCFnGG17kZ_KVmnUx-uMxY1ZA/exec";
+// 중3 답안 시트(아화중_중3_워크시트, code-3rd.gs)는 JSON { form, stuClass, stuNumber, name, … } 형식으로 받아요.
+function toGrade3Payload(p){
+  const o = { form: p.worksheet || "기타", stuClass: p.classNum || "", stuNumber: p.number || "", name: p.name || "" };
+  Object.keys(p).forEach(k => { if (!["worksheet", "classNum", "number", "name"].includes(k)) o[k] = p[k]; });
+  return o;
+}
 </script>
 
 <script>
@@ -458,8 +464,8 @@ submitBtn.addEventListener("click", async () => {
     await fetch(SPREADSHEET_WEBHOOK_URL, {
       method: "POST",
       mode: "no-cors",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams(payload)
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(toGrade3Payload(payload))
     });
     wsStatus.textContent = "채점 완료! 선생님 스프레드시트에 결과가 전송되었어요.";
   }catch(err){
