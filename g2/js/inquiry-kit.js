@@ -134,8 +134,15 @@
       '<label>번호<input id="iq-num" inputmode="numeric" maxlength="2" value="' + esc(s.num || "") + '"></label>' +
       (URL_ ? '<label class="nm">개인코드<input id="iq-code" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="4자리"></label>'
             : '<label class="nm">이름<input id="iq-name" maxlength="10" value="' + esc(s.name || "") + '"></label>') +
-      '<button type="button" class="btn main small" id="iq-link-btn">연결하기</button></div>';
+      '<button type="button" class="btn main small" id="iq-link-btn">연결하기</button>' +
+      '<button type="button" class="iq-link-change" id="iq-link-change" hidden>다른 학생으로 바꾸기</button></div>';
     var btn = b.querySelector("#iq-link-btn");
+    b.querySelector("#iq-link-change").addEventListener("click", function () {
+      try { localStorage.removeItem(SKEY); } catch (e) {}
+      ["ws-class", "ws-number", "ws-name"].forEach(function (id) { var e = document.getElementById(id); if (e) { e.readOnly = false; e.value = ""; } });
+      b.querySelector("#iq-cls").value = ""; b.querySelector("#iq-num").value = "";
+      paintLink(); b.querySelector("#iq-cls").focus();
+    });
     btn.addEventListener("click", function () {
       var v = function (id) { var e = b.querySelector(id); return e ? e.value.trim() : ""; };
       var st = document.getElementById("iq-link-st");
@@ -166,6 +173,16 @@
   function paintLink() {
     var st = document.getElementById("iq-link-st");
     if (!st) return;
+    // 개인코드로 연결되면: 카드가 초록색으로 바뀌고 [✓ 연결됨] 표시, 입력 칸은 잠금
+    var bar = document.querySelector(".iq-link"), on = !!(URL_ && student().code);
+    if (bar) {
+      bar.classList.toggle("on", on);
+      var lb = document.getElementById("iq-link-btn"), ch = document.getElementById("iq-link-change"), cd = document.getElementById("iq-code");
+      if (lb) { lb.textContent = on ? "✓ 연결됨" : "연결하기"; lb.disabled = on; lb.classList.toggle("done", on); }
+      if (ch) ch.hidden = !on;
+      if (cd) cd.closest("label").hidden = on;
+      ["iq-cls", "iq-num"].forEach(function (id) { var e = document.getElementById(id); if (e) { e.readOnly = on; if (on) e.value = id === "iq-cls" ? student().cls : student().num; } });
+    }
     var s = student(), q = queue().length;
     var txt = !s.name ? (URL_ ? "반·번호와 선생님께 받은 개인코드를 넣고 [연결하기]를 누르면 내 생각이 선생님께 전달돼요." : "반·번호·이름을 적으면 내 생각이 선생님께 전달돼요.")
       : !server.checked ? "연결 확인 중…"
