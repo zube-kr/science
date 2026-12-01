@@ -338,6 +338,12 @@
   .books label input{ width:auto; margin:0; }
   .draw-row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .draw-big{ font-size:17px; padding:13px 22px; border-radius:14px; background:linear-gradient(135deg,#6d5bd0,#2b2a6a); }
+  .pick-no{ display:inline-flex; align-items:center; gap:6px; background:#F7F5EE; border:1px solid var(--paper-line); border-radius:12px; padding:6px 8px 6px 12px; font-size:13.5px; font-weight:700; }
+  .pick-no input{ width:64px; text-align:center; font-size:16px; font-weight:800; padding:7px 6px; }
+  .books label small{ color:var(--ink-soft); font-weight:700; }
+  .slot b.no{ display:inline-block; background:var(--night); color:var(--gold); border-radius:10px; padding:2px 10px; margin-right:6px; font-size:16px; }
+  .slot .share{ display:block; margin-top:6px; font-size:12.5px; color:var(--ink-soft); font-weight:500; }
+  .passage .pno{ display:inline-block; background:var(--night); color:var(--gold); border-radius:8px; padding:1px 9px; font-size:13px; font-weight:800; margin-right:6px; vertical-align:2px; }
   .slot{ margin-top:12px; border:2px dashed #CFC5F0; border-radius:16px; padding:18px; text-align:center; font-size:15px; color:var(--ink-soft); min-height:64px; }
   .slot.spin{ animation:pulse .25s infinite alternate; color:var(--violet); font-weight:800; }
   @keyframes pulse{ from{ background:#FAF8FF; } to{ background:#EFEAFF; } }
@@ -512,10 +518,11 @@
   <!-- 0. 지문 뽑기 -->
   <section id="drawSec">
     <h2><span class="num">🎲</span>지문 뽑기 <span class="stage-tag">13:00~13:10</span></h2>
-    <p class="hint">대회에서는 다섯 권 가운데 한 권의 지문이 팀마다 다르게 주어져요. 뽑을 책을 고르고 지문을 뽑아요. 아직 연습하지 않은 지문이 먼저 나와요.</p>
+    <p class="hint">대회에서는 다섯 권 가운데 한 권의 지문이 팀마다 다르게 주어져요. <b>팀에서 한 사람이 지문을 뽑고, 나온 지문 번호를 팀원에게 알려 주세요.</b> 팀원은 <b>[지문 번호]</b>에 그 번호를 넣으면 같은 지문으로 시작해요. (아직 연습하지 않은 지문이 먼저 뽑혀요)</p>
     <div class="books" id="drawBooks"></div>
     <div class="draw-row">
       <button type="button" class="btn draw-big" id="drawBtn">🎲 지문 뽑기</button>
+      <span class="pick-no"><label for="pickNo">또는 지문 번호</label><input type="text" id="pickNo" inputmode="numeric" maxlength="2" placeholder="1~20" autocomplete="off"><button type="button" class="btn sm" id="pickNoBtn">이 번호로 시작</button></span>
       <span class="hint" id="drawInfo" style="margin:0"></span>
     </div>
     <div class="slot" id="slot">아직 뽑은 지문이 없어요.</div>
@@ -714,6 +721,9 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxfB37iEFnaX7xN
 const BOOK = { id:'practice', title:'실전 연습' };   // 서버의 '질문탐구_저장_실전연습' 탭
 const DRAFT_KEY = 'qf-practice-draft-v1', LOGIN_KEY = 'qf-practice-login';
 const P = window.PRACTICE, BOOK_IDS = Object.keys(P.books);
+P.passages.forEach((p, i) => { p.no = i + 1; });   // 지문 번호 1~20
+const passageNo = p => p && !p.own ? (p.no || P.passages.findIndex(x => x.id === p.id) + 1 || '') : '';
+const noRange = k => { const n = P.passages.filter(p => p.book === k).map(p => p.no); return n.length ? `${Math.min(...n)}~${Math.max(...n)}번` : ''; };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const hhmm = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -767,7 +777,7 @@ const unitName = () => { const b = bookOf(R().passage); return b.title ? `질문
 
 /* ---------- 지문 뽑기 ---------- */
 function renderDrawBooks(){
-  $('drawBooks').innerHTML = BOOK_IDS.map(k => `<label><input type="checkbox" value="${k}" ${S.drawBooks.includes(k) ? 'checked' : ''}> ${P.books[k].icon} ${esc(P.books[k].title)}</label>`).join('');
+  $('drawBooks').innerHTML = BOOK_IDS.map(k => `<label><input type="checkbox" value="${k}" ${S.drawBooks.includes(k) ? 'checked' : ''}> ${P.books[k].icon} ${esc(P.books[k].title)} <small>${noRange(k)}</small></label>`).join('');
   $('ownBook').innerHTML = BOOK_IDS.map(k => `<option value="${k}">${P.books[k].icon} ${esc(P.books[k].title)}</option>`).join('');
   const pool = P.passages.filter(p => S.drawBooks.includes(p.book)), fresh = pool.filter(p => !S.used.includes(p.id));
   $('drawInfo').textContent = `뽑을 수 있는 지문 ${pool.length}개 · 아직 안 한 지문 ${fresh.length}개`;
@@ -797,13 +807,24 @@ $('drawBtn').addEventListener('click', async () => {
   drawing = true; $('slot').classList.add('spin');
   for(let i = 0; i < 14; i++){
     const p = pool[Math.floor(Math.random() * pool.length)];
-    $('slot').textContent = `${P.books[p.book].icon} 『${P.books[p.book].title}』 — ${p.title}`;
+    $('slot').innerHTML = `<b class="no">${p.no}번</b>${P.books[p.book].icon} 『${esc(P.books[p.book].title)}』 — ${esc(p.title)}`;
     await new Promise(res => setTimeout(res, 70 + i * 12));
   }
   $('slot').classList.remove('spin'); drawing = false;
   await newRound(pick, true);
   $('passageBox').scrollIntoView({ behavior:'smooth', block:'start' });
 });
+async function startByNo(){
+  if(!LOGIN){ $('loginNum').focus(); return; }
+  const n = +String($('pickNo').value).replace(/\D/g, '');
+  if(!n || n < 1 || n > P.passages.length){ alert(`지문 번호는 1~${P.passages.length} 사이로 넣어 주세요.`); $('pickNo').focus(); return; }
+  const p = P.passages[n - 1];
+  if(R().passage && R().passage.id === p.id){ toast(`이미 지문 ${n}번으로 하고 있어요.`, 2500); return; }
+  if(await newRound(p)){ $('pickNo').value = ''; toast(`📖 지문 ${n}번 「${p.title}」으로 시작해요.`, 3000); $('passageBox').scrollIntoView({ behavior:'smooth', block:'start' }); }
+}
+$('pickNoBtn').addEventListener('click', startByNo);
+$('pickNo').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); startByNo(); } });
+$('pickNo').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
 $('ownBtn').addEventListener('click', async () => {
   if(!LOGIN){ $('loginNum').focus(); return; }
   const where = $('ownWhere').value.trim();
@@ -817,13 +838,15 @@ function renderPassage(){
   const p = R().passage;
   if(!p){ $('passageBox').innerHTML = ''; $('modeBox').hidden = true; $('slot').textContent = '아직 뽑은 지문이 없어요.'; return; }
   const b = bookOf(p);
-  $('slot').textContent = `${b.icon} 『${b.title}』 — ${p.title}`;
+  const no = passageNo(p);
+  $('slot').innerHTML = (no ? `<b class="no">지문 ${no}번</b>` : '<b class="no">책에서 고른 지문</b>') + `${b.icon} 『${esc(b.title)}』 — ${esc(p.title)}` +
+    (no ? `<span class="share">👥 팀원에게 <b>"지문 ${no}번"</b>을 알려 주세요. 팀원은 위 [지문 번호]에 <b>${no}</b>을(를) 넣고 [이 번호로 시작]을 누르면 같은 지문이 나와요.</span>` : `<span class="share">👥 팀원은 [책에서 직접 고른 지문]에 같은 책·쪽(${esc(p.where)})을 넣어요.</span>`);
   const marks = new Set(R().marks);
   let wi = 0;
   const body = p.text ? p.text.split(/\n+/).map(par => '<p>' + par.split(/(\s+)/).map(tok => /^\s+$/.test(tok) || !tok ? tok : `<span class="w${marks.has(wi) ? ' on' : ''}" data-wi="${wi++}">${esc(tok)}</span>`).join('') + '</p>').join('')
     : '<p class="hint">📖 책을 펼쳐 이 부분을 함께 읽어요. 관심어는 아래 칸에 직접 적어요.</p>';
   $('passageBox').innerHTML = `<div class="passage">
-    <div class="ph"><h3>${esc(p.title)}</h3><span class="chip">${b.icon} 『${esc(b.title)}』 ${esc(b.author)}</span></div>
+    <div class="ph"><h3>${no ? `<span class="pno">${no}번</span>` : ''}${esc(p.title)}</h3><span class="chip">${b.icon} 『${esc(b.title)}』 ${esc(b.author)}</span></div>
     <div class="src">📍 ${esc(p.where)}${p.own ? ' · 책에서 고른 지문' : ''}</div>
     ${p.own ? '' : `<div class="warn">⚠️ 연습용 <b>재구성 지문</b>이에요(책의 원문이 아니에요). 대회에서는 책의 실제 문장이 나와요. 책에서 <b>${esc(p.where)}</b> 부분을 찾아 원문으로 함께 읽으면 더 좋아요.</div>`}
     <div class="ptext" id="ptext">${body}</div></div>`;
@@ -983,7 +1006,7 @@ $('selWhy').addEventListener('input', () => { R().selWhy = $('selWhy').value; sa
 const pickQ = i => (R().picks[i].to || R().picks[i].from || '').trim();
 function sheetHTML(){
   const r = R(), b = bookOf(r.passage);
-  return `<h4>질문지</h4><div class="sub">팀명: ${esc(S.team || '(팀 이름)')} · 지문: ${r.passage ? `『${esc(b.title)}』 ${esc(r.passage.title)}` : '(지문을 뽑아요)'}</div>
+  return `<h4>질문지</h4><div class="sub">팀명: ${esc(S.team || '(팀 이름)')} · 지문: ${r.passage ? `${passageNo(r.passage) ? passageNo(r.passage) + '번 ' : ''}『${esc(b.title)}』 ${esc(r.passage.title)}` : '(지문을 뽑아요)'}</div>
     <ol><li>${esc(pickQ(0)) || '<span class="hint">탐구 질문 1</span>'}</li><li>${esc(pickQ(1)) || '<span class="hint">탐구 질문 2</span>'}</li></ol>
     ${r.sheetAt ? `<div class="sub" style="margin:8px 0 0">📮 ${hhmm(new Date(r.sheetAt))} 제출${r.startAt ? ` · 1부 시작 ${mmss((r.sheetAt - r.startAt - (r.pausedMs || 0)) / 1000)} 뒤` : ''}</div>` : ''}`;
 }
@@ -1252,7 +1275,7 @@ function buildRow(kind){
     form:'질문탐구_워크시트', submittedAt:new Date().toISOString(), ...s, '도서':'실전 연습', '저장종류':kind, '저장위치':'실전 연습',
     '진행-탐색':pr['탐색'], '진행-생성':pr['생성'], '진행-선정':pr['선정'], '진행-탐구':pr['탐구'], '진행-발표':pr['발표'], '메타응답수':pr['메타'],
     '팀':S.team, '팀원':S.mates, '회차':r.rid, '연습모드':{ full:'실전 90분', short:'짧은 45분', free:'시간 없이' }[r.mode] || '',
-    '지문책':b.title, '읽은부분':r.passage ? `『${b.title}』 ${r.passage.title} (${r.passage.where})` : '', '질문지제출':r.sheetAt ? new Date(r.sheetAt).toISOString() : '',
+    '지문책':b.title, '지문번호':passageNo(r.passage), '읽은부분':r.passage ? `${passageNo(r.passage) ? `지문 ${passageNo(r.passage)}번 ` : ''}『${b.title}』 ${r.passage.title} (${r.passage.where})` : '', '질문지제출':r.sheetAt ? new Date(r.sheetAt).toISOString() : '',
     '관심어':r.kws.map(k => k.w.trim()).filter(Boolean).join(', '), '관심어-이유':r.kws.filter(k => k.w.trim()).map(k => `${k.w}: ${k.why}`).join('\n'),
     '생성질문':r.qs.map((q, i) => `${i + 1}. ${q.text}${q.who ? ` (${q.who})` : ''}`).join('\n'), '생성질문수':r.qs.length, '질문생성과정':r.genWhy, '선정과정':r.selWhy,
     '선정1-처음':r.picks[0].from, '선정1-다듬은질문':pickQ(0), '선정1-이유':r.picks[0].reason, '선정1-방법':r.picks[0].methods.join(', '), '선정1-시간(분)':r.picks[0].minutes,
@@ -1299,7 +1322,7 @@ async function finishRound(silent){
   const ok = await saveWithRow('실전 연습 완료', $('finishMsg'));
   if(!ok && !silent && !confirm('선생님 시트에 저장하지 못했어요. 그래도 이 회차를 마칠까요? (이 기기의 기록에는 남아요)')) return false;
   const b = bookOf(r.passage);
-  S.history.unshift({ rid:r.rid, at:Date.now(), book:r.passage.book, title:r.passage.title, bookTitle:b.title, q:[pickQ(0), pickQ(1)], next:r.next.map(n => n.text), kws:r.kws.map(k => k.w).filter(Boolean), sheetMin:r.sheetAt && r.startAt ? Math.round((r.sheetAt - r.startAt - (r.pausedMs || 0)) / 60000) : null });
+  S.history.unshift({ rid:r.rid, at:Date.now(), book:r.passage.book, no:passageNo(r.passage), title:r.passage.title, bookTitle:b.title, q:[pickQ(0), pickQ(1)], next:r.next.map(n => n.text), kws:r.kws.map(k => k.w).filter(Boolean), sheetMin:r.sheetAt && r.startAt ? Math.round((r.sheetAt - r.startAt - (r.pausedMs || 0)) / 60000) : null });
   S.history = S.history.slice(0, 30);
   return true;
 }
@@ -1312,7 +1335,7 @@ $('finishBtn').addEventListener('click', async () => {
   toast('✅ 회차를 마쳤어요! 새 지문을 뽑아 다시 연습해요.'); $('drawSec').scrollIntoView({ behavior:'smooth' });
 });
 function renderHistory(){
-  $('history').innerHTML = S.history.length ? S.history.map((h, i) => `<div><b>${S.history.length - i}회차</b> · ${new Date(h.at).getMonth() + 1}/${new Date(h.at).getDate()} · ${(P.books[h.book] || {}).icon || ''} 『${esc(h.bookTitle)}』 ${esc(h.title)}${h.sheetMin != null ? ` · 질문지 제출 ${h.sheetMin}분` : ''}
+  $('history').innerHTML = S.history.length ? S.history.map((h, i) => `<div><b>${S.history.length - i}회차</b> · ${new Date(h.at).getMonth() + 1}/${new Date(h.at).getDate()} · ${h.no ? `<b>지문 ${h.no}번</b> ` : ''}${(P.books[h.book] || {}).icon || ''} 『${esc(h.bookTitle)}』 ${esc(h.title)}${h.sheetMin != null ? ` · 질문지 제출 ${h.sheetMin}분` : ''}
     <br>🔑 ${esc(h.kws.join(', ') || '-')}<br>❓ ${h.q.filter(Boolean).map((q, j) => `${j + 1}) ${esc(q)}`).join(' &nbsp; ') || '-'}${h.next.length ? `<br>↪ 이어진 질문: ${esc(h.next.join(' / '))}` : ''}</div>`).join('')
     : '<p class="empty">아직 마친 회차가 없어요.</p>';
 }
