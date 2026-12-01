@@ -191,10 +191,9 @@
 <script>
 /* 답안이 저장되는 웹 앱(Apps Script) — 워크시트들이 쓰는 주소와 같아요. */
 const SOURCES = [
-  { id: "ws",  label: "중1·중2 워크시트", gs: "code.gs",
-    url: "https://script.google.com/macros/s/AKfycbyGI9pOFAtmqsAjjA-jC0tQgg6jcJwzb1N0ZQw9JcZ9p_52RJOIROQr50nhqToK_X6t5Q/exec" },
-  { id: "g3",  label: "중3 워크시트", gs: "code-3rd.gs",
-    url: "https://script.google.com/macros/s/AKfycbzwRey-af1BoWs7MKBSDzUsB5aM6zMV04YnDZiTCLasXkCFnGG17kZ_KVmnUx-uMxY1ZA/exec" }
+  { id: "g1", label: "중1 워크시트", gs: "code-grade.gs", url: "https://script.google.com/macros/s/AKfycbw5vnU4-PzBtzfB4SiJWCI9PMH8DWvBjYdp4NuDylHKhwrKwBR-zx9FlJU6p8-nNAZu/exec" },
+  { id: "g2", label: "중2 워크시트", gs: "code-grade.gs", url: "https://script.google.com/macros/s/AKfycbwSwS4qcP-m9l-iTmlXxVM9t3qbay9yeuJ92pKvAMG-kUvxqINIzx3fDG3_Fr6s7gaX/exec" },
+  { id: "g3", label: "중3 워크시트", gs: "code-3rd.gs", url: "https://script.google.com/macros/s/AKfycbzwRey-af1BoWs7MKBSDzUsB5aM6zMV04YnDZiTCLasXkCFnGG17kZ_KVmnUx-uMxY1ZA/exec" }
 ];
 
 /* 열 이름 → 보기 좋은 이름 / 역할 */
@@ -307,8 +306,7 @@ $("logout").onclick = () => { store.del("wsdash-key-" + st.src.id); st.key = "";
 function groupOf(name){
   const m = /^중\s?([123])/.exec(name);
   if (m) return "중학교 " + m[1] + "학년";
-  if (st.src.id === "g3") return "중학교 3학년";
-  return "기타 워크시트";
+  return { g1: "중학교 1학년", g2: "중학교 2학년", g3: "중학교 3학년" }[st.src.id] || "기타 워크시트";
 }
 function ago(iso){
   if (!iso) return "";
