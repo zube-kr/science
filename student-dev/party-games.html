@@ -133,7 +133,20 @@ option{color:#1d1b2e;background:#fff}
 .cbbar i{display:block;height:100%;background:#ffe27a;animation:cbk 1.3141592653589s linear forwards}
 @keyframes cbk{from{width:100%}to{width:0}}
 .I,.O{background:linear-gradient(120deg,#ff4d4d,#ffa94d,#ffe94d,#5cff7a,#4dc9ff,#8a6bff,#ff6bd6);text-shadow:0 1px 3px #000b}
-.U{background:linear-gradient(135deg,#00b894,#55efc4)}
+.U{background:linear-gradient(120deg,#ff4d4d,#ffa94d,#ffe94d,#5cff7a,#4dc9ff,#8a6bff,#ff6bd6);text-shadow:0 1px 3px #000b}
+.card.m,.card.v,.card.e,.card.a,.card.j,.card.s,.card.u,.card.n{background:linear-gradient(120deg,#ff4d4d,#ffa94d,#ffe94d,#5cff7a,#4dc9ff,#8a6bff,#ff6bd6);text-shadow:0 1px 3px #000b}
+.card.m,.card.v,.card.e,.card.a,.card.j,.card.s,.card.u,.card.n,.card.o,.card.w,.dc.m,.dc.v,.dc.e,.dc.a,.dc.j,.dc.s,.dc.u,.dc.n,.dc.o,.dc.w{flex-direction:column;line-height:1.1;text-align:center}
+.card.o,.dc.o{background:radial-gradient(circle at 35% 30%,#fff3a0,#ffb400 48%,#ff5a00);text-shadow:0 1px 3px #000b}
+.card.w,.dc.w{background:radial-gradient(circle at 35% 30%,#fff,#dce9ff 48%,#8fb0ff);color:#1c2f6b;text-shadow:none}
+.card .pg,.dc .pg{font-weight:900;font-size:1.1em}
+.card .pn,.dc .pn{font-weight:800;font-size:.5em;margin-top:2px;white-space:nowrap;letter-spacing:-.3px}
+.dc .pn{font-size:.56em}
+.card.mini .pn{font-size:6px;margin-top:0;letter-spacing:-.5px}
+.card.mini.tmok{cursor:pointer;outline:2px solid #ffe27a;outline-offset:1px}
+.card.mini.tmno{opacity:.45}
+.tmhand{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0 18px}
+.tmhand .card{position:relative;cursor:pointer;outline:3px solid #ffe27a;outline-offset:1px}
+.tmcard small{position:absolute;bottom:-17px;left:-6px;right:-6px;text-align:center;font-size:11px;color:#555;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style></head><body><div id="app">불러오는 중…</div>
 <script>
 /* ── 사이트용 저장소 연결 ──────────────────────────────────────────
@@ -705,11 +718,11 @@ function render(){
 function lobby(top,host){
   lastFx='';lastHand=0;
   const quizOpt=main.game==='quiz'&&host?`<div class="box"><b>제한 시간</b> <select id="selT" onchange="opts.T=+this.value;saveOpts();this.blur()" onblur="render()">${[10,15,20,30].map(n=>`<option value="${n}" ${opts.T===n?'selected':''}>${n}</option>`).join('')}</select>초 · <b>문제 수</b> <select id="selN" onchange="opts.n=+this.value;saveOpts();this.blur()" onblur="render()">${[5,10,15,20,30,50].map(n=>`<option value="${n}" ${opts.n===n?'selected':''}>${n}</option>`).join('')}</select></div>`:'';
-  const cfg=main.cfg||{},BAS=[['num','0~9 숫자 카드','0~9 숫자 카드예요. 끄면 숫자 카드가 모두 빠져요. (카오스 모드에서는 어차피 숫자 카드가 없어요)'],['S','⊘ 스킵(금지)','다음 사람의 차례를 건너뛰어요.'],['R','⇄ 방향 반대','진행 방향을 반대로 바꿔요. (2명일 때는 스킵처럼 동작해요)'],['D','+2 카드','다음 사람이 카드 2장을 받아요. +2/+4로 쌓아서 넘길 수 있어요.'],['W','★ 와일드','아무 때나 낼 수 있고 색을 정해요.'],['F','★ +4 와일드','색을 정하고 다음 사람이 카드 4장을 받아요. +2/+4로 쌓아서 넘길 수 있어요.']],SPC=[['J','🃏 조커','색을 정하고 모든 참가자의 카드를 모아 섞어서 다시 나눠요. 쓰면 카드가 사라져요.'],['X','🛡 방어','손에 갖고만 있어도 모든 카드 효과에 면역이에요: +2/+4·스킵·1카드·조커 섞기·도박/투명카드 전달은 무시하고, 폭탄과 7카드는 고를 수는 있지만 보낸 사람에게 반사돼요(카드와 턴은 소비). 복사하면 다음 공격 1회를 막는 방어막이 생겨요.'],['C','📋 복사','내 손패의 카드 1장(모든 카드 가능)을 골라 규칙 상관없이 사용해요.'],['T','🖐 훔치기','상대 카드 1장을 뒷면 상태로 골라, 그 복사본을 규칙 상관없이 사용해요.'],['M','−2/−3 카드','낸 뒤 내 카드 2장(−3은 3장)을 골라 함께 버려요.'],['K','💣 폭탄','원하는 사람에게 보내면 폭탄카드가 그 사람 손으로 가고 3턴 뒤 5장이 폭발해요. 방어로 막거나 다시 넘길 수 있고, 넘겨도 남은 턴은 초기화되지 않아요.'],['V','7⇄ 7카드','무지개 카드예요. 원하는 상대와 손패를 전부 바꾸고 색을 정해요. 끄면 일반 숫자 7이 들어가요.'],['L','1⇄ 1카드','무지개 카드예요. 지금 카드가 가장 적은 사람과 손패를 전부 바꾸고 색을 정해요. 끄면 일반 숫자 1이 들어가요.'],['A','🎨 ALL카드','낸 뒤 내 손에 있는 그 색 카드를 전부 한꺼번에 버려요.'],['Q','🎰 도박','−6~+6 랜덤! 앞면(+)이면 내가 그만큼 받고 뒷면(−)이면 그만큼 버려요. 쓴 카드는 랜덤 파티원에게 넘어가요.'],['E','👁 투명카드','쓰면 룰렛이 돌아 랜덤 카드 1장을 받고 투명모드가 켜져요(모두의 카드가 앞면으로 보여요). 투명모드 중에 이 카드를 다시 내면 꺼져요. 쓴 카드는 랜덤 파티원에게 넘어가요.'],['H','❗ 반사카드','상대의 공격(+2/+4/폭탄 폭발)을 받았을 때 쓰면 그 공격이 공격한 사람에게 되돌아가요. 공격받았을 때만 쓸 수 있어요. 복사/훔치기 카드로 복사해서 써도 돼요.'],['Z','❓ ?카드','누군가 카드를 다 내서 이긴 것처럼 보여도, 그 뒤 10초 안에 쓰면 그 사람이 카드 6장을 받고 게임이 계속돼요. 다른 때는 쓸 수 없어요. 복사/훔치기 카드로 복사해서 써도 돼요. 20모드에서 아웃될 위기에 5초 안에 눌러 카드 6장으로 부활할 수 있어요.'],['P','π 카드','무지개 카드 + 원하는 모든 카드 효과! 복사 없이, 덱에 넣지 않은 카드 효과까지 전부 골라서 쓸 수 있어요. (공격받을 땐 반사·쌓기, 게임이 끝난 직후엔 ?카드 효과) 복사·훔치기 카드로도 쓸 수 있어요. 단, 허수(i)·자연상수(e) 카드 효과는 제외예요. (π·i·e·숫자 1(또는 1 와일드)을 모두 모으면 e^(iπ)+1=0, 카드 0장으로 승리!)'],['I','i 허수카드','무지개 카드. 쓰면 지금 내 손에 있는 카드들이 반전돼요(다시 쓰면 되돌아가요). 새로 받은 카드는 기본 카드예요. 반전: +2/+4→내가 버리기, 스킵→한 번 더, 방향 반대→유지, 조커→남들만 섞기, 방어→아무 때나 내서 다음 적이 공격·교환 카드 사용 불가, 복사↔훔치기, −2/−3→+2/+3 공격, 폭탄→내 카드 5장을 적에게, 7·1→원하는 사람/카드와 교환, ALL→내 색 말고 다른 색 원하는 만큼, 투명→나는 비공개+훔칠 때 보임, 반사→원하는 사람에게, ?→부활 1장/끝나면 9장, π→효과 1.3배, 허수→1카드(쓰면 와일드), e→3→2→1장 순. π·i·e·숫자 1(또는 1 와일드)을 모두 모으면 e^(iπ)+1=0 승리!'],['O','e 자연상수 카드','무지개 카드. 모든 상대에게 3턴에 걸쳐 1장 → 2장 → 3장을 줘요. π·i·e·숫자 1(또는 1 와일드)을 모두 모으면 카드가 0장이 되어 승리!'],['U','🍀 확률증가 카드','쓰면 내가 앞으로 뽑는 카드 5장 동안 숫자 카드가 아닌 특수·효과 카드가 나올 확률이 2배가 돼요. (공격받아 받는 카드, 뽑기, e카드로 받는 카드, 도박 결과 모두 적용)']];
+  const cfg=main.cfg||{},BAS=[['num','0~9 숫자 카드','0~9 숫자 카드예요. 끄면 숫자 카드가 모두 빠져요. (카오스 모드에서는 어차피 숫자 카드가 없어요)'],['S','⊘ 스킵(금지)','다음 사람의 차례를 건너뛰어요.'],['R','⇄ 방향 반대','진행 방향을 반대로 바꿔요. (2명일 때는 스킵처럼 동작해요)'],['D','+2 카드','다음 사람이 카드 2장을 받아요. +2/+4로 쌓아서 넘길 수 있어요.'],['W','★ 와일드','아무 때나 낼 수 있고 색을 정해요.'],['F','★ +4 와일드','색을 정하고 다음 사람이 카드 4장을 받아요. +2/+4로 쌓아서 넘길 수 있어요.']],SPC=[['J','🃏 조커','색을 정하고 모든 참가자의 카드를 모아 섞어서 다시 나눠요. 쓰면 카드가 사라져요.'],['X','🛡 방어','손에 갖고만 있어도 모든 카드 효과에 면역이에요: +2/+4·스킵·1카드·조커 섞기·도박/투명카드 전달은 무시하고, 폭탄과 7카드는 고를 수는 있지만 보낸 사람에게 반사돼요(카드와 턴은 소비). 복사하면 다음 공격 1회를 막는 방어막이 생겨요.'],['C','📋 복사','내 손패의 카드 1장(모든 카드 가능)을 골라 규칙 상관없이 사용해요.'],['T','🖐 훔치기','상대 카드 1장을 뒷면 상태로 골라, 그 복사본을 규칙 상관없이 사용해요.'],['M','−2/−3 카드','낸 뒤 내 카드 2장(−3은 3장)을 골라 함께 버려요.'],['K','💣 폭탄','원하는 사람에게 보내면 폭탄카드가 그 사람 손으로 가고 3턴 뒤 5장이 폭발해요. 방어로 막거나 다시 넘길 수 있고, 넘겨도 남은 턴은 초기화되지 않아요.'],['V','7⇄ 7카드','무지개 카드예요. 원하는 상대와 손패를 전부 바꾸고 색을 정해요. 끄면 일반 숫자 7이 들어가요.'],['L','1⇄ 1카드','무지개 카드예요. 지금 카드가 가장 적은 사람과 손패를 전부 바꾸고 색을 정해요. 끄면 일반 숫자 1이 들어가요.'],['A','🎨 ALL카드','낸 뒤 내 손에 있는 그 색 카드를 전부 한꺼번에 버려요.'],['Q','🎰 도박','−6~+6 랜덤! 앞면(+)이면 내가 그만큼 받고 뒷면(−)이면 그만큼 버려요. 쓴 카드는 랜덤 파티원에게 넘어가요.'],['E','👁 투명카드','쓰면 룰렛이 돌아 랜덤 카드 1장을 받고 투명모드가 켜져요(모두의 카드가 앞면으로 보여요). 투명모드 중에 이 카드를 다시 내면 꺼져요. 쓴 카드는 랜덤 파티원에게 넘어가요.'],['H','❗ 반사카드','상대의 공격(+2/+4/폭탄 폭발)을 받았을 때 쓰면 그 공격이 공격한 사람에게 되돌아가요. 공격받았을 때만 쓸 수 있어요. 복사/훔치기 카드로 복사해서 써도 돼요.'],['Z','❓ ?카드','누군가 카드를 다 내서 이긴 것처럼 보여도, 그 뒤 10초 안에 쓰면 그 사람이 카드 6장을 받고 게임이 계속돼요. 다른 때는 쓸 수 없어요. 복사/훔치기 카드로 복사해서 써도 돼요. 20모드에서 아웃될 위기에 5초 안에 눌러 카드 6장으로 부활할 수 있어요.'],['P','π 카드','무지개 카드 + 원하는 모든 카드 효과! 복사 없이, 덱에 넣지 않은 카드 효과까지 전부 골라서 쓸 수 있어요. (공격받을 땐 반사·쌓기, 게임이 끝난 직후엔 ?카드 효과) 복사·훔치기 카드로도 쓸 수 있어요. 단, 허수(i)·자연상수(e) 카드 효과는 제외예요. (π·i·e·숫자 1(또는 1 와일드)을 모두 모으면 e^(iπ)+1=0, 카드 0장으로 승리!)'],['I','i 허수카드','무지개 카드. 쓰면 지금 내 손에 있는 카드들이 반전돼요(다시 쓰면 되돌아가요). 새로 받은 카드는 기본 카드예요. 반전: +2/+4→내가 버리기, 스킵→다시 내 차례(연속 모드에서도 보너스), 방향 반대→랜덤 한 명의 좌우가 뒤바뀜, 와일드→모든 카드가 될 수 있지만 색은 못 고름, +4 와일드→와일드(색 선택)+내가 −4, 조커→남들만 섞기, 방어→아무 때나 내서 다음 적이 공격·교환 카드 사용 불가, 복사↔훔치기, −2/−3→+2/+3 공격, 폭탄→내 카드 5장을 적에게, 7·1→원하는 사람/카드와 교환, ALL→내 색 말고 다른 색 원하는 만큼, 투명→나는 비공개+훔칠 때 보임, 반사→원하는 사람에게, ?→부활 1장/끝나면 9장, π→효과 1.3배, 확률증가→8배, 허수→1카드(쓰면 와일드), e→3→2→1장 순. π·i·e·숫자 1(또는 1 와일드)을 모두 모으면 e^(iπ)+1=0 승리!'],['O','e 자연상수 카드','무지개 카드. 모든 상대에게 3턴에 걸쳐 1장 → 2장 → 3장을 줘요. π·i·e·숫자 1(또는 1 와일드)을 모두 모으면 카드가 0장이 되어 승리!'],['U','🍀 확률증가 카드','무지개 카드(색 선택). 쓰면 내가 앞으로 뽑는 카드 5장 동안 숫자 카드가 아닌 특수·효과 카드가 나올 확률이 2배가 돼요. (공격받아 받는 카드, 뽑기, e카드로 받는 카드, 도박 결과 모두 적용)'],['sm','☿ 수성 카드','무지개 태양계 카드(색 선택, 아무 때나 낼 수 있어요). 카드가 가장 많은 사람은 2~4장이 사라지고, 가장 적은 사람은 5장을 받아요. (방어카드·방어막이 있으면 5장은 막아요) ⭐ 행성 카드 8종 중 아무거나 4장을 모으면 무조건 승리!'],['sv','♀ 금성 카드','무지개 태양계 카드(색 선택). 쓰면 🌫 안개모드! 모든 사람은 자기 손패 카드만 볼 수 있어요 (투명모드·팀원 카드 공개도 가려져요). 지구 카드로 해제돼요. ⭐ 행성 카드 8종 중 아무거나 4장을 모으면 무조건 승리!'],['se','🌍 지구 카드','무지개 태양계 카드(색 선택). 쓰면 🕊 평화모드(이름만)! 안개·투명·산화·냉동·중력·고리·폭탄·방어막·확률증가·관리자 금지·i 카드 반전 같은 모든 효과가 모든 플레이어에게서 빠짐없이 사라지고 태초로 초기화돼요. (손패 카드는 그대로예요) ⭐ 행성 카드 8종 중 아무거나 4장을 모으면 무조건 승리!'],['sa','♂ 화성 카드','무지개 태양계 카드(색 선택). 나를 뺀 상대 한 명에게 🔴 산화를 걸고 카드 종류(색 또는 카드)를 골라요. 그 사람은 3턴 동안 그 카드를 낼 수 없어요. ⭐ 행성 카드 8종 중 아무거나 4장을 모으면 무조건 승리!'],['sj','♃ 목성 카드','무지개 태양계 카드(색 선택). 쓰면 🌫 안개모드(내 손패만 보임)가 켜지고, 나를 뺀 상대 한 명에게 🪐 중력을 걸어요. 중력에 걸린 사람은 3턴 동안 자기 차례가 올 때마다 카드 1장을 무조건 받고, 남들의 +카드(+2·+4 등)도 방어·반사·쌓기 없이 무조건 받아요. ⭐ 행성 카드 8종 중 아무거나 4장을 모으면 무조건 승리!'],['ss','♄ 토성 카드','무지개 태양계 카드(색 선택). 상대 한 명에게 🪐 중력(3턴 동안 자기 차례마다 카드 1장을 무조건 받고, 남들의 +카드도 방어·반사·쌓기 없이 무조건 받아요)에 💍 고리까지 붙여요. 고리는 4턴이 지나면 운석이 되어 카드 1~4장을 받아요. ⭐ 행성 카드 8종 중 아무거나 4장을 모으면 무조건 승리!'],['su','♅ 천왕성 카드','무지개 태양계 카드(색 선택). 상대 한 명에게 ❄ 냉동(고른 카드를 4턴 동안 사용 불가, 산화와 비슷)과 💍 고리를 붙여요. 고리는 4턴 뒤 운석이 되어 카드 1~4장을 받아요. ⭐ 행성 카드 8종 중 아무거나 4장을 모으면 무조건 승리!'],['sn','♆ 해왕성 카드','무지개 태양계 카드(색 선택). 상대 한 명에게 ❄ 냉동(고른 카드를 5턴 동안 사용 불가)과 💍 고리를 붙여요. 고리는 5턴 뒤 운석이 되어 카드 1~5장을 받아요. 천왕성·토성보다 강해요. ⭐ 행성 카드 8종 중 아무거나 4장을 모으면 무조건 승리!'],['so','☀ 태양 카드','무지개 카드(색 선택). 쓰면 4턴 동안 매 턴 모든 상대가 카드 1장씩 받고, 태양은 ⚪ 백색왜성 카드로 변해 내 손에 들어와요. 백색왜성 카드를 쓰면 상대 한 명에게 🪐 중력을 걸고, 3턴 동안 매 턴 그 사람을 뺀 모든 사람의 카드 1장이 그 사람에게 모여요. (백색왜성 카드는 태양 카드로만 얻어요)']];
   const classic=cfg.classic===true,chaos=cfg.chaos===true,mode=classic?'classic':chaos?'chaos':'custom';
   const BASK=['num','S','R','D','W','F'],locked=classic,val=k=>classic?BASK.includes(k):(chaos&&k==='num')?false:cfg[k]!==false;
   const MODES=[['custom','🎲 일반 모드','아래 카드 설정대로 덱을 만들어요.'],['classic','🎴 클래식 모드','새로 만든 특수 카드 없이 기본 카드(숫자·스킵·방향 반대·+2·와일드·+4 와일드)만으로 해요. 카드 설정은 무시돼요.'],['chaos','🌪 카오스 모드','숫자 카드를 전부 없애고, 그 자리를 +2·스킵·방향 반대·와일드·특수 카드 같은 효과 카드가 대신해요. 카드 설정을 자유롭게 바꿀 수 있어요(숫자 카드는 항상 없어요).']];
-  const RULES=[['stk','➕ 쌓기 모드','+2/+4(와일드 +4 포함)를 받은 사람이 +2/+4 카드로 맞받아 쌓아서 다음 사람에게 넘길 수 있어요. 클래식 모드에서는 자동으로 켜져요.'],['m20','20모드','카드를 20장 이상 가지면 자동으로 아웃돼요(관전만 해요). 마지막까지 남은 사람이 승리해요. 아웃되기 직전 5초 안에 ❓?카드를 눌러 6장으로 부활할 수 있어요.'],['t100','100턴 모드','100턴이 지나면 게임이 끝나고 카드가 가장 적은 사람이 승리해요. 동점이면 공동 승리예요.'],['cb','⚡ 연속 모드','낼 수 있는 카드가 있으면 계속 이어서 낼 수 있어요. 카드 한 장마다 1.3141592653589초 안에 다음 카드를 내야 하고, 시간이 지나면 자동으로 차례가 넘어가요.'],['tr','👁 투명 모드','처음부터 투명모드가 켜져 있어요. 모든 참가자의 카드가 앞면으로 보여요. 투명카드를 내면 끌 수 있어요.']];
+  const RULES=[['team','🤝 팀전 모드','2팀으로 나뉘어 번갈아 앉아요(🔵/🔴). 같은 팀끼리는 서로의 카드가 보이고, 팀원 중 한 명이라도 손패를 다 내면 팀 승리! 한 사람당 7장(팀 인원×7장)으로 시작하고, 내 차례에 팀원의 카드를 골라서 대신 낼 수 있어요(팀원의 마지막 1장은 제외).  인원이 홀수면 자동으로 봇이 채워져요.'],['stk','➕ 쌓기 모드','+2/+4(와일드 +4 포함)를 받은 사람이 +2/+4 카드로 맞받아 쌓아서 다음 사람에게 넘길 수 있어요. 클래식 모드에서는 자동으로 켜져요.'],['m20','20모드','카드를 20장 이상 가지면 자동으로 아웃돼요(관전만 해요). 마지막까지 남은 사람이 승리해요. 아웃되기 직전 5초 안에 ❓?카드를 눌러 6장으로 부활할 수 있어요.'],['t100','100턴 모드','100턴이 지나면 게임이 끝나고 카드가 가장 적은 사람이 승리해요. 동점이면 공동 승리예요.'],['cb','⚡ 연속 모드','낼 수 있는 카드가 있으면 계속 이어서 낼 수 있어요. 카드 한 장마다 1.3141592653589초 안에 다음 카드를 내야 하고, 시간이 지나면 자동으로 차례가 넘어가요.'],['tr','👁 투명 모드','처음부터 투명모드가 켜져 있어요. 모든 참가자의 카드가 앞면으로 보여요. 투명카드를 내면 끌 수 있어요.'],['adm','👮 관리자 모드','관리자가 3~6턴마다 랜덤한 한 명을 지목해서 카드 사용 금지·카드 삭제·카드 추가·새 카드 선물·손패 교환·방어막·확률증가·폭탄·색 변경 같은 랜덤 효과를 줘요. (방어카드가 있으면 나쁜 효과는 무시해요)']];
   const RON=k=>cfg[k]===true||(k==='stk'&&classic);
   const modeBox=main.game==='uno'?`<div class="cfg"><div class="ch">🎮 모드</div><div class="cb"><h3>덱 모드 (하나만 고르기)</h3>${MODES.map(([k,l,tp])=>host?`<label class="tip" data-tip="${tp}"><input type="radio" name="mode" ${mode===k?'checked':''} onchange="setMode('${k}')">${l}</label>`:`<span class="pl tip ${mode===k?'on':''}" data-tip="${tp}">${l}${mode===k?' ✔':''}</span>`).join('')}<h3>규칙 모드 (함께 켤 수 있어요)</h3>${RULES.map(([k,l,tp])=>host?`<label class="tip" data-tip="${tp}"><input type="checkbox" ${RON(k)?'checked':''} ${(k==='stk'&&classic)?'disabled':''} onchange="setCard('${k}',this.checked)">${l}</label>`:`<span class="pl tip ${RON(k)?'on':''}" data-tip="${tp}">${l} ${RON(k)?'ON':'OFF'}</span>`).join('')}</div></div>`:'';
   const row=arr=>arr.map(([k,l,tp])=>host?`<label class="tip" data-tip="${tp}"><input type="checkbox" ${locked||(chaos&&k==='num')?'disabled':''} ${val(k)?'checked':''} onchange="setCard('${k}',this.checked)">${l}</label>`:`<span class="pl tip ${val(k)?'on':''}" data-tip="${tp}">${l} ${val(k)?'ON':'OFF'}</span>`).join('');
@@ -725,7 +738,11 @@ function lobby(top,host){
 }
 async function start(){
   const ids=plist().map(x=>x[0]);let s;
-  if(main.game==='uno')s=dealUno(ids,main.cfg);
+  if(main.game==='uno'){
+    if(main.cfg&&main.cfg.team===true&&ids.length%2===1){let k=1;while(players['bot'+k]||ids.includes('bot'+k))k++;const bid='bot'+k;players[bid]={name:'봇'+k,bot:true,score:0,ans:-1,t:Date.now()};await pref(bid).set(players[bid]);ids.push(bid)}
+    s=dealUno(ids,main.cfg);
+    if(main.cfg&&main.cfg.team===true){s.team={};s.order.forEach((id,i)=>{s.team[id]=i%2})}
+  }
   else{
     const sT=$('#selT'),sN=$('#selN');if(sT)opts.T=+sT.value;if(sN)opts.n=+sN.value;saveOpts();
     let qs=[];opts.lv.forEach((on,l)=>{if(on)rnd(Q[l].map((_,i)=>[l,i]))&&qs.push(...rnd(Q[l].map((_,i)=>[l,i])))});
@@ -800,8 +817,8 @@ async function again(){lastFx='';lastHand=0;await mref().set({...main,status:'lo
 /* ---------- 카드 효과 영상(모션) ---------- */
 const DN={n:'숫자 카드',D:'+2 카드',F:'+4 와일드',S:'스킵',R:'방향 반대',W:'와일드',V:'7 와일드',L:'1 와일드',A:'ALL',M:'−2 카드',N:'−3 카드',J:'조커',X:'방어',C:'복사',T:'훔치기',K:'폭탄',Q:'도박 (+/−)',E:'투명카드',H:'반사카드',Z:'?카드',B:'폭탄+7/1 교환',Y:'20모드 부활','%':'100턴 모드','=':'오일러 항등식','#':'카오스 모드',P:'π카드',G:'연속 모드',I:'i 허수카드',O:'e 자연상수',U:'확률증가 카드'};
 const DCODE={n:'R5',D:'RD',F:'WF',S:'RS',R:'RR',W:'WW',V:'WV',L:'WL',A:'RA',M:'RM',N:'RN',J:'JJ',X:'XX',C:'CC',T:'TT',K:'KK',Q:'QQ',E:'EE',H:'HH',Z:'ZZ',B:'@B',Y:'@Y','%':'@%','=':'@=','#':'@#',P:'PP',G:'@G',I:'II',O:'OO',U:'UU'};
-const DTIP={n:'같은 색이거나 같은 숫자일 때 낼 수 있어요',R:'진행 방향이 반대로 바뀌어요 (2명이면 스킵)',S:'다음 사람의 차례를 건너뛰어요',D:'다음 사람이 2장을 받아요. +2/+4로 쌓으면 합쳐져서 다음 사람에게 가요',F:'색을 정하고 다음 사람이 4장을 받아요 (쌓기 모드에서 쌓기 가능)',W:'아무 때나 내고 색을 정해요',V:'원하는 상대와 손패를 전부 바꿔요 (폭탄도 함께 이동)',L:'카드가 가장 적은 사람과 손패를 전부 바꿔요 (폭탄도 함께 이동)',A:'내 손의 같은 색 카드를 한꺼번에 내요',M:'같은 색 카드 2장을 함께 버려요',N:'같은 색 카드 3장을 함께 버려요',J:'모든 사람의 손패를 모아 섞어 다시 나눠요 (방어 가진 사람 제외)',X:'갖고만 있어도 +2/+4·스킵은 무시, 7·1 교환과 폭탄은 보낸 사람에게 반사돼요',C:'내 손의 카드 한 장을 복사해서 써요 (원본은 그대로)',T:'상대 카드 한 장을 훔쳐서(복사해서) 써요',K:'상대에게 폭탄 신호! 3턴 뒤 폭발해서 +5. 방어 가진 사람에겐 반사돼요',Q:'동전을 던져 +(받기) 또는 −(버리기) 결과가 나와요. 쓴 카드는 다른 사람에게 넘어가요',E:'룰렛으로 카드 1장을 받고 투명모드 ON, 다시 내면 OFF',H:'공격(+2/+4/폭탄 폭발)을 받았을 때 쓰면 공격한 사람에게 되돌아가요',Z:'상대가 이긴 듯해도 10초 안에 쓰면 6장을 받고 재개!',B:'7·1카드로 손패를 바꾸면 폭탄도 카드와 함께 넘어가요',Y:'20장이 되면 아웃! 위기 5초 안에 ?카드를 누르면 6장으로 부활해요','%':'100턴이 지나면 카드가 가장 적은 사람이 승리해요','=':'π·i·e·숫자 1(또는 1 와일드)을 모두 모으면 e^(iπ)+1=0! 카드가 0장이 되어 즉시 승리해요','#':'카오스 모드에선 숫자 카드가 사라지고 효과 카드가 대신 들어가요',I:'무지개. 쓰면 내 손의 카드들이 반전돼요 (+2→내가 버리기, 폭탄→내 카드 5장을 적에게, ?→1장/9장 등). 새로 받은 카드는 기본',O:'무지개. 모든 상대에게 3턴에 걸쳐 1장 → 2장 → 3장을 줘요',U:'앞으로 뽑는 카드 5장 동안 특수·효과 카드가 나올 확률이 2배가 돼요',P:'무지개 + 원하는 모든 카드 효과를 복사 없이 골라서 써요 (덱에 없는 카드도 가능)',G:'낼 수 있는 카드가 있으면 계속 이어서 내요. 카드마다 1.3141592653589초 안에 내야 해요'};
-function dkey(c){if(c[0]==='@')return c[1];const a=c[0],b=c[1];if(a==='W')return b==='W'?'W':b;if('JXCTKQEHZPIOU'.includes(a))return a;return /\d/.test(b)?'n':b}
+const DTIP={n:'같은 색이거나 같은 숫자일 때 낼 수 있어요',R:'진행 방향이 반대로 바뀌어요 (2명이면 스킵)',S:'다음 사람의 차례를 건너뛰어요',D:'다음 사람이 2장을 받아요. +2/+4로 쌓으면 합쳐져서 다음 사람에게 가요',F:'색을 정하고 다음 사람이 4장을 받아요 (쌓기 모드에서 쌓기 가능)',W:'아무 때나 내고 색을 정해요',V:'원하는 상대와 손패를 전부 바꿔요 (폭탄도 함께 이동)',L:'카드가 가장 적은 사람과 손패를 전부 바꿔요 (폭탄도 함께 이동)',A:'내 손의 같은 색 카드를 한꺼번에 내요',M:'같은 색 카드 2장을 함께 버려요',N:'같은 색 카드 3장을 함께 버려요',J:'모든 사람의 손패를 모아 섞어 다시 나눠요 (방어 가진 사람 제외)',X:'갖고만 있어도 +2/+4·스킵은 무시, 7·1 교환과 폭탄은 보낸 사람에게 반사돼요',C:'내 손의 카드 한 장을 복사해서 써요 (원본은 그대로)',T:'상대 카드 한 장을 훔쳐서(복사해서) 써요',K:'상대에게 폭탄 신호! 3턴 뒤 폭발해서 +5. 방어 가진 사람에겐 반사돼요',Q:'동전을 던져 +(받기) 또는 −(버리기) 결과가 나와요. 쓴 카드는 다른 사람에게 넘어가요',E:'룰렛으로 카드 1장을 받고 투명모드 ON, 다시 내면 OFF',H:'공격(+2/+4/폭탄 폭발)을 받았을 때 쓰면 공격한 사람에게 되돌아가요',Z:'상대가 이긴 듯해도 10초 안에 쓰면 6장을 받고 재개!',B:'7·1카드로 손패를 바꾸면 폭탄도 카드와 함께 넘어가요',Y:'20장이 되면 아웃! 위기 5초 안에 ?카드를 누르면 6장으로 부활해요','%':'100턴이 지나면 카드가 가장 적은 사람이 승리해요','=':'π·i·e·숫자 1(또는 1 와일드)을 모두 모으면 e^(iπ)+1=0! 카드가 0장이 되어 즉시 승리해요','#':'카오스 모드에선 숫자 카드가 사라지고 효과 카드가 대신 들어가요',I:'무지개. 쓰면 내 손의 카드들이 반전돼요 (+2→내가 버리기, 폭탄→내 카드 5장을 적에게, ?→1장/9장 등). 새로 받은 카드는 기본',O:'무지개. 모든 상대에게 3턴에 걸쳐 1장 → 2장 → 3장을 줘요',U:'무지개. 색을 정하고, 앞으로 뽑는 카드 5장 동안 특수·효과 카드가 나올 확률이 2배가 돼요',P:'무지개 + 원하는 모든 카드 효과를 복사 없이 골라서 써요 (덱에 없는 카드도 가능)',G:'낼 수 있는 카드가 있으면 계속 이어서 내요. 카드마다 1.3141592653589초 안에 내야 해요'};
+function dkey(c){if(c[0]==='@')return c[1];const a=c[0],b=c[1];if(a==='W')return b==='W'?'W':b;if('JXCTKQEHZPIOUmveajsunow'.includes(a))return a;return /\d/.test(b)?'n':b}
 function mkG(s){
   const sl=ms=>new Promise(r=>setTimeout(r,ms));
   const mk=(h,x,y,css='')=>{const e=document.createElement('div');e.style.cssText=`position:absolute;left:${x}px;top:${y}px;transform:translate(-50%,-50%);${css}`;e.innerHTML=h;s.appendChild(e);return e};
@@ -879,7 +896,7 @@ function imm(s,id){return !!id&&(s.hands[id]||[]).some(c=>c[0]==='X')}
 function av3(id,k,s){const w=s.winner&&(s.winners||[s.winner]).includes(id),bot=players[id]&&players[id].bot,f=w?'🥳':id===pid?'😎':bot?'🤖':'🙂',hue=(k*67+200)%360;return `<div class="av3 ${w?'win':''}"><div class="cube" style="--h:${hue};--d:-${k*.6}s"><i class="f ft">${f}</i><i class="f bk"></i><i class="f lf"></i><i class="f rt"></i><i class="f tp"></i></div><div class="bd" style="--h:${hue}"></div></div>`}
 function doEye(s,me,pre,inv){let t;s.drawn=null;
   if(inv){s.hide=s.hide||{};s.peek=s.peek||{};const on=!s.hide[me];s.hide[me]=on;s.peek[me]=on;t='나는 상대에게 공개되지 않고, 훔칠 때 상대 카드가 보여요 '+(on?'ON':'OFF')}
-  else if(!s.tr){const g=drawN(s,1,me)[0];if(g)s.hands[me].push(g);s.tr=true;t='🎡 룰렛 → '+(g?lab(g):'꽝')+' · 투명모드 ON'}else{s.tr=false;t='투명모드 OFF'}
+  else if(!s.tr){const g=drawN(s,1,me)[0];if(g)s.hands[me].push(g);s.tr=true;t='🎡 룰렛 → '+(g?labT(g):'꽝')+' · 투명모드 ON'}else{s.tr=false;t='투명모드 OFF'}
   const rc=s.order.filter(o=>o!==me&&!imm(s,o));
   if(rc.length){const r=rc[Math.floor(Math.random()*rc.length)];s.hands[r].push('EE');t+=' · 투명카드는 '+players[r].name+'에게 넘어갔어요'}else t+=' · 투명카드는 사라졌어요';
   if(!s.hands[me].length)s.winner=me;
@@ -937,10 +954,12 @@ async function useQ(){
   if(!s.fin||s.fin.by===pid||Date.now()>s.fin.until+1500)return;
   if(doQ(s,pid))await save(s)}
 const U=c=>!'CTXHZPIO'.includes(c[0]);
-const INVL={D:'−2',F:'−4',S:'↺',R:'→',A:'+',V:'7⇆',L:'1⇆',M:'+2',N:'+3',X:'🛡+',J:'🃏✕',C:'훔',T:'복',K:'💣↗',E:'🙈',H:'↪',Z:'?9',P:'π×1.3',I:'1',O:'e↓'};
-const INVT={D:'내가 카드 2장 버려요 (받는 공격이면 −2)',F:'내가 카드 4장 버려요 (받는 공격이면 −4)',S:'상대를 건너뛰는 대신 내가 한 번 더',R:'방향이 바뀌지 않아요',A:'내 색 말고 다른 색 카드를 원하는 만큼 내요',V:'원하는 사람과 손패 전체 또는 원하는 카드 1장을 교환',L:'7처럼 원하는 사람·카드와 교환',M:'+2 공격으로 바뀌어요',N:'+3 공격으로 바뀌어요',X:'아무 때나 내서 다음 상대가 공격·교환 카드를 못 쓰게 해요',J:'내 카드는 빼고 남들만 섞어요',C:'훔치기로 바뀌어요',T:'복사로 바뀌어요',K:'적에게 내 카드 5장이 넘어가요 (폭탄 신호 없음)',E:'나는 상대에게 비공개 + 훔칠 때 상대 카드가 보여요',H:'원하는 사람에게 반사해요',Z:'부활 시 1장, 게임 끝날 때 쓰면 9장',P:'고른 효과가 1.3배',I:'1카드로 바뀌고 쓰면 와일드',O:'3장 → 2장 → 1장 순서로 줘요'};
-const lab=c=>/\d/.test(c[1])?c[1]:((c[2]==='~'&&INVL[c[1]])?INVL[c[1]]:LAB[c[1]]);
-function dealUno(ids,cfg){cfg=cfg||{};const m20=cfg.m20===true,t100=cfg.t100===true,tr0=cfg.tr===true,cb0=cfg.cb===true,stk0=cfg.stk===true;const classic=cfg.classic===true;if(classic)cfg={classic:true,J:false,X:false,C:false,T:false,M:false,K:false,V:false,L:false,A:false,Q:false,E:false,H:false,Z:false,P:false,I:false,O:false,U:false};if(cfg.chaos===true)cfg={...cfg,num:false};const on=k=>cfg[k]!==false;
+const INVL={D:'−2',F:'−4',S:'↺',R:'→',A:'+',V:'7⇆',L:'1⇆',M:'+2',N:'+3',X:'🛡+',J:'🃏✕',C:'훔',T:'복',K:'💣↗',E:'🙈',H:'↪',Z:'?9',P:'π×1.3',I:'1',O:'e↓',W:'★?',U:'×8'};
+const INVT={D:'내가 카드 2장 버려요 (받는 공격이면 −2)',F:'내가 카드 4장 버려요 (받는 공격이면 −4)',S:'상대를 건너뛰는 대신 내가 한 번 더 (연속 모드에서도 보너스 턴)',R:'랜덤한 한 명의 왼쪽·오른쪽 자리가 뒤바뀌어요',A:'내 색 말고 다른 색 카드를 원하는 만큼 내요',V:'원하는 사람과 손패 전체 또는 원하는 카드 1장을 교환',L:'7처럼 원하는 사람·카드와 교환',M:'+2 공격으로 바뀌어요',N:'+3 공격으로 바뀌어요',X:'아무 때나 내서 다음 상대가 공격·교환 카드를 못 쓰게 해요',J:'내 카드는 빼고 남들만 섞어요',C:'훔치기로 바뀌어요',T:'복사로 바뀌어요',K:'적에게 내 카드 5장이 넘어가요 (폭탄 신호 없음)',E:'나는 상대에게 비공개 + 훔칠 때 상대 카드가 보여요',H:'원하는 사람에게 반사해요',Z:'부활 시 1장, 게임 끝날 때 쓰면 9장',P:'고른 효과가 1.3배',I:'1카드로 바뀌고 쓰면 와일드',O:'3장 → 2장 → 1장 순서로 줘요',W:'모든 카드가 될 수 있어요 (색은 고를 수 없어요)',U:'확률이 2배가 아니라 8배'};
+const PLN={m:['☿','수성'],v:['♀','금성'],e:['🌍','지구'],a:['♂','화성'],j:['♃','목성'],s:['♄','토성'],u:['♅','천왕성'],n:['♆','해왕성'],o:['☀','태양'],w:['⚪','백색왜성']};
+const lab=c=>/\d/.test(c[1])?c[1]:((c[2]==='~'&&INVL[c[1]])?INVL[c[1]]:(c[0]===c[1]&&PLN[c[0]]?`<b class="pg">${PLN[c[0]][0]}</b><span class="pn">${PLN[c[0]][1]}</span>`:LAB[c[1]]));
+const labT=c=>lab(c).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+function dealUno(ids,cfg){cfg=cfg||{};const m20=cfg.m20===true,t100=cfg.t100===true,tr0=cfg.tr===true,cb0=cfg.cb===true,stk0=cfg.stk===true,adm0=cfg.adm===true;const classic=cfg.classic===true;if(classic)cfg={classic:true,J:false,X:false,C:false,T:false,M:false,K:false,V:false,L:false,A:false,Q:false,E:false,H:false,Z:false,P:false,I:false,O:false,U:false,sm:false,sv:false,se:false,sa:false,sj:false,ss:false,su:false,sn:false,so:false};if(cfg.chaos===true)cfg={...cfg,num:false};const on=k=>cfg[k]!==false;
   const numOn=on('num')||cfg.chaos===true;
   let d=[];
   for(const c of 'RYGB'){
@@ -950,12 +969,12 @@ function dealUno(ids,cfg){cfg=cfg||{};const m20=cfg.m20===true,t100=cfg.t100===t
     if(on('A'))d.push(c+'A');
   }
   for(let i=0;i<4;i++){if(on('W'))d.push('WW');if(on('F'))d.push('WF')}
-  if(on('J'))d.push('JJ','JJ');if(on('V'))d.push('WV','WV','WV','WV');if(on('L'))d.push('WL','WL','WL','WL');if(on('Q'))d.push('QQ','QQ','QQ');if(on('E'))d.push('EE','EE','EE');if(on('H'))d.push('HH','HH','HH');if(on('Z'))d.push('ZZ','ZZ','ZZ');if(on('P'))d.push('PP','PP');if(on('I'))d.push('II','II');if(on('O'))d.push('OO','OO');if(on('U'))d.push('UU','UU','UU');if(on('X'))d.push('XX','XX','XX','XX');if(on('C'))d.push('CC','CC','CC');if(on('T'))d.push('TT','TT','TT');if(on('K'))d.push('KK','KK','KK');
+  if(on('J'))d.push('JJ','JJ');if(on('V'))d.push('WV','WV','WV','WV');if(on('L'))d.push('WL','WL','WL','WL');if(on('Q'))d.push('QQ','QQ','QQ');if(on('E'))d.push('EE','EE','EE');if(on('H'))d.push('HH','HH','HH');if(on('Z'))d.push('ZZ','ZZ','ZZ');if(on('P'))d.push('PP','PP');if(on('I'))d.push('II','II');if(on('O'))d.push('OO','OO');if(on('U'))d.push('UU','UU','UU');if(on('sm'))d.push('mm','mm');if(on('sv'))d.push('vv','vv');if(on('se'))d.push('ee','ee');if(on('sa'))d.push('aa','aa');if(on('sj'))d.push('jj','jj');if(on('ss'))d.push('ss','ss');if(on('su'))d.push('uu','uu');if(on('sn'))d.push('nn','nn');if(on('so'))d.push('oo','oo');if(on('X'))d.push('XX','XX','XX','XX');if(on('C'))d.push('CC','CC','CC');if(on('T'))d.push('TT','TT','TT');if(on('K'))d.push('KK','KK','KK');
   if(cfg.chaos===true){
     const nums=d.filter(c=>/^[RYGB]\d$/.test(c));
     d=d.filter(c=>!/^[RYGB]\d$/.test(c));
     const ca=['S','R','D'].filter(on);if(on('M'))ca.push('M','N');if(on('A'))ca.push('A');
-    const sp=[];if(on('J'))sp.push('JJ');if(on('X'))sp.push('XX');if(on('C'))sp.push('CC');if(on('T'))sp.push('TT');if(on('K'))sp.push('KK');if(on('V'))sp.push('WV');if(on('L'))sp.push('WL');if(on('Q'))sp.push('QQ');if(on('E'))sp.push('EE');if(on('H'))sp.push('HH');if(on('Z'))sp.push('ZZ');if(on('P'))sp.push('PP');if(on('I'))sp.push('II');if(on('O'))sp.push('OO');if(on('U'))sp.push('UU');
+    const sp=[];if(on('J'))sp.push('JJ');if(on('X'))sp.push('XX');if(on('C'))sp.push('CC');if(on('T'))sp.push('TT');if(on('K'))sp.push('KK');if(on('V'))sp.push('WV');if(on('L'))sp.push('WL');if(on('Q'))sp.push('QQ');if(on('E'))sp.push('EE');if(on('H'))sp.push('HH');if(on('Z'))sp.push('ZZ');if(on('P'))sp.push('PP');if(on('I'))sp.push('II');if(on('O'))sp.push('OO');if(on('U'))sp.push('UU');if(on('sm'))sp.push('mm');if(on('sv'))sp.push('vv');if(on('se'))sp.push('ee');if(on('sa'))sp.push('aa');if(on('sj'))sp.push('jj');if(on('ss'))sp.push('ss');if(on('su'))sp.push('uu');if(on('sn'))sp.push('nn');if(on('so'))sp.push('oo');
     nums.forEach(n=>{
       const o=[];
       if(ca.length)o.push([55,()=>n[0]+ca[Math.floor(Math.random()*ca.length)]]);
@@ -973,7 +992,7 @@ function dealUno(ids,cfg){cfg=cfg||{};const m20=cfg.m20===true,t100=cfg.t100===t
   d=rnd(d);const hands={};ids.forEach(id=>hands[id]=d.splice(0,7));
   let top;const ti=d.findIndex(c=>'RYGB'.includes(c[0])&&/\d/.test(c[1]));
   if(ti>=0)top=d.splice(ti,1)[0];else top='RYGB'[Math.floor(Math.random()*4)]+'5';
-  return {deck:d,disc:[top],top,color:top[0],order:ids.slice(),hands,turn:0,dir:1,winner:null,pend:null,chaos:cfg.chaos===true,classic,m20,t100,tr:tr0,cb:cb0,stk:classic||stk0,tc:0,last:'게임 시작!'};
+  return {deck:d,disc:[top],top,color:top[0],order:ids.slice(),hands,turn:0,dir:1,winner:null,pend:null,chaos:cfg.chaos===true,classic,m20,t100,tr:tr0,cb:cb0,stk:classic||stk0,tc:0,adm:adm0,tr0:tr0,an:3+Math.floor(Math.random()*4),last:'게임 시작!'};
 }
 
 function drawN(s,n,id){const out=[];
@@ -981,23 +1000,27 @@ function drawN(s,n,id){const out=[];
     if(!s.deck.length){const t=s.disc.pop();s.deck=rnd(s.disc);s.disc=[t]}
     if(!s.deck.length)break;
     let idx=0;
-    if(id&&s.luck&&s.luck[id]>0){const w=s.deck.map(c=>/\d/.test(c[1])?1:2),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;for(idx=0;idx<w.length;idx++){r-=w[idx];if(r<0)break}if(idx>=w.length)idx=w.length-1;s.luck[id]--;if(s.luck[id]<=0)delete s.luck[id]}
+    if(id&&s.luck&&s.luck[id]>0){const w=s.deck.map(c=>/\d/.test(c[1])?1:((s.lk&&s.lk[id])||2)),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;for(idx=0;idx<w.length;idx++){r-=w[idx];if(r<0)break}if(idx>=w.length)idx=w.length-1;s.luck[id]--;if(s.luck[id]<=0){delete s.luck[id];if(s.lk)delete s.lk[id]}}
     out.push(s.deck.splice(idx,1)[0])}
   return out}
 const nx=(s,k)=>((s.turn+s.dir*k)%s.order.length+s.order.length)%s.order.length;
 function uno(top,host){
   const s=main.s,cur=s.order[s.turn],mine=s.hands[pid]||[],myTurn=cur===pid&&!s.winner;
-  const hit=!!s.pend&&s.pend.to===pid&&myTurn,hasX=mine.some(c=>c[0]==='X');
+  const hit=!!s.pend&&s.pend.to===pid&&myTurn,hasX=!hgp(s,pid)&&mine.some(c=>c[0]==='X');
   if(!(sp&&sp.react)&&(!myTurn||hit)){sp=null;mn=null}
   if(sp&&sp.react&&((sp.react==='Z'&&!s.fin)||(sp.react==='H'&&!hit)))sp=null;
   const bombOK=s.order.length>1&&(!s.bomb||s.bomb.to===pid),copyOK=mine.length>1,stealOK=s.order.some(id=>id!==pid&&(s.hands[id]||[]).length>0);
-  const ok=c=>hit?(c[0]==='X'||c[0]==='P'||(c[0]==='H'&&!!s.pend.from&&s.order.includes(s.pend.from))||((c[0]==='C'||c[0]==='T')&&!!s.pend.from&&s.order.includes(s.pend.from)&&(c[0]==='C'?mine.some(x=>x[0]==='H'||x[0]==='P'):stealOK))||(s.stk&&s.pend.t!=='B'&&(c[1]==='F'||c[1]==='D'))):c[0]==='C'?copyOK:c[0]==='T'?stealOK:c[0]==='K'?bombOK:(c[0]==='Q'||c[0]==='E')?s.order.length>1:(c[0]==='P'||c[0]==='I'||c[0]==='O'||c[0]==='U'||(c[0]==='X'&&c[2]==='~'))?true:c[0]!=='X'&&(c[0]==='W'||c[0]==='J'||c[0]===s.color||c[1]===s.top[1]);
+  const ok=c=>hit&&hgp(s,pid)?false:hit?(c[0]==='X'||c[0]==='P'||(c[0]==='H'&&!!s.pend.from&&s.order.includes(s.pend.from))||((c[0]==='C'||c[0]==='T')&&!!s.pend.from&&s.order.includes(s.pend.from)&&(c[0]==='C'?mine.some(x=>x[0]==='H'||x[0]==='P'):stealOK))||(s.stk&&s.pend.t!=='B'&&(c[1]==='F'||c[1]==='D'))):c[0]==='C'?copyOK:c[0]==='T'?stealOK:c[0]==='K'?bombOK:(c[0]==='Q'||c[0]==='E')?s.order.length>1:(c[0]==='P'||c[0]==='I'||c[0]==='O'||c[0]==='U'||'mveajsunow'.includes(c[0])||(c[0]==='X'&&c[2]==='~'))?true:c[0]!=='X'&&(c[0]==='W'||c[0]==='J'||c[0]===s.color||c[1]===s.top[1]);
   const dr=!!s.drawn&&s.drawn.by===pid&&myTurn,dIdx=dr?mine.lastIndexOf(s.drawn.c):-1;
   const drawBox=dr?`<div class="box"><b>방금 뽑은 카드를 바로 낼까요?</b><br><span class="card ${s.drawn.c[0]}" style="cursor:default">${lab(s.drawn.c)}</span><br><button onclick="playDrawn()">네, 낼게요</button><button class="s" onclick="keepDrawn()">아니요, 넘길게요</button></div>`:'';
-  const hitBox=hit?`<div class="box"><b>${s.pend.t==='B'?'💣 폭탄이 터졌어요!':'⚠ 공격을 받았어요!'} +${s.pend.n}</b>${s.stk&&s.pend.t!=='B'&&mine.some(c=>c[1]==='F'||c[1]==='D')?'<div class="mut">+2/+4 카드를 내서 쌓아 다음 사람에게 넘길 수 있어요 (+2와 +4는 서로 모두 쌓을 수 있어요)</div>':''}${hasX?'<button onclick="useShield()">🛡 방어카드 사용</button>':''}${mine.some(c=>c[0]==='H')&&s.pend.from&&s.order.includes(s.pend.from)?'<button onclick="useReflect()">❗ 반사카드 사용</button>':''}<button class="s" onclick="takeHit()">카드 ${s.pend.n}장 받기</button></div>`:'';
+  const hitBox=hit?`<div class="box"><b>${s.pend.t==='B'?'💣 폭탄이 터졌어요!':'⚠ 공격을 받았어요!'} +${s.pend.n}</b>${!hgp(s,pid)&&s.stk&&s.pend.t!=='B'&&mine.some(c=>c[1]==='F'||c[1]==='D')?'<div class="mut">+2/+4 카드를 내서 쌓아 다음 사람에게 넘길 수 있어요 (+2와 +4는 서로 모두 쌓을 수 있어요)</div>':''}${hasX?'<button onclick="useShield()">🛡 방어카드 사용</button>':''}${!hgp(s,pid)&&mine.some(c=>c[0]==='H')&&s.pend.from&&s.order.includes(s.pend.from)?'<button onclick="useReflect()">❗ 반사카드 사용</button>':''}${hgp(s,pid)?'<div class="mut">♃ 목성 중력! 이 공격은 피할 수 없어요</div>':''}<button class="s" onclick="takeHit()">카드 ${s.pend.n}장 받기</button></div>`:'';
   const cbLeft=s.cbUntil?s.cbUntil-Date.now():0;
   if(s.cbUntil&&cur===pid&&(sp||mn||pend!==null)&&!cbHeld[s.cbN]){cbHeld[s.cbN]=1;holdChain()}
   const cbBox=s.cbUntil&&cur===pid&&cbLeft>0&&cbLeft<1500?'<div class="cbbar"><i></i></div><div class="mut">⚡ 연속 모드! 1.3141592653589초 안에 이어서 내세요</div>':'';
+  const teamHint=(s.team&&myTurn&&!s.winner&&!s.fog)?'<div class="mut">🤝 팀전: 팀원의 노란 테두리 카드를 눌러 골라서 대신 낼 수 있어요</div>':'';
+  const teamHand=(s.team&&!s.winner&&!s.fog)?(()=>{
+    const cs=[];s.order.filter(id=>id!==pid&&s.team[id]===s.team[pid]).forEach(id=>{const hh=s.hands[id]||[];hh.forEach((c,j)=>{if(myTurn&&!s.fin&&!dr&&hh.length>1&&canPlayCard(s,c,pid)&&!BN(s,c))cs.push(`<span class="card ${c[0]} tmcard" title="${nm(id)}의 카드" onclick="teamUse('${id}',${j})">${lab(c)}<small>${nm(id)}</small></span>`)})});
+    return `<div class="mut" style="margin-top:10px">🤝 팀원의 쓸 수 있는 카드 ${myTurn?'(눌러서 사용)':'(내 차례에 쓸 수 있어요)'}</div><div class="tmhand">${cs.join('')||'<span class="mut">지금 쓸 수 있는 팀원 카드가 없어요</span>'}</div>`})():'';
   const revBox=s.rev?(s.rev.id===pid&&mine.some(c=>c[0]==='Z')?`<div class="box" style="border:2px solid #ff7675"><b>아웃 위기 · 남은 시간 <span id="revcd">5</span>초</b><br><button onclick="useRev()">❓ ?카드로 부활 (카드 6장)</button></div>`:`<div class="mut">${nm(s.rev.id)} 아웃 위기 · <span id="revcd">5</span>초</div>`):'';
   const finBox=s.fin&&s.fin.by!==pid&&mine.some(c=>c[0]==='Z')?`<div class="box"><b>❓ ${nm(s.fin.by)}이(가) 이긴 것 같아요! ?카드를 지금 쓸까요?</b><br><button onclick="useQ()">❓ ?카드 사용!</button></div>`:'';
   let mnBox='';
@@ -1007,7 +1030,7 @@ function uno(top,host){
   let spBox='';
   if(sp){
     const cancel=(sp.msg?`<br><span class="bad">${sp.msg}</span>`:'')+'<br><button class="s" onclick="spCancel()">취소</button></div>';
-    if(sp.k==='pi')spBox=piBox();
+    if(sp.k==='ox'&&sp.tgt!==undefined)spBox=oxBox();else if(sp.k==='pi')spBox=piBox();
     else if(sp.k==='iv')spBox=ivBox();
     else if(sp.k==='ee')spBox=eBox();
     else if(sp.pick)spBox=`<div class="box"><b>색을 고르세요</b><br>${[...'RYGB'].map(c=>`<span class="card ${c}" onclick="spCommit(sp.pick.i,'${c}')">${CN[c]}</span>`).join('')}${cancel}`;
@@ -1018,11 +1041,12 @@ function uno(top,host){
     else if(sp.k==='swap'&&sp.inv&&sp.stage==='color')spBox=`<div class="box"><b>색을 고르세요</b><br>${[...'RYGB'].map(c=>`<span class="card ${c}" onclick="swCardCommit('${c}')">${CN[c]}</span>`).join('')}${cancel}`;
     else if(sp.k==='rf')spBox=`<div class="box"><b>↪ 반사: 누구에게 되돌릴까요?</b><br>${s.order.filter(id=>id!==pid).map(id=>`<button onclick="rfPick('${id}')">${nm(id)}</button>`).join('')}${cancel}`;
     else if(sp.k==='swap'&&sp.tgt!==undefined)spBox=`<div class="box"><b>🔄 ${nm(sp.tgt)}와(과) 교환! 이제 색을 고르세요</b><br>${[...'RYGB'].map(c=>`<span class="card ${c}" onclick="swapCommit(sp.tgt,'${c}')">${CN[c]}</span>`).join('')}${cancel}`;
-    else if(sp.tgt===undefined)spBox=`<div class="box"><b>${sp.k==='bomb'?'💣 폭탄을 보낼 상대를 고르세요':sp.k==='swap'?'🔄 카드를 모두 교환할 상대를 고르세요':'🖐 카드를 복사할 상대를 고르세요'}</b><br>${s.order.filter(id=>id!==pid).map(id=>{const h=s.hands[id]||[];return `<button ${h.length?'':'disabled'} onclick="spTgt('${id}')">${nm(id)} (${h.length}장)</button>`}).join('')}${cancel}`;
-    else{const pk=!!(s.peek&&s.peek[pid])||(s.tr&&!(s.hide&&s.hide[sp.tgt]));spBox=`<div class="box"><b>${nm(sp.tgt)}의 카드 중 하나를 고르세요</b> <span class="mut">${pk?'(카드가 보여요)':'(뒷면이라 무슨 카드인지 몰라요)'}</span><br>${(s.hands[sp.tgt]||[]).map((c,i)=>(sp.bad||[]).includes(i)?(pk?`<span class="card ${c[0]} no">${lab(c)}</span>`:`<span class="card back no"></span>`):(pk?`<span class="card ${c[0]}" onclick="spPick(${i})">${lab(c)}</span>`:`<span class="card back" onclick="spPick(${i})"></span>`)).join('')}${cancel}`}
+    else if(sp.tgt===undefined)spBox=`<div class="box"><b>${sp.k==='bomb'?'💣 폭탄을 보낼 상대를 고르세요':sp.k==='ox'?'🎯 효과를 걸 상대를 고르세요':sp.k==='swap'?'🔄 카드를 모두 교환할 상대를 고르세요':'🖐 카드를 복사할 상대를 고르세요'}</b><br>${s.order.filter(id=>id!==pid).map(id=>{const h=s.hands[id]||[];return `<button ${h.length?'':'disabled'} onclick="spTgt('${id}')">${nm(id)} (${h.length}장)</button>`}).join('')}${cancel}`;
+    else{const pk=!s.fog&&(!!(s.peek&&s.peek[pid])||(s.tr&&!(s.hide&&s.hide[sp.tgt])));spBox=`<div class="box"><b>${nm(sp.tgt)}의 카드 중 하나를 고르세요</b> <span class="mut">${pk?'(카드가 보여요)':'(뒷면이라 무슨 카드인지 몰라요)'}</span><br>${(s.hands[sp.tgt]||[]).map((c,i)=>(sp.bad||[]).includes(i)?(pk?`<span class="card ${c[0]} no">${lab(c)}</span>`:`<span class="card back no"></span>`):(pk?`<span class="card ${c[0]}" onclick="spPick(${i})">${lab(c)}</span>`:`<span class="card back" onclick="spPick(${i})"></span>`)).join('')}${cancel}`}
   }
   const sig=JSON.stringify([s,sp,mn,pend,kickAsk,plist().map(x=>[x[0],x[1].name,!!x[1].bot])]);
   if(sig===lastSig)return;lastSig=sig;
+  if(s.admEv&&s.admEv.at!==lastAdm){lastAdm=s.admEv.at;if(Date.now()-s.admEv.at<6000){setTimeout(()=>{pop('👮 '+s.admEv.h,'#ff7675');snd(180,.3,'sawtooth')},350)}}
   const now=Date.now(),fresh=s.last!==lastFx;
   if(fresh){lastFx=s.last;fxAt=now;setTimeout(()=>fxFor(s),40)}
   const n=mine.length,grew=n-lastHand;
@@ -1033,17 +1057,17 @@ function uno(top,host){
   const hand=mine.map((c,i)=>{const d=i-(n-1)/2;return `<span class="card tilt ${c[0]} ${(myTurn&&ok(c)&&!BN(s,c)&&(!dr||i===dIdx))||(s.fin&&s.fin.by!==pid&&'ZCTP'.includes(c[0]))?'':'no'} ${i>=n-dealing?'deal':''}" title="${cardTip(c)}" style="--i:${i};${fanOn?`--rz:${d*Math.min(5,30/n)}deg;--ty:${Math.abs(d)*Math.min(3,18/n)}px`:''}" onclick="clickCard(${i},this)" oncontextmenu="demo(main.s.hands[pid][${i}]);return false" onpointerdown="dHold(main.s.hands[pid][${i}])" onpointerup="dEnd()" onpointerleave="dEnd()" onpointercancel="dEnd()">${labI(c,s)}</span>`}).join('');
   const mi=Math.max(0,s.order.indexOf(pid)),rot=[...s.order.slice(mi),...s.order.slice(0,mi)],NN=rot.length;
   const seats=rot.map((id,k)=>{
-    const a=(90+360*k/NN)*Math.PI/180,x=50+36*Math.cos(a),y=50+41*Math.sin(a),h=s.hands[id]||[],m=h.length,kk=Math.min(m,7),me=id===pid;
-    return `<div class="seat ${id===cur&&!s.winner?'on':''} ${me?'me':''} ${s.tr&&!me?'tr':''}" style="left:${x}%;top:${y}%">${av3(id,k,s)}${players[id]&&players[id].bot?'🤖 ':''}${me?'나':nm(id)}${s.luck&&s.luck[id]?' 🍀':''}${s.bomb&&s.bomb.to===id?`<span class="bm">💣 ${s.bomb.left>0?s.bomb.left+'턴':'폭발 대기'}</span>`:''}${me?'':kb(id,1)}${me?'':(s.tr&&!(s.hide&&s.hide[id]))?`<div class="mh">${h.map(c=>`<span class="card mini ${c[0]}">${lab(c)}</span>`).join('')}</div>`:`<div class="fan">${Array.from({length:kk},(_,j)=>`<i style="transform:rotate(${(j-(kk-1)/2)*9}deg)"></i>`).join('')}</div>`}<b>×${m}</b></div>`}).join('');
+    const a=(90+360*k/NN)*Math.PI/180,x=50+36*Math.cos(a),y=50+41*Math.sin(a),h=s.hands[id]||[],m=h.length,kk=(s.fog&&id!==pid)?3:Math.min(m,7),me=id===pid;
+    return `<div class="seat ${id===cur&&!s.winner?'on':''} ${me?'me':''} ${(s.tr||(s.team&&s.team[id]===s.team[pid]))&&!me?'tr':''}" style="left:${x}%;top:${y}%">${av3(id,k,s)}${players[id]&&players[id].bot?'🤖 ':''}${me?'나':nm(id)}${s.team?(s.team[id]===0?' 🔵':' 🔴'):''}${s.luck&&s.luck[id]?' 🍀'+(s.lk&&s.lk[id]===8?'×8':''):''}${s.ox&&s.ox[id]?`<span class="bm">🔴 산화 ${s.ox[id].left}턴 · ${oxLabel(s.ox[id].k)}</span>`:''}${solBadge(s,id)}${s.bomb&&s.bomb.to===id?`<span class="bm">💣 ${s.bomb.left>0?s.bomb.left+'턴':'폭발 대기'}</span>`:''}${me?'':kb(id,1)}${me?'':(!s.fog&&((s.tr&&!(s.hide&&s.hide[id]))||(s.team&&s.team[id]===s.team[pid])))?`<div class="mh">${h.map((c,j)=>{const tm=!!(s.team&&s.team[id]===s.team[pid])&&myTurn&&!s.winner&&!s.fin&&!s.drawn&&h.length>1,okc=tm&&canPlayCard(s,c,pid)&&!BN(s,c);return `<span class="card mini ${c[0]} ${tm?(okc?'tmok':'tmno'):''}" ${okc?`onclick="teamUse('${id}',${j})"`:''}>${lab(c)}</span>`}).join('')}</div>`:`<div class="fan">${Array.from({length:kk},(_,j)=>`<i style="transform:rotate(${(j-(kk-1)/2)*9}deg)"></i>`).join('')}</div>`}<b>×${s.fog&&!me?'?':m}</b></div>`}).join('');
   const pick=pend!==null?`<div class="box"><b>색을 고르세요</b><br>${[...'RYGB'].map(c=>`<span class="card ${c}" onclick="play(${pend},'${c}')">${CN[c]}</span>`).join('')}</div>`:'';
   app.innerHTML=`${top}${s.fin?`<h1>⏳ ${nm(s.fin.by)} 승리?</h1><div class="mut">10초 안에 ❓?카드가 나오지 않으면 승리가 확정돼요 · 남은 시간 <b id="fincd">10</b>초</div>`:s.winner?`<h1>🎉 ${(s.winners||[s.winner]).map(x=>nm(x)).join(', ')} 승리!</h1>`:`<div class="mut">${cur===pid?'<b class="ok">내 차례예요!</b>':'차례: <b>'+nm(cur)+'</b>'} · ${esc(s.last)}</div>`}
-  <div class="stage"><div class="felt"><div class="dir ${s.dir>0?'':'rev'}">${s.dir>0?'↻':'↺'}</div>${seats}
+  ${s.adm&&s.admEv?admBox(s):s.adm?'<div class="mut">👮 관리자 모드: 관리자가 곧 누군가를 지목해요…</div>':''}${oxMine(s)}<div class="stage"><div class="felt"><div class="dir ${s.dir>0?'':'rev'}">${s.dir>0?'↻':'↺'}</div>${seats}
   <div class="center"><div class="pile deck ${myTurn&&!hit&&!dr?'go':''}" onclick="drawCard()"><span class="card back" style="transform:translate(-5px,5px)"></span><span class="card back" style="transform:translate(-2px,2px)"></span><span class="card back">${s.deck.length}</span></div>
   <div class="pile"><span class="card back" style="opacity:.55;transform:rotate(-14deg) translateX(-8px)"></span><span class="card big tilt ${s.color} ${throwing?'throw':''}" style="box-shadow:0 0 36px 10px ${CH[s.color]}aa,0 6px 12px #000a">${lab(s.top)}</span></div></div>
-  <div class="cap">현재 색 ${CN[s.color]}${s.chaos?' · 🌪 카오스':''}${s.classic?' · 🎴 클래식':''}${s.tr?' · 👁 투명모드':''}${s.cb?' · ⚡ 연속모드':''}${s.m20?' · 💀 20모드':''}${s.t100?' · ⏱ '+(s.tc||0)+'/100턴':''} · 덱을 눌러 카드를 뽑아요</div></div></div>
+  <div class="cap">현재 색 ${CN[s.color]}${s.chaos?' · 🌪 카오스':''}${s.classic?' · 🎴 클래식':''}${s.tr?' · 👁 투명모드':''}${s.fog?' · 🌫 안개모드':''}${s.adm?' · 👮 관리자':''}${s.cb?' · ⚡ 연속모드':''}${s.team?' · 🤝 팀전':''}${s.m20?' · 💀 20모드':''}${s.t100?' · ⏱ '+(s.tc||0)+'/100턴':''} · 덱을 눌러 카드를 뽑아요</div></div></div>
   ${s.out&&s.out.includes(pid)?'<div class="box"><b>💀 아웃!</b> 카드가 20장 이상이라 아웃됐어요. 남은 게임을 관전해요.</div>':''}${s.out&&s.out.length?`<div class="mut">💀 아웃: ${s.out.map(x=>nm(x)).join(', ')}</div>`:''}
-  ${cbBox}${revBox}${finBox}${hitBox}${drawBox}${pick}${spBox}${mnBox}
-  <div class="box"><b>내 카드 (${n})</b><div class="hand">${hand}</div><button ${myTurn&&!hit&&!dr?'':'disabled'} onclick="drawCard()">카드 한 장 뽑고 넘기기</button></div>
+  ${teamHint}${cbBox}${revBox}${finBox}${hitBox}${drawBox}${pick}${spBox}${mnBox}
+  <div class="box"><b>내 카드 (${n})</b><div class="hand">${hand}</div>${teamHand}<button ${myTurn&&!hit&&!dr?'':'disabled'} onclick="drawCard()">카드 한 장 뽑고 넘기기</button></div>
   <details class="mut"><summary>특수 카드 설명</summary><button class="s" onclick="dex()">🎬 카드 효과 영상 보기</button><br>❗ 반사카드: 공격을 받았을 때 쓰면 공격한 사람에게 되돌려요 · ❓ ?카드: 누군가 이긴 것처럼 보여도 그 뒤 10초 안에 쓰면 그 사람이 6장을 받고 게임이 계속돼요 · 👁 투명카드: 쓰면 룰렛으로 랜덤 카드 1장을 받고 투명모드 ON(모두의 카드가 보여요), 투명모드 중 다시 내면 OFF · 🛡 방어: 손에 있으면 모든 카드 효과에 면역(폭탄·7카드는 고를 수 있지만 반사돼요) · ${s.chaos?'<div>🌪 <b>카오스 모드</b> 숫자 카드가 없어요! 숫자 자리를 +2·−2/−3·스킵·방향 반대·ALL·와일드·특수 카드 같은 효과 카드가 대신해요</div>':''}🎰 도박: -6~+6 랜덤! +면 내가 그만큼 받고 -면 내 카드를 그만큼 버려요(고를 수 있어요). 쓴 도박카드는 랜덤한 파티원 손으로 넘어가요 · 🌈 무지개 카드(와일드·조커·7카드·1카드)는 언제든 낼 수 있고 색을 정해요 · 7⇄ 7카드: 원하는 상대와 손패를 전부 바꿔요 · 1⇄ 1카드: 지금 카드가 가장 적은 사람과 손패를 전부 바꿔요 · 🎨 ALL카드: 내면 그 색 카드를 손에서 한꺼번에 모두 버려요 · 💣 폭탄: 원하는 사람에게 보내면 폭탄카드가 그 사람 손으로 가고 3턴 뒤 5장(총 6장)이 폭발해요 · 방어카드로 막을 수 있고, 받은 사람은 폭탄카드를 다시 다른 사람에게 보낼 수 있어요(남은 턴은 그대로 이어져요) · 🃏 조커는 쓰면 사라져요 · 🎴 카드를 뽑았을 때 낼 수 있는 카드면 바로 낼지 물어봐요 · 🎨 같은 색이거나 같은 숫자·종류의 카드를 낼 수 있어요 (와일드·조커·복사·훔치기는 언제나 가능) · ➕ +2/+4 공격은 +2/+4 카드로 쌓아서 다음 사람에게 넘길 수 있어요 (+2와 +4는 서로 모두 쌓을 수 있어요) · 🃏 조커: 색 지정 후 모두의 카드를 섞어 다시 나눔 · 🛡 방어: +2/+4 공격 무시 · −2/−3: 낸 뒤 내 카드 2/3장을 골라 함께 버림 · 📋 복사: 내 카드 1장을 골라 규칙 상관없이 사용 · 🖐 훔치기: 상대 카드 1장(뒷면)을 골라 복사본을 규칙 상관없이 사용 · 모든 카드 복사 가능 (방어 복사 = 다음 공격 1회 무효, 복사·훔치기 복사 = 연쇄)</details>
   ${kickBox(host)}${s.winner&&!s.fin&&host?'<button onclick="again()">대기실로</button>':''}`;
 }
@@ -1073,12 +1097,23 @@ function checkRules(s){
   }
 }
 
-function playableNow(s,id){const h=s.hands[id]||[];
+function canPlayCard(s,c,id){const h=s.hands[id]||[];
+  if(hgp(s,id))return false;
+  if(s.pend&&s.pend.to===id)return c[0]==='X'||c[0]==='P'||(c[0]==='H'&&!!s.pend.from&&s.order.includes(s.pend.from))||(!!s.stk&&s.pend.t!=='B'&&(c[1]==='F'||c[1]==='D'));
   const bombOK=s.order.length>1&&(!s.bomb||s.bomb.to===id),copyOK=h.length>1,stealOK=s.order.some(o=>o!==id&&(s.hands[o]||[]).length>0);
-  return h.some(c=>(c[0]==='P'||c[0]==='I'||c[0]==='O'||c[0]==='U'||(c[0]==='X'&&c[2]==='~'))?true:c[0]==='C'?copyOK:c[0]==='T'?stealOK:c[0]==='K'?bombOK:(c[0]==='Q'||c[0]==='E')?s.order.length>1:(c[0]==='X'||c[0]==='H'||c[0]==='Z')?false:(c[0]==='W'||c[0]==='J'||c[0]===s.color||c[1]===s.top[1]))}
+  return (c[0]==='P'||c[0]==='I'||c[0]==='O'||c[0]==='U'||'mveajsunow'.includes(c[0])||(c[0]==='X'&&c[2]==='~'))?true:c[0]==='C'?copyOK:c[0]==='T'?stealOK:c[0]==='K'?bombOK:(c[0]==='Q'||c[0]==='E')?s.order.length>1:(c[0]==='X'||c[0]==='H'||c[0]==='Z')?false:(c[0]==='W'||c[0]==='J'||c[0]===s.color||c[1]===s.top[1])}
+function playableNow(s,id){return (s.hands[id]||[]).some(c=>canPlayCard(s,c,id))}
+async function teamUse(owner,j){
+  const s=JSON.parse(JSON.stringify(main.s));
+  if(!s.team||owner===pid||s.team[owner]!==s.team[pid]||s.order[s.turn]!==pid||s.winner||s.fin||s.drawn)return;
+  const oh=s.hands[owner]||[],c=oh[j];
+  if(!c||oh.length<2||!canPlayCard(s,c,pid)||BN(s,c))return;
+  oh.splice(j,1);s.hands[pid].push(c);
+  await save(s);main.s=s;
+  return play(s.hands[pid].length-1)}
 function autoCol(s,id){const cnt={R:0,Y:0,G:0,B:0};(s.hands[id]||[]).forEach(c=>{if(cnt[c[0]]!==undefined)cnt[c[0]]++});let best=(s.color&&cnt[s.color]!==undefined)?s.color:'R',bv=cnt[best];for(const k of 'RYGB')if(cnt[k]>bv){best=k;bv=cnt[k]}return best}
 function BL(c){return ('RYGBW'.includes(c[0])&&'DFSVL'.includes(c[1]))||c[0]==='K'||c[0]==='J'||(c[2]==='~'&&'MN'.includes(c[1])&&'RYGBW'.includes(c[0]))}
-function BN(s,c){return !!(s.ban&&s.ban.to===pid&&BL(c))}
+function BN(s,c){return !!(s.ban&&s.ban.to===pid&&BL(c))||admB(s,c,pid)}
 async function playInvX(i){
   const s=JSON.parse(JSON.stringify(main.s));
   if(s.order[s.turn]!==pid||s.winner||PH(s))return;
@@ -1089,13 +1124,15 @@ async function playInvX(i){
   chainOrPass(s,pid,0);await save(s)}
 function PH(s){return !!s.pend&&!(s.cb&&s.pend.from===pid&&s.pend.to!==pid)}
 function chainOrPass(s,me,skip){
+  if(skip<0){s.cbSkip=0;passTurn(s,1+skip);return}
   if(s.cb&&!s.winner&&!s.fin&&playableNow(s,me)){s.cbSkip=(s.cbSkip||0)+skip;s.cbUntil=Date.now()+1314.1592653589;s.cbN=(s.cbN||0)+1;return}
   passTurn(s,1+skip)}
 let cbKey='',cbHeld={};
 setInterval(async()=>{
   const s=main&&main.status==='playing'&&main.game==='uno'&&main.s;if(!s||!s.cbUntil||s.winner)return;
   const left=s.cbUntil-Date.now();if(left>0)return;
-  const owner=s.order[s.turn],isOwner=owner===pid,hostBot=main.host===pid&&players[owner]&&players[owner].bot,late=main.host===pid&&left<-600,veryLate=left<-4000;
+  const owner=s.order[s.turn],isOwner=owner===pid,hostBot=main.host===pid&&players[owner]&&players[owner].bot,late=main.host===pid&&left<-1500,veryLate=left<-4000;
+  if(isOwner&&(sp||mn||pend!==null))return;
   const key=s.cbN+'|'+s.cbUntil;if(cbKey===key)return;
   if(!(isOwner||hostBot||late||veryLate))return;
   cbKey=key;
@@ -1103,11 +1140,162 @@ setInterval(async()=>{
 },100);
 async function holdChain(){try{const c=JSON.parse(JSON.stringify(main.s));if(!c.cbUntil)return;c.cbUntil=Date.now()+25000;c.cbN=(c.cbN||0)+1;cbHeld[c.cbN]=1;await mref().set({...main,s:c})}catch(e){}}
 async function releaseChain(){try{const s=main&&main.s;if(!s||!s.cbUntil||s.cbUntil-Date.now()<5000)return;const c=JSON.parse(JSON.stringify(s));c.cbUntil=Date.now()+1314.1592653589;c.cbN=(c.cbN||0)+1;cbHeld[c.cbN]=1;await mref().set({...main,s:c})}catch(e){}}
-function passTurn(s,k){
+/* ---------- ☿♀🌍♂ 태양계 카드 ---------- */
+Object.assign(LAB,{m:'☿',v:'♀',e:'🌍',a:'♂'});
+Object.assign(DN,{m:'☿ 수성카드',v:'♀ 금성카드',e:'🌍 지구카드',a:'♂ 화성카드'});
+Object.assign(DCODE,{m:'mm',v:'vv',e:'ee',a:'aa'});
+Object.assign(DTIP,{m:'카드가 가장 많은 사람은 2~4장이 사라지고, 가장 적은 사람은 5장을 받아요',v:'안개모드 ON! 모두 자기 손패 카드만 볼 수 있어요 (지구 카드로 해제)',e:'평화모드(이름만)! 안개·투명·산화·냉동·중력·고리·폭탄 같은 모든 효과가 모든 플레이어에게서 사라지고 태초로 초기화돼요 (손패는 그대로)',a:'나를 뺀 상대 한 명에게 산화! 고른 카드를 그 사람은 3턴 동안 낼 수 없어요'});
+Object.assign(DS,{
+ m:async g=>{g.base(6,7,7);const c=g.cd('m',lab('mm'),150,150);await g.mv(c,150,104);g.say('최다 −2~4장 · 최소 +5장','#b2bec3');await g.sl(1200)},
+ v:async g=>{g.base(6,7,7);const c=g.cd('v',lab('vv'),150,150);await g.mv(c,150,104);g.say('🌫 안개모드 · 내 손패만 보여요','#fdcb6e');await g.sl(1200)},
+ e:async g=>{g.base(6,7,7);const c=g.cd('e',lab('ee'),150,150);await g.mv(c,150,104);g.say('🕊 평화모드 · 모두의 효과 초기화','#55efc4');await g.sl(1200)},
+ a:async g=>{g.base(6,7,7);const c=g.cd('a',lab('aa'),150,150);await g.mv(c,150,104);g.say('🔴 산화 · 3턴간 선택한 카드 사용 불가','#ff7675');await g.sl(1200)}});
+const OXK=[['c:R','🔴 빨강 카드'],['c:Y','🟡 노랑 카드'],['c:G','🟢 초록 카드'],['c:B','🔵 파랑 카드'],['t:n','숫자 카드'],['t:D','+2 카드'],['t:F','+4 와일드'],['t:S','스킵'],['t:R','방향 반대'],['t:W','와일드'],['t:V','7 와일드'],['t:L','1 와일드'],['t:A','ALL'],['t:M','−2 카드'],['t:N','−3 카드'],['t:J','조커'],['t:C','복사'],['t:T','훔치기'],['t:K','폭탄'],['t:Q','도박'],['t:E','투명카드'],['t:P','π카드'],['t:I','i 허수'],['t:O','e 자연상수'],['t:U','확률증가'],['t:m','☿ 수성'],['t:v','♀ 금성'],['t:e','🌍 지구'],['t:a','♂ 화성'],['t:j','♃ 목성'],['t:s','♄ 토성'],['t:u','♅ 천왕성'],['t:n','♆ 해왕성']];
+const SOLN={a:'♂ 화성! 산화 효과',j:'♃ 목성! 🌫 안개모드 + 🪐 중력',s:'♄ 토성! 🪐 중력 + 💍 고리',u:'♅ 천왕성! ❄ 냉동 + 💍 고리',n:'♆ 해왕성! ❄ 냉동 + 💍 고리',o:'☀ 태양! 4턴간 상대에게 카드 1장씩',w:'⚪ 백색왜성! 🪐 중력 + 카드가 한 사람에게 모여요'};
+Object.assign(DN,{o:'☀ 태양카드',w:'⚪ 백색왜성카드'});
+Object.assign(DCODE,{o:'oo',w:'ww'});
+Object.assign(DTIP,{o:'무지개(색 선택). 4턴 동안 매 턴 모든 상대가 카드 1장씩 받아요. 쓰면 태양은 ⚪ 백색왜성 카드로 변해 내 손에 들어와요',w:'무지개(색 선택). 상대 한 명에게 🪐 중력을 걸고, 3턴 동안 매 턴 그 사람을 뺀 모든 사람의 카드 1장이 그 사람에게 모여요'});
+Object.assign(DS,{
+ o:async g=>{g.base(6,7,7);const c=g.cd('o',lab('oo'),150,150);await g.mv(c,150,104);g.say('☀ 4턴간 상대 +1장씩 → ⚪ 백색왜성','#ffb400');await g.sl(1400)},
+ w:async g=>{g.base(6,7,7);const c=g.cd('w',lab('ww'),150,150);await g.mv(c,150,104);g.say('⚪ 중력 + 3턴간 모두의 카드가 한 사람에게','#dfe6e9');await g.sl(1400)}});
+Object.assign(LAB,{j:'♃',s:'♄',u:'♅',n:'♆',o:'☀',w:'⚪'});
+Object.assign(DN,{j:'♃ 목성카드',s:'♄ 토성카드',u:'♅ 천왕성카드',n:'♆ 해왕성카드'});
+Object.assign(DCODE,{j:'jj',s:'ss',u:'uu',n:'nn'});
+Object.assign(DTIP,{j:'안개모드 ON + 상대 한 명에게 중력! 3턴 동안 자기 차례마다 카드 1장을 무조건 받고, 남들의 +카드도 방어·반사·쌓기 없이 무조건 받아요',s:'상대에게 중력(자기 차례마다 +1, 남들의 +카드도 방어·반사·쌓기 없이 무조건 받음) + 고리! 고리는 4턴 뒤 운석이 되어 카드 1~4장을 받아요',u:'상대에게 냉동(고른 카드 4턴 사용 불가) + 고리(4턴 뒤 운석 1~4장)',n:'상대에게 냉동(고른 카드 5턴 사용 불가) + 고리(5턴 뒤 운석 1~5장). 가장 강해요'});
+Object.assign(DS,{
+ j:async g=>{g.base(6,7,7);const c=g.cd('j',lab('jj'),150,150);await g.mv(c,150,104);g.say('🌫 안개 + 🪐 중력 · 매 차례 +1','#fdcb6e');await g.sl(1200)},
+ s:async g=>{g.base(6,7,7);const c=g.cd('s',lab('ss'),150,150);await g.mv(c,150,104);g.say('🪐 중력(+카드 무조건) + 💍 고리 → 4턴 뒤 ☄ 운석','#fdcb6e');await g.sl(1200)},
+ u:async g=>{g.base(6,7,7);const c=g.cd('u',lab('uu'),150,150);await g.mv(c,150,104);g.say('❄ 냉동 4턴 + 💍 고리 → ☄ 운석','#74b9ff');await g.sl(1200)},
+ n:async g=>{g.base(6,7,7);const c=g.cd('n',lab('nn'),150,150);await g.mv(c,150,104);g.say('❄ 냉동 5턴 + 💍 고리 → ☄ 운석 1~5장','#0984e3');await g.sl(1200)}});
+function solApply(s,sol,tid,k){
+  if(sol==='a')return oxApply(s,tid,k);
+  const tn=players[tid]?players[tid].name:'?';
+  if(imm(s,tid))return `🛡 ${tn}은(는) 방어 보유로 막았어요`;
+  if(s.guard&&s.guard[tid]){delete s.guard[tid];return `🛡 ${tn}의 방어막이 막았어요`}
+  let t='';
+  if(sol==='w'){s.gv=s.gv||{};s.gv[tid]={left:3,hard:true};s.wd={to:tid,by:s.order[s.turn],left:3};t=`${tn}에게 ⚪ 백색왜성! 🪐 중력 3턴 + 3턴 동안 매 턴 ${tn}을(를) 뺀 모두의 카드 1장이 ${tn}에게 모여요`}
+  if(sol==='j'||sol==='s'){s.gv=s.gv||{};s.gv[tid]={left:3,hard:true};t=`${tn}에게 🪐 중력! 3턴 동안 자기 차례마다 카드 1장을 무조건 받아요, 남들의 +카드도 방어·반사·쌓기 없이 무조건 받아요`}
+  if(sol==='s'){s.rg=s.rg||{};s.rg[tid]={left:4,max:4};t+=' · 💍 고리 (4턴 뒤 운석 1~4장)'}
+  if(sol==='u'||sol==='n'){const n=sol==='n'?5:4;s.fz=s.fz||{};s.fz[tid]={k,left:n};s.rg=s.rg||{};s.rg[tid]={left:n,max:n};t=`${tn}에게 ❄ 냉동! ${n}턴 동안 특정 카드 사용 불가 · 💍 고리 (${n}턴 뒤 운석 1~${n}장)`}
+  return t}
+function hg(s,id){return !!(s.gv&&s.gv[id]&&s.gv[id].hard)}
+function hgp(s,id){return hg(s,id)&&!!s.pend&&s.pend.to===id&&s.pend.t!=='B'}
+function oxLabel(k){const o=OXK.find(x=>x[0]===k);return o?o[1]:k}
+function oxHit(c,k){return k[0]==='c'?c[0]===k[2]:dkey(c)===k[2]}
+function oxApply(s,tid,k){const tn=players[tid]?players[tid].name:'?';
+  if(imm(s,tid))return `🛡 ${tn}은(는) 방어 보유로 막았어요`;
+  if(s.guard&&s.guard[tid]){delete s.guard[tid];return `🛡 ${tn}의 방어막이 막았어요`}
+  s.ox=s.ox||{};s.ox[tid]={k,left:3};return `${tn}에게 3턴 동안 특정 카드 사용 불가!`}
+function oxMine(s){
+  const bx=h=>`<div class="box" style="border:2px solid #ff7675">${h}</div>`;let r='';
+  const o=s.ox&&s.ox[pid],f=s.fz&&s.fz[pid],g=s.gv&&s.gv[pid],q=s.rg&&s.rg[pid];
+  if(o)r+=bx(`<b>🔴 산화 중!</b> ${o.left}턴 동안 ${oxLabel(o.k)}을(를) 낼 수 없어요`);
+  if(f)r+=bx(`<b>❄ 냉동 중!</b> ${f.left}턴 동안 ${oxLabel(f.k)}을(를) 낼 수 없어요`);
+  if(g)r+=bx(`<b>🪐 중력!</b> ${g.left}턴 동안 내 차례마다 카드 1장을 받아요${g.hard?', 남들의 +카드도 무조건 받아요':''}`);
+  if(q)r+=bx(`<b>💍 고리!</b> ${q.left}턴 뒤 운석이 되어 카드 1~${q.max}장을 받아요`);
+  if(s.sun)r+=bx(s.sun.by===pid?`<b>☀ 태양!</b> ${s.sun.left}턴 동안 매 턴 모든 상대가 카드 1장씩 받아요`:`<b>☀ 태양!</b> ${s.sun.left}턴 동안 매 턴 카드 1장을 받아요`);
+  if(s.wd)r+=bx(s.wd.to===pid?`<b>⚪ 백색왜성!</b> ${s.wd.left}턴 동안 매 턴 다른 모든 사람의 카드 1장이 내게 모여요`:`<b>⚪ 백색왜성!</b> ${s.wd.left}턴 동안 매 턴 내 카드 1장이 ${nm(s.wd.to)}에게 가요`);
+  return r}
+function solBadge(s,id){return (s.fz&&s.fz[id]?`<span class="bm">❄ 냉동 ${s.fz[id].left}턴 · ${oxLabel(s.fz[id].k)}</span>`:'')+(s.gv&&s.gv[id]?`<span class="bm">🪐 중력 ${s.gv[id].left}턴</span>`:'')+(s.rg&&s.rg[id]?`<span class="bm">💍 고리 ${s.rg[id].left}턴</span>`:'')+(s.sun&&s.sun.by===id?`<span class="bm">☀ 태양 ${s.sun.left}턴</span>`:'')+(s.wd&&s.wd.to===id?`<span class="bm">⚪ 백색왜성 ${s.wd.left}턴</span>`:'')}
+function oxBox(){const fz=sp.sol==='u'||sp.sol==='n',n=sp.sol==='n'?5:4;return `<div class="box"><b>${fz?'❄ '+nm(sp.tgt)+'에게 냉동! '+n+'턴 동안':'🔴 '+nm(sp.tgt)+'에게 산화! 3턴 동안'} 못 쓰게 할 카드를 고르세요</b><br>${OXK.map(([k,l])=>`<button class="s" onclick="oxCommit('${k}')">${l}</button>`).join('')}<br><button class="s" onclick="spCancel()">취소</button></div>`}
+async function oxCommit(k){
+  const s=JSON.parse(JSON.stringify(main.s));
+  if(!sp||s.order[s.turn]!==pid||s.winner||PH(s)){sp=null;return render()}
+  const h=s.hands[pid],ci=sp.ci,tid=sp.tgt;
+  if(!h[ci]||h[ci][0]!==sp.src||!s.hands[tid]||tid===pid){sp=null;return render()}
+  h.splice(ci,1);
+  const sol=sp.sol||'a',tx=solApply(s,sol,tid,k);if(sol==='j')s.fog=true;if(sp.col)s.color=sp.col;
+  s.drawn=null;sp=null;pend=null;
+  if(!h.length)s.winner=pid;
+  s.last=`${players[pid].name}: ${SOLN[sol]} — ${tx}`;
+  chainOrPass(s,pid,0);await save(s);
+}
+function solMer(s){
+  const R=a=>a[Math.floor(Math.random()*a.length)];
+  const ids=s.order.filter(id=>(s.hands[id]||[]).length>0);
+  if(ids.length<2)return '☿ 수성! 아무 일도 일어나지 않았어요';
+  const mx=Math.max(...ids.map(i=>s.hands[i].length)),mi=Math.min(...ids.map(i=>s.hands[i].length));
+  const hi=R(ids.filter(i=>s.hands[i].length===mx)),lo=R(ids.filter(i=>s.hands[i].length===mi&&i!==hi));
+  const h=s.hands[hi],idx=h.map((q,i)=>i).filter(i=>h[i]!=='KK'&&h[i]!=='XX'),k=Math.max(0,Math.min(2+Math.floor(Math.random()*3),h.length-1,idx.length));
+  if(k>0){const rm=[];for(let q=0;q<k;q++)rm.push(idx.splice(Math.floor(Math.random()*idx.length),1)[0]);rm.sort((x,y)=>y-x).forEach(j=>s.disc.unshift(h.splice(j,1)[0]))}
+  let b;
+  if(imm(s,lo))b=`🛡 ${players[lo].name}은(는) 방어 보유로 막았어요`;
+  else if(s.guard&&s.guard[lo]){delete s.guard[lo];b=`🛡 ${players[lo].name}의 방어막이 막았어요`}
+  else{s.hands[lo].push(...drawN(s,5,lo));b=`${players[lo].name} 카드 5장 획득`}
+  return `☿ 수성! ${players[hi].name} 카드 ${k}장 사라짐, ${b}`}
+function solSun(s,me){
+  s.sun={by:me,left:4};
+  s.hands[me].push('ww');
+  return '☀ 태양! 4턴 동안 매 턴 모든 상대에게 카드 1장씩 — 태양은 ⚪ 백색왜성으로 변했어요'}
+function sunDeliver(s){
+  if(!s.sun)return;
+  const by=s.sun.by;
+  if(!s.order.includes(by)){delete s.sun;return}
+  let n=0;
+  for(const id of s.order){if(id===by||!s.hands[id])continue;
+    if(imm(s,id)){s.bombEv=(s.bombEv||'')+' · ☀ 태양: '+players[id].name+' 방어카드 면역';continue}
+    s.hands[id].push(...drawN(s,1,id));n++}
+  s.bombEv=(s.bombEv||'')+' · ☀ 태양: 상대 '+n+'명 +1';
+  if(--s.sun.left<=0)delete s.sun}
+function wdDeliver(s){
+  if(!s.wd)return;
+  const to=s.wd.to;
+  if(!s.order.includes(to)||!s.hands[to]){delete s.wd;return}
+  let n=0;
+  for(const id of s.order){if(id===to)continue;const h=s.hands[id]||[];
+    if(imm(s,id)||h.length<2)continue;
+    const idx=h.map((q,i)=>i).filter(i=>h[i]!=='KK'&&h[i]!=='XX');
+    if(!idx.length)continue;
+    s.hands[to].push(h.splice(idx[Math.floor(Math.random()*idx.length)],1)[0]);n++}
+  s.bombEv=(s.bombEv||'')+' · ⚪ 백색왜성: '+n+'장이 '+players[to].name+'에게 모였어요';
+  if(--s.wd.left<=0)delete s.wd}
+function solEarth(s){
+  s.fog=false;s.tr=!!s.tr0;delete s.hide;delete s.peek;delete s.luck;delete s.lk;delete s.bomb;delete s.m;delete s.eg;delete s.ox;delete s.gv;delete s.fz;delete s.rg;
+  s.guard={};s.ban=null;s.admLk=null;s.pend=null;s.dir=1;s.cbUntil=0;s.cbSkip=0;delete s.admEv;delete s.sun;delete s.wd;
+  Object.keys(s.hands||{}).forEach(id=>{s.hands[id]=(s.hands[id]||[]).map(x=>x.length===3&&x[2]==='~'?x.slice(0,2):x)});
+  return '🌍 지구! 🕊 평화모드 — 모든 플레이어의 효과가 사라지고 태초로 돌아갔어요 (손패는 그대로)'}
+/* ---------- 👮 관리자 모드 ---------- */
+function admB(s,c,id){if(s.fin||(s.pend&&s.pend.to===id))return false;const o=s.ox&&s.ox[id];if(o&&oxHit(c,o.k))return true;const fz=s.fz&&s.fz[id];if(fz&&oxHit(c,fz.k))return true;const a=s.admLk;if(!a||a.to!==id)return false;return a.t==='all'||(a.t==='col'&&c[0]===a.col)||(a.t==='sp'&&!'RYGB'.includes(c[0]))}
+const ADMG=['WW','WF','WV','WL','JJ','XX','CC','TT','KK','QQ','EE','HH','ZZ','PP','II','OO','UU','mm','vv','ee','aa','jj','ss','uu','nn','oo'];
+function admBox(s){const e=s.admEv;return `<div class="box" style="border:2px solid #ff7675"><b>👮 관리자</b> ${esc(e.t)}</div>`}
+function admTick(s){
+  s.an=(s.an===undefined?3:s.an)-1;if(s.an>0)return;
+  s.an=3+Math.floor(Math.random()*4);
+  const R=a=>a[Math.floor(Math.random()*a.length)];
+  const c=s.order.filter(id=>(s.hands[id]||[]).length>0);if(!c.length)return;
+  const t=R(c),n0=players[t]?players[t].name:'?',h=s.hands[t],im=imm(s,t);
+  const W=[['lock',3],['kill',3],['add',3],['gift',3],['swap',2],['shield',2],['luck',2],['bomb',2],['col',1]];
+  let x=Math.random()*W.reduce((a,b)=>a+b[1],0),k='add';for(const [w,n] of W){if(x<n){k=w;break}x-=n}
+  if(k==='bomb'&&(s.bomb||s.order.length<2))k='add';
+  if(k==='swap'&&c.length<2)k='kill';
+  let h1='',tx='';
+  const gift=()=>{const g=R(ADMG);h.push(g);h1='🎁 새 카드 선물!';tx=`${n0} 지목! 새 카드를 선물했어요: ${labT(g)}`};
+  const add=()=>{const m=1+Math.floor(Math.random()*3);h.push(...drawN(s,m,t));h1='➕ 카드 추가!';tx=`${n0} 지목! 카드 ${m}장이 추가됐어요`};
+  if(im&&['lock','add','bomb','swap'].includes(k)){h1='🛡 면역!';tx=`${n0}을(를) 지목했지만 방어카드 면역으로 무시했어요`}
+  else if(k==='lock'){const ty=R(['all','col','sp']),col=R([...'RYGB']);s.admLk={to:t,t:ty,col};h1='🚫 카드 사용 금지!';tx=`${n0} 지목! `+(ty==='all'?'이번 차례엔 모든 카드를 못 내요 (뽑기만 가능)':ty==='col'?CN[col]+' 카드를 못 내요':'특수 카드를 못 내요 (숫자·색 카드만 가능)')}
+  else if(k==='kill'){const idx=h.map((q,i)=>i).filter(i=>h[i]!=='KK'&&h[i]!=='XX'),m=Math.min(1+Math.floor(Math.random()*3),h.length-1,idx.length);
+    if(m<1)gift();else{const rm=[];for(let q=0;q<m;q++)rm.push(idx.splice(Math.floor(Math.random()*idx.length),1)[0]);rm.sort((a,b)=>b-a).forEach(j=>s.disc.unshift(h.splice(j,1)[0]));h1='🗑 카드 삭제!';tx=`${n0} 지목! 카드 ${m}장을 관리자가 없애줬어요`}}
+  else if(k==='add')add();
+  else if(k==='gift')gift();
+  else if(k==='swap'){const o=R(c.filter(i=>i!==t&&!imm(s,i)));if(!o)add();else{[s.hands[t],s.hands[o]]=[s.hands[o],s.hands[t]];h1='🔁 손패 교환!';tx=`${n0} 지목! ${players[o].name}와(과) 손패를 맞바꿨어요`+bombSwap(s,t,o)}}
+  else if(k==='shield'){s.guard=s.guard||{};s.guard[t]=1;h1='🛡 방어막!';tx=`${n0} 지목! 다음 공격 1회를 막는 방어막을 받았어요`}
+  else if(k==='luck'){s.luck=s.luck||{};s.luck[t]=5;s.lk=s.lk||{};s.lk[t]=2;h1='🍀 확률증가!';tx=`${n0} 지목! 앞으로 뽑는 5장은 특수 카드가 나올 확률 2배`}
+  else if(k==='bomb'){h.push('KK');s.bomb={to:t,left:3,from:null,boom:5};h1='💣 관리자 폭탄!';tx=`${n0} 지목! 3턴 뒤 카드 5장이 폭발해요 (폭탄카드를 다른 사람에게 넘길 수 있어요)`}
+  else{const cl=R([...'RYGB']);s.color=cl;h1='🎨 색 변경!';tx=`관리자가 현재 색을 ${CN[cl]}(으)로 바꿨어요`}
+  s.admEv={t:tx,h:h1,at:Date.now()};
+}
+function passTurn(s,k){passTurn0(s,k);if(s.adm&&!s.winner)admTick(s)}
+function passTurn0(s,k){
+  if(s.admLk&&s.order[s.turn]===s.admLk.to)s.admLk=null;
+  {const ox0=s.ox&&s.ox[s.order[s.turn]];if(ox0&&--ox0.left<=0)delete s.ox[s.order[s.turn]]}
+  {const c0=s.order[s.turn],fz0=s.fz&&s.fz[c0],rg0=s.rg&&s.rg[c0];
+    if(fz0&&--fz0.left<=0)delete s.fz[c0];
+    if(rg0&&--rg0.left<=0){delete s.rg[c0];if(!s.winner&&(s.hands[c0]||[]).length){const nn=1+Math.floor(Math.random()*rg0.max);if(imm(s,c0))s.bombEv=(s.bombEv||'')+' · ☄ 운석! '+players[c0].name+' 방어 보유로 막았어요';else{s.hands[c0].push(...drawN(s,nn,c0));s.bombEv=(s.bombEv||'')+' · ☄ 운석! '+players[c0].name+' +'+nn}}}}
   if(s.ban&&s.order[s.turn]===s.ban.to)s.ban=null;
   if(s.cbSkip){k+=s.cbSkip;s.cbSkip=0}s.cbUntil=0;
-  egDeliver(s);
+  egDeliver(s);sunDeliver(s);wdDeliver(s);
   s.turn=nx(s,k);
+  {const g0=s.order[s.turn],gv0=s.gv&&s.gv[g0];if(gv0&&!s.winner&&(s.hands[g0]||[]).length){s.hands[g0].push(...drawN(s,1,g0));s.bombEv=(s.bombEv||'')+' · 🪐 중력: '+players[g0].name+' +1';if(--gv0.left<=0)delete s.gv[g0]}}
   if(s.bomb&&!s.winner){
     if(s.bomb.left>0)s.bomb.left--;
     if(s.bomb.left<=0&&s.order[s.turn]===s.bomb.to){
@@ -1126,10 +1314,10 @@ function passTurn(s,k){
     }
   }
 }
-async function save(s){if(piCol){s.color=piCol;piCol=null}eulerCheck(s);checkRules(s);holdFin(s);if(s.bombEv){s.last=(s.last||'')+s.bombEv;delete s.bombEv}await mref().set({...main,s})}
+async function save(s){if(piCol){s.color=piCol;piCol=null}eulerCheck(s);planetCheck(s);checkRules(s);holdFin(s);teamWin(s);if(s.bombEv){s.last=(s.last||'')+s.bombEv;delete s.bombEv}await mref().set({...main,s})}
 
 const CH={R:'#e0453a',Y:'#e8ae00',G:'#2fa84f',B:'#2f6fe0',W:'#fff',J:'#ff7ab8'};
-let lastFx='',lastHand=0,fxAt=0,dealN=0,dealAt=0,lastSig='',kickAsk=null;
+let lastAdm=0,lastFx='',lastHand=0,fxAt=0,dealN=0,dealAt=0,lastSig='',kickAsk=null;
 function snd(f,d=.18,t='triangle'){try{const a=snd.a||(snd.a=new AudioContext()),o=a.createOscillator(),g=a.createGain();o.type=t;o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.stop(a.currentTime+d)}catch(e){}}
 function fxLayer(){let e=$('#fx');if(!e){e=document.createElement('div');e.id='fx';e.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden';document.body.appendChild(e)}return e}
 function burst(colors,n,power){
@@ -1313,7 +1501,17 @@ function cardTip(c){
   if(c[0]==='W')return v==='F'?'무지개 +4: 색을 정하고 다음 사람이 4장 받아요 (쌓기 모드에서 쌓기 가능)':v==='V'?'무지개 7카드: 원하는 상대와 손패를 전부 바꾸고 색을 정해요':v==='L'?'무지개 1카드: 지금 카드가 가장 적은 사람과 손패를 전부 바꾸고 색을 정해요':'와일드: 아무 때나 내고 색을 정해요';
   if(c[0]==='J')return '조커: 색을 정하고 모두의 카드를 섞어 다시 나눠요 (쓰면 사라져요)';
   if(c[0]==='X')return '방어: 손에 있으면 모든 카드 효과(공격·스킵·조커 섞기·전달)에 면역! 폭탄·7카드는 보낸 사람에게 반사 (복사하면 다음 공격 1회를 막는 방어막)';
-  if(c[0]==='U')return '확률증가 카드: 앞으로 뽑는 카드 5장 동안 특수·효과 카드가 나올 확률 2배';
+  if(c[0]==='j')return '🌈 ♃ 목성: 안개모드 ON + 상대 한 명에게 중력! 3턴 동안 자기 차례마다 카드 1장을 무조건 받고, 남들의 +카드도 방어·반사·쌓기 없이 무조건 받아요';
+  if(c[0]==='s')return '🌈 ♄ 토성: 상대에게 중력(3턴 동안 자기 차례마다 카드 1장을 무조건 받고, 남들의 +카드도 방어·반사·쌓기 없이 무조건 받아요) + 고리! 고리는 4턴 뒤 운석이 되어 1~4장을 받아요';
+  if(c[0]==='u')return '🌈 ♅ 천왕성: 상대에게 냉동(고른 카드 4턴 사용 불가) + 고리(4턴 뒤 운석 1~4장)';
+  if(c[0]==='n')return '🌈 ♆ 해왕성: 상대에게 냉동(고른 카드 5턴 사용 불가) + 고리(5턴 뒤 운석 1~5장)';
+  if(c[0]==='o')return '🌈 ☀ 태양: 4턴 동안 매 턴 모든 상대가 카드 1장씩 받아요. 쓰면 ⚪ 백색왜성으로 변해요';
+  if(c[0]==='w')return '🌈 ⚪ 백색왜성: 상대 한 명에게 중력! 3턴 동안 매 턴 그 사람을 뺀 모두의 카드 1장이 그 사람에게 모여요';
+  if(c[0]==='m')return '🌈 ☿ 수성: 카드가 가장 많은 사람은 2~4장이 사라지고, 가장 적은 사람은 5장을 받아요 (무지개: 색을 정하고 아무 때나)';
+  if(c[0]==='v')return '🌈 ♀ 금성: 안개모드 ON! 모두 자기 손패 카드만 보여요 (지구 카드로 해제)';
+  if(c[0]==='e')return '🌈 🌍 지구: 평화모드(이름만)! 모든 플레이어의 효과가 빠짐없이 사라지고 태초로 초기화돼요 (손패는 그대로)';
+  if(c[0]==='a')return '🌈 ♂ 화성: 상대 한 명에게 산화! 내가 고른 카드를 그 사람은 3턴 동안 낼 수 없어요';
+  if(c[0]==='U')return '확률증가 카드(무지개): 색을 정하고 앞으로 뽑는 카드 5장 동안 특수·효과 카드가 나올 확률 2배';
   if(c[0]==='I')return 'i 허수카드: 무지개. 쓰면 내 손의 카드 효과가 반전 (새로 받은 카드는 기본)';
   if(c[0]==='O')return 'e 자연상수 카드: 무지개. 모든 상대에게 3턴에 걸쳐 1·2·3장을 줘요';
   if(c[0]==='P')return 'π카드: 무지개 + 원하는 모든 카드 효과 (복사 없이, 덱에 없는 카드도 가능, 복사·훔치기로도 사용 가능)';
@@ -1335,18 +1533,27 @@ function applyCard(s,c,col,pre,me=pid,tid){
     s.last=`${players[me].name}: ${pre}🛡 방어막 (다음 공격 1회 무효)`;
     passTurn(s,1);return;
   }
-  if(c[0]==='U'){s.disc.push(c);s.luck=s.luck||{};s.luck[me]=5;if(!s.hands[me].length)s.winner=me;s.last=`${players[me].name}: ${pre}🍀 확률증가! 앞으로 뽑는 카드 5장은 특수·효과 카드가 나올 확률 2배`;chainOrPass(s,me,0);return}
+  if(c[0]==='U'){s.disc.push(c);if(col)s.color=col;s.luck=s.luck||{};s.luck[me]=5;s.lk=s.lk||{};s.lk[me]=(c[2]==='~')?8:2;if(!s.hands[me].length)s.winner=me;s.last=`${players[me].name}: ${pre}🍀 확률증가! 앞으로 뽑는 카드 5장은 특수·효과 카드가 나올 확률 ${c[2]==='~'?8:2}배`;chainOrPass(s,me,0);return}
+  if('mveajsunow'.includes(c[0])&&c[1]===c[0]){
+    s.disc.push(c);let tx='';if(col)s.color=col;if(c[0]==='o')tx=solSun(s,me);
+    if(!s.hands[me].length)s.winner=me;
+    else if(c[0]==='o'){}
+    else if(c[0]==='m')tx=solMer(s);
+    else if(c[0]==='v'){s.fog=true;tx='🌫 금성! 안개모드 — 이제 내 손패 카드만 보여요'}
+    else if(c[0]==='e')tx=solEarth(s);
+    else{const oth=s.order.filter(o=>o!==me&&s.hands[o]);if(oth.length){if(c[0]==='j')s.fog=true;tx=SOLN[c[0]]+' — '+solApply(s,c[0],oth[Math.floor(Math.random()*oth.length)],OXK[Math.floor(Math.random()*OXK.length)][0])}}
+    s.last=`${players[me].name}: ${pre}${tx||'태양계 카드로 마무리!'}`;chainOrPass(s,me,0);return}
   if(c[0]==='J'){s.top=col+'~'}else{s.disc.push(c);s.top=c}
   s.color=(c[0]==='W'||c[0]==='J')?col:c[0];
-  let skip=0,joker=0,t=`${players[me].name}: ${pre}${lab(c)}`;
+  let skip=0,joker=0,t=`${players[me].name}: ${pre}${labT(c)}`;
   const n1=s.order[nx(s,1)],inv=c.length>2&&c[2]==='~';
   if(c[1]==='S'){if(inv){skip=-1;t+=' 스킵 → 반전: 한 번 더!'}else if(imm(s,n1))t+=' 스킵 → 🛡 방어카드 면역으로 무시';else{skip=1;t+=' 스킵'}}
-  else if(c[1]==='R'){if(inv){t+=' 방향 유지 (반전)'}else{s.dir*=-1;if(s.order.length===2){if(imm(s,n1))t+=' → 🛡 면역으로 스킵 무시';else skip=1}t+=' 방향 반대'}}
-  else if((c[1]==='M'||c[1]==='N')&&inv){const nn=c[1]==='M'?2:3,base=(s.pend&&(s.pend.to===me||(s.cb&&s.pend.from===me)))?s.pend.n:0;if(imm(s,n1)){s.pend=null;t+=' → 🛡 방어카드 면역으로 +'+(base+nn)+'를 무시했어요'}else if(s.guard&&s.guard[n1]){delete s.guard[n1];s.pend=null;t+=' → 🛡 방어막이 +'+(base+nn)+'를 막았어요'}else{s.pend={to:n1,n:base+nn,t:'D',from:me};t+=' → 반전: 다음 사람 +'+(base+nn)+' 공격'}}
+  else if(c[1]==='R'){if(inv){t+=randNbr(s,me)}else{s.dir*=-1;if(s.order.length===2){if(imm(s,n1))t+=' → 🛡 면역으로 스킵 무시';else skip=1}t+=' 방향 반대'}}
+  else if((c[1]==='M'||c[1]==='N')&&inv){const nn=c[1]==='M'?2:3,base=(s.pend&&(s.pend.to===me||(s.cb&&s.pend.from===me)))?s.pend.n:0;if(imm(s,n1)&&!hg(s,n1)){s.pend=null;t+=' → 🛡 방어카드 면역으로 +'+(base+nn)+'를 무시했어요'}else if(s.guard&&s.guard[n1]&&!hg(s,n1)){delete s.guard[n1];s.pend=null;t+=' → 🛡 방어막이 +'+(base+nn)+'를 막았어요'}else{s.pend={to:n1,n:base+nn,t:'D',from:me};t+=' → 반전: 다음 사람 +'+(base+nn)+' 공격'}}
   else if(c[1]==='D'&&inv){t+=invHit(s,me,n1,2)}
   else if(c[1]==='F'&&inv){t+=invHit(s,me,n1,4)}
-  else if(c[1]==='D'){const X2=Math.ceil(2*(s.m||1)),base=(s.pend&&(s.pend.to===me||(s.cb&&s.pend.from===me)))?s.pend.n:0;if(imm(s,n1)){s.pend=null;t+=' → 🛡 방어카드 면역으로 +'+(base+X2)+'를 무시했어요'}else if(s.guard&&s.guard[n1]){delete s.guard[n1];s.pend=null;t+=' → 🛡 방어막이 +'+(base+X2)+'를 막았어요'}else{s.pend={to:n1,n:base+X2,t:'D',from:me};t+=(base?' 쌓기! ':' ')+'→ 다음 사람 +'+(base+X2)+' 공격'}}
-  else if(c[1]==='F'){const X4=Math.ceil(4*(s.m||1)),base=(s.pend&&(s.pend.to===me||(s.cb&&s.pend.from===me)))?s.pend.n:0;if(imm(s,n1)){s.pend=null;t+=' → 🛡 방어카드 면역으로 +'+(base+X4)+'를 무시했어요'}else if(s.guard&&s.guard[n1]){delete s.guard[n1];s.pend=null;t+=' → 🛡 방어막이 +'+(base+X4)+'를 막았어요'}else{s.pend={to:n1,n:base+X4,t:'F',from:me};t+=(base?' 쌓기! ':' ')+'→ 다음 사람 +'+(base+X4)+' 공격'}}
+  else if(c[1]==='D'){const X2=Math.ceil(2*(s.m||1)),base=(s.pend&&(s.pend.to===me||(s.cb&&s.pend.from===me)))?s.pend.n:0;if(imm(s,n1)&&!hg(s,n1)){s.pend=null;t+=' → 🛡 방어카드 면역으로 +'+(base+X2)+'를 무시했어요'}else if(s.guard&&s.guard[n1]&&!hg(s,n1)){delete s.guard[n1];s.pend=null;t+=' → 🛡 방어막이 +'+(base+X2)+'를 막았어요'}else{s.pend={to:n1,n:base+X2,t:'D',from:me};t+=(base?' 쌓기! ':' ')+'→ 다음 사람 +'+(base+X2)+' 공격'}}
+  else if(c[1]==='F'){const X4=Math.ceil(4*(s.m||1)),base=(s.pend&&(s.pend.to===me||(s.cb&&s.pend.from===me)))?s.pend.n:0;if(imm(s,n1)&&!hg(s,n1)){s.pend=null;t+=' → 🛡 방어카드 면역으로 +'+(base+X4)+'를 무시했어요'}else if(s.guard&&s.guard[n1]&&!hg(s,n1)){delete s.guard[n1];s.pend=null;t+=' → 🛡 방어막이 +'+(base+X4)+'를 막았어요'}else{s.pend={to:n1,n:base+X4,t:'F',from:me};t+=(base?' 쌓기! ':' ')+'→ 다음 사람 +'+(base+X4)+' 공격'}}
   else if(c[1]==='J')joker=1;
   else if((c[1]==='V'||(c[1]==='L'&&inv))&&tid&&imm(s,tid)){t+=' → 🛡 '+players[tid].name+'의 방어카드가 교환을 반사! 자신과 교환이라 변화 없음'}
   else if((c[1]==='V'||(c[1]==='L'&&inv))&&tid&&s.hands[tid]&&s.hands[me].length){const a=s.hands[me];s.hands[me]=s.hands[tid];s.hands[tid]=a;const bsw=bombSwap(s,me,tid);t+=' → '+players[tid].name+'와(과) 카드를 모두 교환'+bsw}
@@ -1378,7 +1585,9 @@ async function play(i,col){
   if(c[0]==='P')return piOpen(i);
   if(c[0]==='I'){if(PH(s))return;if(c[2]==='~'){if(!col){if(s.cb)col=autoCol(s,pid);else{pend=i;return render()}}pend=null;sp=null;s.hands[pid].splice(i,1);applyCard(s,'WW',col,'i(1) → ');await save(s);return}return iOpen(i)}
   if(c[0]==='O'){if(PH(s)||s.order.length<2)return;return eOpen(i)}
-  if(c[0]==='U'){if(PH(s))return;pend=null;sp=null;s.hands[pid].splice(i,1);applyCard(s,c,undefined,'');await save(s);return}
+  if(c[0]==='W'&&c[1]==='W'&&c[2]==='~'){if(PH(s))return;return piOpen(i,true)}
+  if('mveajsunow'.includes(c[0])&&c[1]===c[0]){if(PH(s))return;if('ajsunow'.includes(c[0])&&s.order.length<2)return;if(!col){if(s.cb)col=autoCol(s,pid);else{pend=i;return render()}}if('ajsunw'.includes(c[0])){sp={k:'ox',ci:i,src:c[0],sol:c[0],col};pend=null;return render()}pend=null;sp=null;s.hands[pid].splice(i,1);applyCard(s,c,col,'');await save(s);return}
+  if(c[0]==='U'){if(PH(s))return;if(!col){if(s.cb)col=autoCol(s,pid);else{pend=i;return render()}}pend=null;sp=null;s.hands[pid].splice(i,1);applyCard(s,c,col,'');await save(s);return}
   if(s.pend&&s.pend.to===pid&&(c[0]==='C'||c[0]==='T')){
     if(!s.pend.from||!s.order.includes(s.pend.from))return;
     if(c[0]==='C'&&!s.hands[pid].some(x=>x[0]==='H'||x[0]==='P'))return;
@@ -1439,7 +1648,7 @@ async function mnCommit(i,sel){
   s.last+=' · 카드 '+extra.length+'장 함께 버림';
   await save(s);
 }
-let botBusy=false,botAt=0,botDone={};
+let botGone=null,botBusy=false,botAt=0,botDone={};
 function saveCfg(g,c){try{localStorage.setItem('cfg_'+g,JSON.stringify(c))}catch(e){}}
 function saveOpts(){try{localStorage.setItem('opts',JSON.stringify(opts))}catch(e){}}
 try{Object.assign(opts,JSON.parse(localStorage.getItem('opts')||'{}'))}catch(e){}
@@ -1468,6 +1677,7 @@ function botColor(h){const n={R:0,Y:0,G:0,B:0};h.forEach(c=>{if(n[c[0]]!==undefi
 function botMove(s,id){
   const h=s.hands[id],bn=players[id].name;
   if(s.pend&&s.pend.to===id){
+    if(hg(s,id)&&s.pend.t!=='B'){h.push(...drawN(s,s.pend.n,id));s.last=bn+': ♃ 중력으로 +'+s.pend.n+' 카드를 받았어요';s.pend=null;passTurn(s,1);return}
     const hr=h.findIndex(c=>c[0]==='H');
     if(hr>=0&&s.pend.from&&s.order.includes(s.pend.from)&&Math.random()<.7){reflectPend(s,id,hr);return}
     const k=h.findIndex(c=>c[0]==='X');
@@ -1476,6 +1686,9 @@ function botMove(s,id){
     if(st>=0&&Math.random()<.8){const c=h.splice(st,1)[0];applyCard(s,c,c[0]==='W'?botColor(h):undefined,'',id);return}
     h.push(...drawN(s,s.pend.n,id));s.last=bn+': +'+s.pend.n+' 카드를 받았어요';s.pend=null;passTurn(s,1);return;
   }
+  if(s.admLk&&s.admLk.to===id&&s.admLk.t!=='col'&&!(s.pend&&s.pend.to===id)){h.push(...drawN(s,1,id));s.last=bn+': 🚫 관리자 금지로 카드를 뽑았어요';passTurn(s,1);return}
+  const si=h.findIndex(c=>'mveajsunow'.includes(c[0])&&c[1]===c[0]&&!admB(s,c,id));
+  if(si>=0&&Math.random()<.45){const c=h.splice(si,1)[0];applyCard(s,c,autoCol(s,id),'',id);return}
   const ki=h.findIndex(c=>c[0]==='K');
   if(ki>=0&&(!s.bomb||s.bomb.to===id)&&Math.random()<.5){
     const opp=s.order.filter(o=>o!==id&&!imm(s,o));
@@ -1502,7 +1715,7 @@ function botMove(s,id){
   }
   const ei=h.findIndex(c=>c[0]==='E');
   if(ei>=0&&s.order.length>1&&Math.random()<.3){h.splice(ei,1);doEye(s,id,'');return}
-  const ok=c=>!'XCTHZPIO'.includes(c[0])&&!(s.ban&&s.ban.to===id&&BL(c))&&(c[0]==='W'||c[0]==='J'||c[0]===s.color||c[1]===s.top[1]);
+  const ok=c=>!'XCTHZPIO'.includes(c[0])&&!(s.ban&&s.ban.to===id&&BL(c))&&!admB(s,c,id)&&(c[0]==='W'||c[0]==='J'||c[0]===s.color||c[1]===s.top[1]);
   const oppB=s.order.filter(o=>o!==id),minOpp=Math.min(...oppB.map(o=>s.hands[o].length)),swapGood=oppB.length>0&&minOpp<h.length-1;
   const cand=h.map((c,i)=>({c,i,p:botPrio(c)+Math.random()}))
     .filter(x=>ok(x.c)&&((x.c[1]!=='V'&&x.c[1]!=='L')||swapGood)).sort((a,b)=>b.p-a.p);
@@ -1547,9 +1760,22 @@ async function botTick(){
       return}
     if(s&&s.rev&&!s.winner){const b=players[s.rev.id];if(b&&b.bot&&!botDone['rev'+s.rev.until]&&s.rev.until-now<3800){botDone['rev'+s.rev.until]=1;botBusy=true;try{const c=JSON.parse(JSON.stringify(s));if(doRev(c,s.rev.id))await save(c)}catch(e){}botAt=Date.now();botBusy=false}}
     if(!s||s.winner)return;
-    const id=s.order[s.turn];if(!players[id]||!players[id].bot||now-botAt<(s.cbUntil?250:2000))return;
+    const id=s.order[s.turn];
+    if(!players[id]){
+      if(!botGone||botGone.id!==id||botGone.n!==(s.cbN||0)+'|'+s.turn)botGone={id,t:now,n:(s.cbN||0)+'|'+s.turn};
+      else if(now-botGone.t>6000){botGone=null;botBusy=true;try{const c=JSON.parse(JSON.stringify(s));if(c.pend&&c.pend.to===id)c.pend=null;c.drawn=null;passTurn(c,1);c.last='자리를 비운 플레이어의 차례를 넘겼어요';await save(c)}catch(e){}botAt=Date.now();botBusy=false}
+      return}
+    botGone=null;
+    if(!players[id].bot||now-botAt<(s.cbUntil?250:2000))return;
     botBusy=true;
-    try{const c=JSON.parse(JSON.stringify(s));botMove(c,id);await save(c)}catch(e){}
+    try{
+      const before=JSON.stringify(s);let c=JSON.parse(before),ok=true;
+      try{botMove(c,id)}catch(e){ok=false}
+      if(!ok||JSON.stringify(c)===before){
+        c=JSON.parse(before);const hh=c.hands[id]||[];
+        if(c.pend&&c.pend.to===id){hh.push(...drawN(c,c.pend.n,id));c.pend=null}else hh.push(...drawN(c,1,id));
+        c.drawn=null;c.last=players[id].name+': 카드를 뽑았어요';passTurn(c,1)}
+      await save(c)}catch(e){}
     botAt=Date.now();botBusy=false;
   }else if(main.game==='quiz'&&main.s.phase==='ask'&&main.s.i<main.s.qs.length){
     const s=main.s,el=now-phStart;
@@ -1596,12 +1822,20 @@ async function kick(id){
 }
 
 let piCol=null;
+function teamWin(s){if(s.team&&s.winner&&!s.winners&&s.team[s.winner]!==undefined){s.winners=Object.keys(s.team).filter(id=>s.team[id]===s.team[s.winner]&&s.order.includes(id))}}
+function planetCheck(s){
+  if(s.winner)return;
+  for(const id of s.order){const h=s.hands[id]||[];
+    if(h.filter(c=>'mveajsun'.includes(c[0])&&c[1]===c[0]).length>=4){
+      s.deck.push(...h);s.hands[id]=[];s.winner=id;s.finOk=true;
+      s.last=`${players[id].name}: 🪐 행성 카드 4장을 모았어요! 태양계 완성 → 무조건 승리`;return}}}
 function eulerCheck(s){
   if(s.winner)return;
   for(const id of s.order){const h=s.hands[id]||[];
     if(h.some(c=>c[0]==='P')&&h.some(c=>c[0]==='I'&&c[2]!=='~')&&h.some(c=>c[0]==='O')&&h.some(c=>('RYGB'.includes(c[0])&&c[1]==='1')||(c[0]==='W'&&c[1]==='L')||(c[0]==='I'&&c[2]==='~'))){
       s.deck.push(...h);s.hands[id]=[];s.winner=id;s.euler=id;
       s.last=`${players[id].name}: 오일러 항등식 완성! e^(iπ) + 1 = 0 → 카드 0장`;return}}}
+function randNbr(s,me){const n=s.order.length;if(n<3)return ' → 반전: 인원이 적어 변화 없음';const o=s.order,x=Math.floor(Math.random()*n),l=(x-1+n)%n,r=(x+1)%n;const nm0=players[o[x]].name;[o[l],o[r]]=[o[r],o[l]];s.turn=o.indexOf(me);return ' → 반전: '+nm0+'의 왼쪽·오른쪽이 뒤바뀌었어요'}
 function invHit(s,me,n1,n){
   if(s.pend&&s.pend.to===me){const left=s.pend.n-n;if(left>0)s.pend={...s.pend,to:n1,n:left,from:me};else s.pend=null;return ' → 반전: 받을 공격 −'+n+(left>0?' 후 전달 +'+left:' 상쇄')}
   const hh=s.hands[me]||[],k=Math.min(n,Math.max(0,hh.length-1));for(let i=0;i<k;i++){const j=Math.floor(Math.random()*hh.length);s.deck.push(hh.splice(j,1)[0])}
@@ -1615,34 +1849,34 @@ function egDeliver(s){
 function labI(c){return lab(c)}
 function iOpen(i){const s=main.s;if(s.order[s.turn]!==pid||s.winner||PH(s))return;sp={k:'iv',ci:i,msg:''};pend=null;mn=null;piCol=null;if(s.cb)return ivPick(autoCol(s,pid));render()}
 function ivBox(){return `<div class="box"><b>i 허수카드 · 내 손의 카드 반전</b> <span class="mut">색을 고르세요 (무지개)</span><br>${[...'RYGB'].map(c=>`<span class="card ${c}" onclick="ivPick('${c}')">${CN[c]}</span>`).join('')}<button class="s" onclick="spCancel()">취소</button></div>`}
-function flipInv(x){return ((('RYGBW'.includes(x[0])&&'DFSRAVLMN'.includes(x[1]))||'JXCTKEHZPIO'.includes(x[0]))?(x[2]==='~'?x.slice(0,2):x+'~'):x)}
+function flipInv(x){return ((('RYGBW'.includes(x[0])&&'DFSRAVLMNW'.includes(x[1]))||'JXCTKEHZPIOU'.includes(x[0]))?(x[2]==='~'?x.slice(0,2):x+'~'):x)}
 async function ivPick(col){
   if(!sp||sp.k!=='iv')return;const s=JSON.parse(JSON.stringify(main.s)),h=s.hands[pid],ci=sp.ci;
-  if(s.order[s.turn]!==pid||s.winner||PH(s)||!h[ci]||h[ci][0]!=='I'){sp=null;return render()}
+  if(s.order[s.turn]!==pid||s.winner||PH(s)||!h[ci]||h[ci][0]!==(sp.src||'I')){sp=null;return render()}
   h.splice(ci,1);sp=null;pend=null;s.hands[pid]=h.map(flipInv);
   applyCard(s,'WW',col,'');s.last=`${players[pid].name}: i → 허수카드! 내 카드의 효과가 반전됐어요 (${CN[col]})`;return save(s)}
 function eOpen(i){const s=main.s;if(s.order[s.turn]!==pid||s.winner||PH(s)||s.order.length<2)return;sp={k:'ee',ci:i,msg:''};pend=null;mn=null;piCol=null;if(s.cb)return ePick(autoCol(s,pid));render()}
 function eBox(){return `<div class="box"><b>e 자연상수 · 모든 상대에게 3턴에 걸쳐 1장 → 2장 → 3장</b> <span class="mut">색을 고르세요 (무지개)</span><br>${[...'RYGB'].map(c=>`<span class="card ${c}" onclick="ePick('${c}')">${CN[c]}</span>`).join('')}<button class="s" onclick="spCancel()">취소</button></div>`}
 async function ePick(col){
   if(!sp||sp.k!=='ee')return;const s=JSON.parse(JSON.stringify(main.s)),h=s.hands[pid],ci=sp.ci;
-  if(s.order[s.turn]!==pid||s.winner||PH(s)||!h[ci]||h[ci][0]!=='O'){sp=null;return render()}
+  if(s.order[s.turn]!==pid||s.winner||PH(s)||!h[ci]||h[ci][0]!==(sp.src||'O')){sp=null;return render()}
   const rvE=h[ci][2]==='~';h.splice(ci,1);sp=null;pend=null;s.eg=s.eg||[];s.order.filter(o=>o!==pid).forEach(o=>s.eg.push({to:o,step:0,rev:rvE}));
   {const cb0=s.cb;s.cb=false;applyCard(s,'WW',col,'');s.cb=cb0}s.last=`${players[pid].name}: e → 자연상수 카드! 모든 상대에게 3턴에 걸쳐 1·2·3장 (${CN[col]})`;return save(s)}
-function piOpen(i){const s=main.s,fin=!!(s.fin&&s.fin.by!==pid),hit=!!(s.pend&&s.pend.to===pid);
+function piOpen(i,w){const s=main.s,fin=!!(s.fin&&s.fin.by!==pid),hit=!!(s.pend&&s.pend.to===pid);
   if(!fin&&(s.order[s.turn]!==pid||s.winner))return;
-  sp={k:'pi',ci:i,src:'P',mode:fin?'fin':hit?'hit':'turn',col:null,msg:''};if(!fin&&s.cb)sp.col=autoCol(s,pid);pend=null;mn=null;piCol=null;render()}
+  sp={k:'pi',ci:i,src:w?'W':'P',mode:fin?'fin':hit?'hit':'turn',col:w?(s.color||'R'):null,noCol:!!w,msg:''};if(!w&&!fin&&s.cb)sp.col=autoCol(s,pid);pend=null;mn=null;piCol=null;render()}
 function piSetCol(c){if(sp&&sp.k==='pi'){sp.col=c;render()}}
 function piBox(){
   const m=sp.mode,cols=[...'RYGB'].map(c=>`<span class="card ${c}" style="${sp.col===c?'outline:3px solid #fff':''}" onclick="piSetCol('${c}')">${CN[c]}</span>`).join('');
-  const T=m==='fin'?[['Z','❓ ?카드 (게임 재개)']]:m==='hit'?[['H','❗ 반사'],...(main.s.stk?[['D','+2 쌓기'],['F','+4 쌓기']]:[])]:[['W','와일드'],['D','+2'],['F','+4'],['S','스킵'],['R','방향 반대'],['M','−2'],['N','−3'],['A','ALL'],['V','7 교환'],['L','1 교환'],['J','조커'],['X','방어'],['C','복사'],['T','훔치기'],['K','폭탄'],['Q','도박'],['E','투명'],['U','확률증가']];
-  return `<div class="box"><b>π 카드! ${m==='fin'?'효과를 고르세요':'색과 효과를 고르세요'}</b> <span class="mut">(무지개 + 원하는 카드 효과)</span>${m==='fin'?'':'<br>'+cols}<br>${T.map(([k,n])=>`<button ${m!=='fin'&&!sp.col?'disabled':''} onclick="piPick('${k}')">${n}</button>`).join('')}<button class="s" onclick="spCancel()">취소</button></div>`}
+  const T=m==='fin'?[['Z','❓ ?카드 (게임 재개)']]:m==='hit'?[['H','❗ 반사'],...(main.s.stk?[['D','+2 쌓기'],['F','+4 쌓기']]:[])]:[['W','와일드'],['D','+2'],['F','+4'],['S','스킵'],['R','방향 반대'],['M','−2'],['N','−3'],['A','ALL'],['V','7 교환'],['L','1 교환'],['J','조커'],['X','방어'],['C','복사'],['T','훔치기'],['K','폭탄'],['Q','도박'],['E','투명'],['U','확률증가'],['I','허수'],['O','자연상수']];
+  return `<div class="box"><b>${sp.noCol?'★ 와일드 반전: 원하는 카드로 사용 (색은 고를 수 없어요)':'π 카드! '+(m==='fin'?'효과를 고르세요':'색과 효과를 고르세요')}</b> <span class="mut">${sp.noCol?'':'(무지개 + 원하는 카드 효과)'}</span>${(m==='fin'||sp.noCol)?'':'<br>'+cols}<br>${T.map(([k,n])=>`<button ${m!=='fin'&&!sp.col?'disabled':''} onclick="piPick('${k}')">${n}</button>`).join('')}<button class="s" onclick="spCancel()">취소</button></div>`}
 async function piPick(type){
   if(!sp||sp.k!=='pi')return;
   const m=sp.mode,col=sp.col,ci=sp.ci;if(m!=='fin'&&!col)return;
   const s=JSON.parse(JSON.stringify(main.s)),h=s.hands[pid];
   const need=sp.src||'P';
   if(!h||!h[ci]||h[ci][0]!==need){sp=null;return render()}
-  const pre=(need==='C'?'📋 복사 → ':need==='T'?'🖐 훔쳐서 → ':'')+'π → ';
+  const pre=need==='W'?'W반전 → ':(need==='C'?'📋 복사 → ':need==='T'?'🖐 훔쳐서 → ':'')+'π → ';
   const mult=(h[ci][2]==='~'&&need==='P')?1.3:1;
   if(m==='fin'){if(!s.fin||s.fin.by===pid){sp=null;return render()}h.splice(ci,1);sp=null;if(!doQ(s,pid,true,pre))return render();return save(s)}
   if(s.order[s.turn]!==pid||s.winner){sp=null;return render()}
@@ -1654,6 +1888,8 @@ async function piPick(type){
   const direct={W:'WW',D:col+'D',F:'WF',S:col+'S',R:col+'R',A:col+'A',L:'WL',J:'JJ',X:'XX',U:'UU'};
   if(direct[type]){if(s.pend&&!(s.cb&&s.pend.from===pid))return;h.splice(ci,1);sp=null;pend=null;s.m=mult;applyCard(s,direct[type],col,pre);delete s.m;if(type==='X')s.color=col;return save(s)}
   if(s.pend&&!(s.cb&&s.pend.from===pid))return;
+  if(type==='I'){sp={k:'iv',ci,src:need};return ivPick(col)}
+  if(type==='O'){if(s.order.length<2)return;sp={k:'ee',ci,src:need};return ePick(col)}
   if(type==='V'){if(s.order.length<2)return;sp={k:'swap',ci,src:need,via:true,vc:'WV',pi:true,col};return render()}
   if(type==='M'||type==='N'){const n=type==='M'?2:3;mn={i:ci,n,sel:[],card:col+type,via:need};sp=null;piCol=col;if(h.length>1)return render();return mnCommit(ci,[])}
   if(type==='K'){if(s.order.length<2)return;sp={k:'bomb',ci,src:need,mult};piCol=col;return render()}
@@ -1681,6 +1917,7 @@ async function rfPick(id){
 function spTgt(id){
   if(!sp)return;
   if(sp.k==='bomb')return bombCommit(id);
+  if(sp.k==='ox'&&(sp.sol==='j'||sp.sol==='s'||sp.sol==='w')){sp.tgt=id;return oxCommit('-')}
   if(sp.k==='swap'){if(sp.pi)return swapCommit(id,sp.col);if(sp.inv){sp.tgt=id;sp.stage='mode';return render()}const vc=sp.via?sp.vc:main.s.hands[pid][sp.ci];if(vc&&vc[0]==='W'){if(main.s.cb)return swapCommit(id,autoCol(main.s,pid));sp.tgt=id;return render()}return swapCommit(id)}
   sp.tgt=id;render()
 }
@@ -1690,14 +1927,17 @@ function spPick(i){
   if(!c||(sp.k==='copy'&&i===sp.ci))return;
   if(c[0]==='P'){const ci=sp.ci,src=sp.src,m=sp.react==='H'?'hit':sp.react==='Z'?'fin':'turn';sp={k:'pi',ci,src,mode:m,col:null,msg:''};return render()}
   if(sp.react){if(c[0]!==sp.react){sp.msg=(sp.react==='H'?'❗':'❓')+' 카드가 아니에요. 다른 카드를 고르세요';if(sp.k==='steal')sp.bad=[...(sp.bad||[]),i];return render()}return reactCommit()}
-  if(c[0]==='H'||c[0]==='Z'||c[0]==='P'||c[0]==='I'||c[0]==='O'){sp.msg='❗·❓·π·i·e 카드는 공격을 받았을 때·게임이 끝난 직후에만 쓸 수 있어요';return render()}
+  if(c[0]==='I'){sp={k:'iv',ci:sp.ci,src:sp.src,msg:''};if(main.s.cb)return ivPick(autoCol(main.s,pid));return render()}
+  if(c[0]==='O'){sp={k:'ee',ci:sp.ci,src:sp.src,msg:''};if(main.s.cb)return ePick(autoCol(main.s,pid));return render()}
+  if(c[0]==='H'||c[0]==='Z'||c[0]==='P'){sp.msg='❗·❓ 카드는 공격을 받았을 때·게임이 끝난 직후에만 쓸 수 있어요';return render()}
   if(c[0]==='C'||c[0]==='T'){sp={...sp,k:c[0]==='C'?'copy':'steal',tgt:undefined,pick:undefined,msg:'연쇄! 한 번 더 고르세요'};return render()}
   if(c[0]==='Q'){const ci=sp.ci,src=sp.src;return startGamble(ci,true,src)}
   if(c[0]==='E'){const ci=sp.ci,src=sp.src;return eyeCommit(ci,true,src)}
+  if('ajsunw'.includes(c[0])&&c[1]===c[0]){sp={...sp,k:'ox',sol:c[0],tgt:undefined,pick:undefined,msg:'효과를 걸 상대를 고르세요'};return render()}
   if(c[0]==='K'){sp={...sp,k:'bomb',tgt:undefined,pick:undefined,msg:'폭탄을 보낼 사람을 고르세요'};return render()}
   if(c[1]==='V'){sp={...sp,k:'swap',via:true,vc:c,tgt:undefined,pick:undefined,msg:'교환할 상대를 고르세요'};return render()}
   if(c[1]==='M'||c[1]==='N'){mn={i:sp.ci,n:c[1]==='M'?2:3,sel:[],card:c,via:sp.src};sp=null;return render()}
-  if(c[0]==='W'||c[0]==='J'){sp.pick={i};return render()}
+  if(c[0]==='W'||c[0]==='J'||('mveo'.includes(c[0])&&c[1]===c[0])){sp.pick={i};return render()}
   spCommit(i);
 }
 function startGamble(i,via,src){
@@ -1777,7 +2017,7 @@ async function drawCard(){
   if(!c){s.last=nm0+': 뽑을 카드가 없어요';passTurn(s,1);return save(s)}
   h.push(c);
   const can=(c[0]==='X'||c[0]==='H'||c[0]==='Z')?false:c[0]==='C'?h.length>1:c[0]==='T'?s.order.some(id=>id!==pid&&s.hands[id].length>0):c[0]==='K'?(s.order.length>1&&(!s.bomb||s.bomb.to===pid)):(c[0]==='Q'||c[0]==='E')?s.order.length>1:(c[0]==='W'||c[0]==='J'||c[0]===s.color||c[1]===s.top[1]);
-  if(can){s.drawn={by:pid,c};s.last=nm0+': 카드를 뽑았어요 (낼 수 있으면 바로 낼 수 있어요)'}
+  if(can&&!admB(s,c,pid)){s.drawn={by:pid,c};s.last=nm0+': 카드를 뽑았어요 (낼 수 있으면 바로 낼 수 있어요)'}
   else{s.drawn=null;passTurn(s,1);s.last=nm0+': 카드를 뽑았어요'}
   await save(s);
 }
