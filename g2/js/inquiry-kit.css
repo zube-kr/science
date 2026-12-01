@@ -22,6 +22,7 @@
 .iq-link-t{ display:flex; flex-direction:column; gap:2px; font-size:14px; }
 .iq-link-t span{ font-size:12.5px; color:var(--ink-soft, #5e7375); font-weight:600; }
 .iq-link-t span.ok{ color:var(--ok, #2e9e5b); }
+.iq-link-t span.err{ color:#c0392b; }
 .iq-link-f{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px; }
 .iq-link-f label{ display:flex; flex-direction:column; gap:2px; font-size:11px; font-weight:700; color:var(--ink-soft, #5e7375); }
 .iq-link-f input{ width:54px; font:inherit; font-size:14px; padding:7px 9px; border:1px solid var(--line, #d3e3e1); border-radius:9px; background:#fff; color:var(--ink, #1f3133); }

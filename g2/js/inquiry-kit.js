@@ -26,7 +26,14 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function wsName() { return (window.WS && WS.worksheet) || document.title; }
-  function student() { return load(SKEY) || {}; }
+  // 개인코드로 확인된 학생만 '연결됨'으로 봅니다(예전처럼 이름만 적어 둔 기록은 무시)
+  function student() { var s = load(SKEY) || {}; return (!URL_ || s.code) ? s : {}; }
+  function sidOf(c, n) { return GRADE_NO + "-" + Number(c) + "-" + ("0" + Number(n)).slice(-2); }
+  // 학년 시트의 학습 성장 관리 모듈(lms/code.gs)에 개인코드를 확인 → { ok, name } / { ok:false, code:"auth" }
+  function verify(c, n, code) {
+    var u = URL_ + (URL_.indexOf("?") < 0 ? "?" : "&") + "action=login&stu=" + encodeURIComponent(sidOf(c, n)) + "&code=" + encodeURIComponent(code);
+    return fetch(u, { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) { return JSON.parse(t); });
+  }
   function persist() { save(IKEY, state); }
   function dev() {
     var d = load("kispp-dev");
@@ -125,13 +132,34 @@
       '<div class="iq-link-f"><label>학년<input value="' + esc(CFG.GRADE_TAB && CFG.GRADE_TAB !== "기타" ? CFG.GRADE_TAB : GRADE_NO) + '" disabled></label>' +
       '<label>반<input id="iq-cls" inputmode="numeric" maxlength="2" value="' + esc(s.cls || "") + '"></label>' +
       '<label>번호<input id="iq-num" inputmode="numeric" maxlength="2" value="' + esc(s.num || "") + '"></label>' +
-      '<label class="nm">이름<input id="iq-name" maxlength="10" value="' + esc(s.name || "") + '"></label>' +
+      (URL_ ? '<label class="nm">개인코드<input id="iq-code" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="4자리"></label>'
+            : '<label class="nm">이름<input id="iq-name" maxlength="10" value="' + esc(s.name || "") + '"></label>') +
       '<button type="button" class="btn main small" id="iq-link-btn">연결하기</button></div>';
-    b.querySelector("#iq-link-btn").addEventListener("click", function () {
-      var v = function (id) { return b.querySelector(id).value.trim(); };
-      if (!v("#iq-cls") || !v("#iq-num") || !v("#iq-name")) { alert("반, 번호, 이름을 모두 적어 주세요."); return; }
-      save(SKEY, { cls: v("#iq-cls"), num: v("#iq-num"), name: v("#iq-name") });
-      syncSubmitFields(); flush(); paintLink();
+    var btn = b.querySelector("#iq-link-btn");
+    btn.addEventListener("click", function () {
+      var v = function (id) { var e = b.querySelector(id); return e ? e.value.trim() : ""; };
+      var st = document.getElementById("iq-link-st");
+      if (!URL_) {   // 서버가 없는 시험 모드: 예전처럼 이름만
+        if (!v("#iq-cls") || !v("#iq-num") || !v("#iq-name")) { alert("반, 번호, 이름을 모두 적어 주세요."); return; }
+        save(SKEY, { cls: v("#iq-cls"), num: v("#iq-num"), name: v("#iq-name") });
+        syncSubmitFields(); flush(); paintLink(); return;
+      }
+      if (!v("#iq-cls") || !v("#iq-num") || !v("#iq-code")) { alert("반, 번호, 개인코드를 모두 적어 주세요. 개인코드는 선생님께 받은 4자리 숫자예요."); return; }
+      btn.disabled = true; if (st) { st.className = ""; st.textContent = "개인코드 확인 중…"; }
+      verify(v("#iq-cls"), v("#iq-num"), v("#iq-code")).then(function (j) {
+        if (j && j.ok) {
+          save(SKEY, { cls: String(Number(v("#iq-cls"))), num: String(Number(v("#iq-num"))), name: j.name || "", code: v("#iq-code") });
+          b.querySelector("#iq-code").value = "";
+          syncSubmitFields(); flush(); paintLink();
+        } else if (j && j.code === "auth") {
+          try { localStorage.removeItem(SKEY); } catch (e) {}
+          if (st) { st.className = "err"; st.textContent = "❌ 반·번호 또는 개인코드가 맞지 않아요. 다시 확인해 주세요."; }
+        } else {
+          if (st) { st.className = "err"; st.textContent = "❌ 지금은 개인코드를 확인할 수 없어요(선생님 시트 준비 전). 잠시 뒤 다시 눌러 주세요."; }
+        }
+      }).catch(function () {
+        if (st) { st.className = "err"; st.textContent = "❌ 연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."; }
+      }).then(function () { btn.disabled = false; });
     });
     return b;
   }
@@ -139,7 +167,7 @@
     var st = document.getElementById("iq-link-st");
     if (!st) return;
     var s = student(), q = queue().length;
-    var txt = !s.name ? "반·번호·이름을 적으면 내 생각이 선생님께 전달돼요."
+    var txt = !s.name ? (URL_ ? "반·번호와 선생님께 받은 개인코드를 넣고 [연결하기]를 누르면 내 생각이 선생님께 전달돼요." : "반·번호·이름을 적으면 내 생각이 선생님께 전달돼요.")
       : !server.checked ? "연결 확인 중…"
       : server.lms ? "✅ " + s.cls + "반 " + s.num + "번 " + s.name + " · 단계별 생각이 선생님 대시보드에 기록돼요" + (q ? " (보내는 중 " + q + ")" : "")
       : "💾 " + s.name + " · 선생님 기록 서버 준비 전이라 이 기기에 저장해 둘게요" + (q ? " (" + q + "개)" : "");
@@ -147,7 +175,9 @@
     st.className = s.name && server.lms ? "ok" : "";
   }
   function syncSubmitFields() {
-    var s = student(), set = function (id, v) { var e = document.getElementById(id); if (e && v && !e.value) e.value = v; };
+    var s = student();
+    // 개인코드로 확인된 학생이면 제출 칸도 그 학생으로 고정
+    var set = function (id, v) { var e = document.getElementById(id); if (!e || !v) return; if (s.code) { e.value = v; e.readOnly = true; } else if (!e.value) e.value = v; };
     set("ws-class", s.cls); set("ws-number", s.num); set("ws-name", s.name);
   }
   function needStudent() {
@@ -195,7 +225,7 @@
       var msg = r.querySelector(".iq-msg");
       var out = fn(msg);
       if (out === false) return;
-      if (!student().name) { msg.textContent = "💡 위의 '내 학습 기록 연결'에 반·번호·이름을 적으면 선생님께도 전달돼요."; needStudent(); }
+      if (!student().name) { msg.textContent = "💡 위의 '내 학습 기록 연결'에 반·번호·개인코드를 넣고 연결하면 선생님께도 전달돼요."; needStudent(); }
       else msg.textContent = "✅ 기록했어요.";
     });
     c.appendChild(r);
@@ -537,7 +567,7 @@
     });
     document.addEventListener("ws:submitted", function (e) {
       var d = e.detail;
-      if (d.name && !student().name) { save(SKEY, { cls: d.classNum, num: d.number, name: d.name }); paintLink(); }
+      if (!URL_ && d.name && !student().name) { save(SKEY, { cls: d.classNum, num: d.number, name: d.name }); paintLink(); }
       log("제출", "최종 제출", "", { result: d.result.score + "/" + d.result.total });
       done("iq-submit");
     });
