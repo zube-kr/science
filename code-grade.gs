@@ -30,6 +30,11 @@
  */
 
 function doPost(e) {
+  // 탐구 학습 흐름 키트(inquiry-kit.js)의 단계별 기록은 {"action":"log", rows:[…]} JSON으로 옵니다.
+  var act = actionBody_(e);
+  if (act && act.action === "log") return handleLog_(act);
+  if (act) return dashOut_({ ok: false, error: "unknown" });   // AI 힌트 등은 이 시트에서 아직 쓰지 않아요
+
   var lock = LockService.getScriptLock();
   lock.waitLock(20000); // 여러 학생이 동시에 제출해도 줄이 섞이지 않게
   try {
@@ -74,9 +79,51 @@ function doPost(e) {
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.action === "dash") return dash_(e.parameter);
+  // 탐구 학습 흐름 키트가 "기록을 받을 수 있는지" 확인할 때 (AI 힌트 도우미는 꺼 둠 → 기본 힌트 모드)
+  if (e && e.parameter && e.parameter.action === "status") return dashOut_({ ok: true, lms: 1, ai: false });
   return ContentService.createTextOutput(
     "이 웹 앱은 아화중학교 과학 워크시트 답안을 받는 용도입니다. POST 요청으로 사용해 주세요."
   );
+}
+
+/* ===================== 탐구 학습 기록('학습기록' 탭) =====================
+ * 워크시트의 질문 만들기 → 예측 → 탐구 → 논증 → 돌아보기 → 다음 질문 단계마다
+ * 학생이 적은 생각을 한 줄씩 쌓습니다. 교사 대시보드에서 '학습기록' 탭으로 볼 수 있어요.
+ */
+var LOG_SHEET = "학습기록";
+var LOG_HEADERS = ["시각", "워크시트", "반", "번호", "이름", "단계", "항목", "학생 응답", "결과", "이해도", "기기"];
+
+// 본문이 {"action": ...} JSON이면 꺼내 줍니다. 아니면 null (일반 답안 제출)
+function actionBody_(e) {
+  var body = e && e.postData && e.postData.contents;
+  if (!body || body.charAt(0) !== "{") return null;
+  try { var j = JSON.parse(body); return j && typeof j.action === "string" ? j : null; } catch (err) { return null; }
+}
+function clip_(v, n) { return String(v == null ? "" : v).slice(0, n || 2000); }
+
+function handleLog_(d) {
+  var rows = Array.isArray(d.rows) ? d.rows.slice(0, 60) : [];
+  if (!rows.length) return dashOut_({ ok: false, error: "empty" });
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sh = ss.getSheetByName(LOG_SHEET);
+    if (!sh) {
+      sh = ss.insertSheet(LOG_SHEET);
+      sh.appendRow(LOG_HEADERS);
+      sh.setFrozenRows(1);
+    }
+    var now = new Date();
+    var out = rows.map(function (r) {
+      return [r.t ? new Date(Number(r.t)) : now, clip_(r.ws, 120), clip_(r.cls, 4), clip_(r.num, 4), clip_(r.name, 20),
+        clip_(r.step, 30), clip_(r.item, 200), clip_(r.value, 3000), clip_(r.result, 60), clip_(r.conf, 20), clip_(r.dev, 40)];
+    });
+    sh.getRange(sh.getLastRow() + 1, 1, out.length, LOG_HEADERS.length).setValues(out);
+    return dashOut_({ ok: true, n: out.length });
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /* ===================== 교사 대시보드(워크시트 답안 보기) =====================
