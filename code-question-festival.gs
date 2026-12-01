@@ -46,7 +46,8 @@ const BOOKS = {
   spring:  { title: "침묵의 봄", save: "질문탐구_저장_침묵의봄" },
   average: { title: "평균의 종말", save: "질문탐구_저장_평균의종말" },
   sapiens: { title: "사피엔스", save: "질문탐구_저장_사피엔스" },
-  life:    { title: "생명이 있는 것은 다 아름답다", save: "질문탐구_저장_생명" }
+  life:    { title: "생명이 있는 것은 다 아름답다", save: "질문탐구_저장_생명" },
+  practice:{ title: "실전 연습", save: "질문탐구_저장_실전연습" }   // 지문 뽑기 실전 연습 (책은 회차마다 다름)
 };
 // 워크시트가 보내는 단원 이름(예: "질문탐구한마당 — 『사피엔스』(유발 하라리)")으로 튜터가 있는 책을 찾는다
 const tutorBookOf_ = function (unit) {

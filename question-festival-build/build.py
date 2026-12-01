@@ -23,7 +23,7 @@ def load(id_):
 tpl = open(os.path.join(HERE, 'template.html'), encoding='utf-8').read()
 need = set(re.findall(r'\{\{([A-Z0-9_]+)\}\}', tpl))
 for id_ in (sys.argv[1:] or BOOKS):
-    if not os.path.exists(os.path.join(HERE, id_ + '.txt')): print('skip', id_); continue
+    if id_ == 'practice' or not os.path.exists(os.path.join(HERE, id_ + '.txt')): continue
     cfg = load(id_)
     miss = need - set(cfg)
     if miss: raise SystemExit(f'{id_}: 설정에 없는 값 {sorted(miss)}')
@@ -31,3 +31,12 @@ for id_ in (sys.argv[1:] or BOOKS):
     name = OUT_NAME.get(id_, f'question-festival-{id_}.html')
     open(os.path.join(ROOT, name), 'w', encoding='utf-8').write(out)
     print('built', name)
+
+# 실전 연습 페이지: 책 워크시트와 같은 스타일(template.html의 <style>)을 빌려 쓴다
+if not sys.argv[1:] or 'practice' in sys.argv[1:]:
+    css = re.search(r'<style>\n(.*?)</style>', tpl, re.S).group(1)
+    css = re.sub(r'\{\{[A-Z0-9_]+\}\}\n?', '', css)
+    src = open(os.path.join(HERE, 'practice.html'), encoding='utf-8').read()
+    assert '/*__BASE_CSS__*/' in src
+    open(os.path.join(ROOT, 'question-festival-practice.html'), 'w', encoding='utf-8').write(src.replace('/*__BASE_CSS__*/', css, 1))
+    print('built question-festival-practice.html')
