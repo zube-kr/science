@@ -143,7 +143,7 @@
 
   <div id="dash" hidden>
     <div class="bar">
-      <select id="fBook" aria-label="도서"><option value="침묵의 봄">🌱 『침묵의 봄』</option><option value="평균의 종말">📏 『평균의 종말』</option><option value="사피엔스">🧬 『사피엔스』</option><option value="생명이 있는 것은 다 아름답다">🐜 『생명이 있는 것은 다 아름답다』</option><option value="나는 나로 살기로 했다">📗 『나는 나로 살기로 했다』</option></select>
+      <select id="fBook" aria-label="도서"><option value="침묵의 봄">🌱 『침묵의 봄』</option><option value="평균의 종말">📏 『평균의 종말』</option><option value="사피엔스">🧬 『사피엔스』</option><option value="생명이 있는 것은 다 아름답다">🐜 『생명이 있는 것은 다 아름답다』</option><option value="나는 나로 살기로 했다">📗 『나는 나로 살기로 했다』</option><option value="실전 연습">🎯 실전 연습 (지문 뽑기)</option></select>
       <select id="fClass"><option value="">전체 반</option></select>
       <input type="search" id="fSearch" placeholder="이름·팀·질문 검색">
       <label><input type="checkbox" id="fStar"> ⭐만 보기</label>
@@ -268,9 +268,9 @@ const whoText = r => `<span class="nm">${esc(r['반'])}반 ${esc(r['번호'])}�
 const timeOf = r => r['제출시각'] || r['시각'] || r['저장시각'] || '';
 // 도서: 예전 기록(도서 칸 없음)은 『나는 나로 살기로 했다』, AI 기록은 '주제' 칸의 책 이름으로 구분
 const NARO = '나는 나로 살기로 했다';
-const BOOK_IDS = { '침묵의 봄':'spring', '평균의 종말':'average', '사피엔스':'sapiens', '생명이 있는 것은 다 아름답다':'life', [NARO]:'naro' };
+const BOOK_IDS = { '실전 연습':'practice', '침묵의 봄':'spring', '평균의 종말':'average', '사피엔스':'sapiens', '생명이 있는 것은 다 아름답다':'life', [NARO]:'naro' };
 // 예전 기록(도서 칸 없음)은 『나는 나로』, AI 기록은 '주제' 칸의 『책 이름』으로 구분
-const bookOf = r => r['도서'] || Object.keys(BOOK_IDS).find(t => String(r['주제'] || '').includes('『' + t + '』')) || NARO;
+const bookOf = r => r['도서'] || (String(r['주제'] || '').includes('실전 연습') ? '실전 연습' : '') || Object.keys(BOOK_IDS).find(t => String(r['주제'] || '').includes('『' + t + '』')) || NARO;
 const BK = arr => { const b = $('fBook').value; return (arr || []).filter(r => bookOf(r) === b); };   // 책마다 따로 본다 (같은 학생이 두 책을 할 수 있어서)
 
 const isFinal = r => r['저장종류'] === '최종 제출';
@@ -315,8 +315,17 @@ const metaQ = k => { const q = META_Q[k]; return typeof q === 'string' ? q : q[c
 const rateText = (k, v) => { v = String(v || '').trim(); return RATE[k] && RATE[k][+v - 1] ? `${v}. ${RATE[k][+v - 1]}` : v; };
 const plain = h => String(h || '').replace(/<[^>]+>/g, '');
 // 고를 수 있는 항목 (그룹, 키, 이름)
+const isPractice = () => curBook() === 'practice';
 function writingItems(){
   const g = [];
+  if(isPractice()){
+    g.push(['🎲 지문 · 탐색 · 생성', [['where', '뽑은 지문'], ['kws', '관심어와 관심을 갖게 된 이유'], ['questions', '팀 내 1차 생성 질문'], ['genProcess', '질문 생성의 과정이나 이유']]]);
+    g.push(['🎯 선정 · 질문지', [['picks', '선정하고 다듬은 2가지 질문'], ['selWhy', '2개를 고르며 나눈 이야기(의견 조율)'], ['sheet', '질문지 제출 시각']]]);
+    g.push(['🔬 탐구', [['inqs', '질문 해결 과정과 잠정적인 답'], ['next', '이어진 질문'], ['sources', '참고 자료·출처'], ['aiLog', 'AI 활용 기록']]]);
+    g.push(['📤 제출물', [['ref:a', '성찰 ① 본인이 한 일'], ['ref:b', '성찰 ② 새롭게 알게 된 점·깨달은 점'], ['ref:c', '성찰 ③ 더 탐구할 본인의 질문'], ['learn', '팀 보고서 — 배움(과목/단원/요소)'], ['rep:gen', '팀 보고서 1. 질문 생성(선정) 과정'], ['rep:proc', '팀 보고서 2. 탐구 과정'], ['rep:res', '팀 보고서 3. 탐구 결과']]]);
+    g.push(['🎤 발표 · 점검', [['expqa', '예상 질문과 1분 즉답'], ['checks', '심사 기준 스스로 점검'], ['history', '지난 회차 기록']]]);
+    return g;
+  }
   g.push(['🧠 메타질문', [['metaAll', '메타질문 전체 (표로 한눈에)'], ...Object.keys(META_Q).map(k => ['meta:' + k, metaQ(k)]), ['revisit', '[다음 질문] 처음 만든 질문 다시 보기 — 해결된 질문과 남은 질문'], ['next', '[다음 질문] 탐구하면서 새로 생긴 질문']]]);
   g.push(['📖 책 읽기 · 지문', [['where', '읽은 부분'], ['quote', '인상 깊은 문장'], ['summary', '지문의 핵심 내용을 내 말로 정리하기'], ['thought', '읽고 난 내 생각']]]);
   if(chaps().length) g.push(['🧑‍🏫 튜터의 질문에 대한 내 생각 (장별)', [['chAll', '모든 장 메모 모아 보기'], ...chaps().map(c => ['ch:' + c.n, chLabel(c)]), ['read', '다 읽었다고 표시한 장']]]);
@@ -325,7 +334,26 @@ function writingItems(){
   g.push(['🎤 발표', [['expqa', '예상 질문과 1분 즉답'], ['toOthers', "다른 팀에게 할 '좋은 질문'의 조건"], ['checks', '체크리스트 스스로 점검']]]);
   return g;
 }
+function fromPractice(st){
+  const S = st.S || {}, R = S.R || {}, o = {}, p = R.passage, pq = i => ((R.picks || [])[i] || {}).to || ((R.picks || [])[i] || {}).from || '';
+  const nx = i => (R.next || []).filter(n => n.from === i).map(n => n.text);
+  Object.assign(o, { team:S.team, mates:S.mates, where:p ? `${p.title} (${p.where})${p.own ? ' · 책에서 고른 지문' : ''}` : '', genProcess:R.genWhy, selWhy:R.selWhy,
+    kws:(R.kws || []).filter(k => String(k.w || '').trim()).map(k => `${k.w.trim()}: ${String(k.why || '').trim()}`).join('\n'),
+    questions:(R.qs || []).map((q, i) => `${i + 1}. ${q.text}${q.who ? ` (${q.who})` : ''}`).join('\n'), qCount:(R.qs || []).length,
+    picks:[0, 1].map(i => pq(i) ? `질문 ${i + 1}: ${(R.picks[i].from && R.picks[i].from !== pq(i)) ? R.picks[i].from + ' → ' : ''}${pq(i)}\n이유·다듬은 과정: ${R.picks[i].reason || ''}\n방법: ${(R.picks[i].methods || []).join(', ') || '-'} (${R.picks[i].minutes || '-'}분)` : '').filter(Boolean).join('\n\n'),
+    sheet:R.sheetAt ? new Date(R.sheetAt).toLocaleString('ko-KR') + (R.startAt ? ` (시작 ${Math.round((R.sheetAt - R.startAt - (R.pausedMs || 0)) / 60000)}분 뒤)` : '') : '',
+    inqs:[0, 1].map(i => { const q = (R.inq || [])[i] || {}; const t = [q.process && '과정: ' + q.process, q.answer && '잠정적인 답: ' + q.answer, nx(i).length && '이어진 질문: ' + nx(i).join(' / ')].filter(Boolean); return t.length ? `질문 ${i + 1}. ${pq(i)}\n` + t.join('\n') : ''; }).filter(Boolean).join('\n\n'),
+    next:(R.next || []).map(n => `(질문 ${n.from + 1}에서) ${n.text}`).join('\n'),
+    sources:(R.sources || []).filter(x => x.t || x.a).map(x => [x.type, x.a, x.t, x.p, x.l].filter(Boolean).join(' · ')).join('\n') + (R.appNote ? `\n사용한 앱: ${R.appNote}` : ''),
+    aiLog:(R.aiLog || []).filter(a => String(a.prompt || '').trim()).map((a, i) => `${i + 1}) 입력: ${a.prompt} | 활용: ${a.use} | 수정·보완: ${a.fix}`).join('\n'), aiUsed:R.aiUsed || 0,
+    'ref:a':(R.ref || {}).a, 'ref:b':(R.ref || {}).b, 'ref:c':(R.ref || {}).c,
+    learn:[(R.rep || {}).subject, (R.rep || {}).unit, (R.rep || {}).element].filter(Boolean).join(' / '), 'rep:gen':(R.rep || {}).gen, 'rep:proc':(R.rep || {}).proc, 'rep:res':(R.rep || {}).res,
+    expqa:R.expQ ? `Q. ${R.expQ} → ${R.expA || ''}` : '', checks:Object.keys(R.judge || {}).length ? Array.from({ length:12 }, (_, i) => `${i + 1}.${R.judge['j' + i] || '-'}`).join(' ') : '',
+    history:(S.history || []).map((h, i, a) => `${a.length - i}회차 · 『${h.bookTitle}』 ${h.title}\n   ❓ ${(h.q || []).filter(Boolean).join(' / ')}${(h.next || []).length ? `\n   ↪ ${h.next.join(' / ')}` : ''}`).join('\n'), rounds:(S.history || []).length });
+  return o;
+}
 function fromState(st){
+  if(isPractice()) return fromPractice(st);
   const S = st.S || {}, f = st.f || {}, m = S.meta || {}, o = {};
   Object.assign(o, { team:f.team, mates:f.mates, where:f.passageWhere, quote:f.passageQuote, summary:f.passageSummary, thought:f.passageThought, genProcess:f.genProcess, toOthers:f.toOthers });
   Object.keys(META_Q).forEach(k => { o['meta:' + k] = RATE[k] ? rateText(k, m[k]) : (m[k] || ''); });
@@ -355,6 +383,10 @@ function fromRow(r){
   const M = { 'mb-rate':'메타-학습전-생각정도', 'md-question':'메타-생성점검', 'md-select':'메타-선정점검', 'md-evidence':'메타-근거점검', 'ma-rate':'메타-학습후-설명정도', 'ma-change':'메타-생각변화', 'ma-strategy':'메타-전략수정', 'me-career':'메타-진로연결' };
   Object.entries(M).forEach(([k, col]) => { o['meta:' + k] = RATE[k] ? rateText(k, r[col]) : g(col); });
   o['meta:mb-prior'] = g('메타-학습전-나로산다는것') || g('메타-학습전-생각');
+  // 실전 연습 기록의 칸
+  Object.assign(o, { selWhy:g('선정과정'), sources:g('출처') + (g('앱사용') ? `\n사용한 앱: ${g('앱사용')}` : ''), sheet:g('질문지제출') ? fmtT(g('질문지제출')) : '',
+    'ref:a':g('성찰-한일'), 'ref:b':g('성찰-깨달은점'), 'ref:c':g('성찰-더탐구할질문'), learn:g('보고서-배움'), 'rep:gen':g('보고서-생성과정'), 'rep:proc':g('보고서-탐구과정'), 'rep:res':g('보고서-탐구결과') });
+  if(isPractice()) o.next = [1, 2].map(i => g(`탐구${i}-이어진질문`) ? `(질문 ${i}에서) ${g(`탐구${i}-이어진질문`)}` : '').filter(Boolean).join('\n');
   // "3장: 글…" 줄로 이어 붙인 장별 메모를 다시 나눈다
   let cur = null;
   g('튜터질문-내생각').split('\n').forEach(l => { const m = l.match(/^(\d{1,2})장: ?(.*)$/); if(m){ cur = 'ch:' + m[1]; o[cur] = m[2]; } else if(cur) o[cur] += '\n' + l; });
@@ -374,7 +406,24 @@ function studentDocs(){
 }
 const srcChip = x => `<span class="chip" title="학생이 쓴 글 가운데 가장 최근 것을 보여 줘요">${x.src === 'save' ? '💾 ' + esc(x.kind || '자동 저장') : '📝 워크시트 기록'} ${esc(fmtT(x.at))} 기준</span>`;
 const chTitle = n => { const c = chaps().find(c => String(c.n) === String(n)); return c ? chLabel(c) : `${n}장`; };
+function renderPracticeCards(docs){
+  const box = (t, v, wide) => String(v || '').trim() ? `<div class="box${wide ? ' wide' : ''}"><b>${t}</b>${esc(v)}</div>` : '';
+  const refLen = d => ['ref:a', 'ref:b', 'ref:c'].reduce((n, k) => n + String(d[k] || '').length, 0);
+  $('wsList').innerHTML = docs.length ? docs.map(x => { const d = x.doc, rl = refLen(d);
+    return `<div class="ws" id="ws-${esc(sid(x.r))}"><h4>${whoText(x.r)}${x.ws ? kindChip(x.ws) : ''}${d.team ? `<span class="chip">${esc(d.team)}</span>` : ''}<span class="chip">질문 ${esc(d.qCount || 0)}개 · AI ${esc(d.aiUsed || 0)}회${d.rounds != null ? ` · 마친 회차 ${d.rounds}` : ''}</span>${srcChip(x)}</h4>
+      <div class="grid">
+        ${box('🎲 지금 회차의 지문', d.where, true)}
+        ${box('🔑 관심어와 이유', d.kws)}${box('❓ 팀 내 1차 생성 질문', d.questions)}${box('🛠 질문 생성 과정', d.genProcess)}${box('🤝 2개를 고르며 나눈 이야기', d.selWhy)}
+        ${box('🎯 탐구 질문 2개' + (d.sheet ? ` · 📮 ${esc(d.sheet)}` : ' · 질문지 아직'), d.picks, true)}
+        ${box('🔬 탐구 과정 · 잠정적인 답', d.inqs, true)}${box('↪ 이어진 질문', d.next)}${box('📚 출처', d.sources)}${box('🗂 AI 활용 기록', d.aiLog)}
+        ${box(`📝 개인 성찰 일지 (${rl}자${rl > 400 ? ' — 400자 넘음' : ''})`, [d['ref:a'] && '① ' + d['ref:a'], d['ref:b'] && '② ' + d['ref:b'], d['ref:c'] && '③ ' + d['ref:c']].filter(Boolean).join('\n'), true)}
+        ${box('📋 팀 활동 보고서', [d.learn && '배움: ' + d.learn, d['rep:gen'] && '1. 질문 생성(선정) 과정\n' + d['rep:gen'], d['rep:proc'] && '2. 탐구 과정\n' + d['rep:proc'], d['rep:res'] && '3. 탐구 결과\n' + d['rep:res']].filter(Boolean).join('\n\n'), true)}
+        ${box('🎤 예상 질문 · 즉답', d.expqa)}${box('✓ 심사 기준 점검 (1~12번)', d.checks)}
+        ${box('📚 지난 회차', d.history, true)}
+      </div></div>`; }).join('') : '<div class="empty">아직 실전 연습 기록이 없어요.</div>';
+}
 function renderWsCards(docs){
+  if(isPractice()) return renderPracticeCards(docs);
   const box = (t, v) => String(v || '').trim() ? `<div class="box"><b>${t}</b>${esc(v)}</div>` : '';
   const empty = (t, v) => String(v || '').trim() ? '' : t;
   $('wsList').innerHTML = docs.length ? docs.map(x => { const d = x.doc;
@@ -396,7 +445,7 @@ function renderWsCards(docs){
 let itemKey = 'meta:mb-prior';
 function renderItemView(docs){
   const groups = writingItems(), all = groups.flatMap(g => g[1]);
-  if(!all.some(i => i[0] === itemKey)) itemKey = 'meta:mb-prior';
+  if(!all.some(i => i[0] === itemKey)) itemKey = isPractice() ? 'picks' : 'meta:mb-prior';
   $('itemSel').innerHTML = groups.map(([g, items]) => `<optgroup label="${esc(g)}">${items.map(([k, t]) => `<option value="${esc(k)}"${k === itemKey ? ' selected' : ''}>${esc(t)}</option>`).join('')}</optgroup>`).join('');
   const hideEmpty = $('itemHide').checked;
   if(itemKey === 'metaAll'){
@@ -497,7 +546,7 @@ function render(){
         : o.sv && (!o.ws || new Date(timeOf(o.sv)) > new Date(timeOf(o.ws))) ? `<span class="kind auto">💾 ${esc(o.sv['저장종류'] || '자동 저장')}</span>` : kindChip(o.ws);
       return `<tr class="${stale ? 'stale' : ''}"><td><a href="#" data-goto="${esc(sid(o.r))}" style="color:inherit">${whoText(o.r)}</a></td><td>${esc((o.ws || {})['팀'] || o.r['팀'] || '')}</td><td>${chip}</td>
         ${['탐색', '생성', '선정', '탐구', '발표'].map(k => `<td>${stCell(w['진행-' + k])}</td>`).join('')}
-        <td>${w['메타응답수'] !== undefined && w['메타응답수'] !== '' ? esc(w['메타응답수']) + '/9' : '-'}</td><td>${o.q}</td><td>${o.ai}</td><td><span class="ago">${o.last ? ago(o.last) : '-'}</span></td></tr>`; }).join('')
+        <td>${w['메타응답수'] !== undefined && w['메타응답수'] !== '' ? esc(w['메타응답수']) + (curBook() === 'practice' ? '/3' : '/9') : '-'}</td><td>${o.q}</td><td>${o.ai}</td><td><span class="ago">${o.last ? ago(o.last) : '-'}</span></td></tr>`; }).join('')
       : '<tr><td colspan="12" class="empty">아직 활동한 학생이 없어요.</td></tr>') + '</tbody>';
 
   renderRoster();
