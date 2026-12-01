@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>질문탐구한마당 — 실시간 팀 테이블</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{ --night:#1B1A3A; --deep:#100F24; --gold:#F2C46B; --gold-soft:#F8DFA9; --line:#3A3870; --soft:#CFCBEA; --ok:#22C55E; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; min-height:100vh; background:radial-gradient(ellipse at 50% 0%, #2A2858 0%, var(--night) 40%, var(--deep) 100%); color:#fff; font-family:'Noto Sans KR',sans-serif; line-height:1.5; }
+  a{ color:var(--gold-soft); }
+  .wrap{ max-width:1280px; margin:0 auto; padding:14px 18px 40px; }
+  .top{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .top h1{ margin:0; font-size:20px; }
+  .top h1 small{ font-size:13px; color:var(--soft); font-weight:500; margin-left:6px; }
+  .grow{ flex:1; }
+  .pill{ font-size:12px; font-weight:800; border-radius:99px; padding:3px 10px; background:var(--line); color:var(--gold-soft); }
+  .pill.run{ background:#1E5E44; color:#C9F3DC; } .pill.err{ background:#7A2E14; color:#FFD9C7; }
+  .card{ background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:16px; padding:14px 16px; }
+  .login{ max-width:460px; margin:60px auto; }
+  .login h2{ margin:0 0 6px; font-size:18px; }
+  .login p{ color:var(--soft); font-size:13.5px; margin:0 0 12px; }
+  .row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  label.f{ display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--soft); font-weight:700; }
+  input, select{ font-family:inherit; font-size:15px; padding:9px 11px; border-radius:10px; border:1px solid #4A4790; background:#0E0D22; color:#fff; }
+  input:focus, select:focus{ outline:2px solid var(--gold); outline-offset:1px; }
+  .btn{ border:none; border-radius:10px; padding:10px 16px; font-size:14px; font-weight:800; cursor:pointer; background:#4B47A0; color:#fff; font-family:inherit; white-space:nowrap; }
+  .btn:hover:not(:disabled){ filter:brightness(1.15); }
+  .btn:disabled{ opacity:.4; cursor:default; }
+  .btn.go{ background:#1E8E5A; } .btn.gold{ background:#E0A63A; color:#2B1B00; } .btn.stop{ background:#B0402A; } .btn.ghost{ background:transparent; border:1px solid #4A4790; color:var(--soft); }
+  .btn.sm{ padding:6px 11px; font-size:12.5px; border-radius:8px; }
+  .msg{ font-size:13px; color:var(--gold-soft); min-height:1.2em; margin-top:8px; }
+  .msg.err{ color:#FFB4A0; }
+  .ctrl{ margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
+  .ctrl .seg{ display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; padding-right:10px; border-right:1px solid var(--line); }
+  .ctrl .seg:last-child{ border-right:none; }
+  .modes{ display:flex; gap:4px; }
+  .modes label{ display:flex; align-items:center; gap:4px; font-size:13px; padding:8px 10px; border:1px solid #4A4790; border-radius:10px; cursor:pointer; }
+  .modes input{ margin:0; }
+  #pickSel{ max-width:330px; }
+  .clockbar{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+  .clockbar .big{ font-size:38px; font-weight:900; color:var(--gold); font-variant-numeric:tabular-nums; line-height:1; }
+  .clockbar .stg b{ display:block; font-size:16px; }
+  .clockbar .stg span{ font-size:12.5px; color:var(--soft); }
+  .track{ position:relative; height:8px; background:var(--line); border-radius:99px; overflow:hidden; flex:1; min-width:200px; }
+  .track i{ position:absolute; top:0; bottom:0; }
+  .track .fill{ left:0; background:var(--gold); } .track .ch{ background:#F87171; opacity:.85; }
+  .seats{ display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; }
+  .seats .lv-seat{ background:rgba(255,255,255,.08); color:#fff; } .seats .lv-seat.on{ background:rgba(34,197,94,.18); }
+  .stage{ margin-top:6px; }
+  .cols{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:16px; }
+  .cols .card{ background:#FBFAF6; color:#1F2430; border-color:#E4DFD2; max-height:520px; overflow:auto; }
+  .cols h3{ margin:0 0 8px; font-size:15px; position:sticky; top:-14px; background:#FBFAF6; padding:4px 0; z-index:1; }
+  .cols .lvf-like{ pointer-events:none; }
+  .say{ display:flex; gap:8px; margin-top:12px; }
+  .say input{ flex:1; }
+  .slot{ font-weight:800; color:var(--gold-soft); min-height:1.4em; }
+  .slot.spin{ color:#fff; }
+  .passage{ position:fixed; inset:0; z-index:70; background:rgba(16,15,36,.96); overflow:auto; padding:30px 20px; }
+  .passage[hidden]{ display:none; }
+  .passage .in{ max-width:900px; margin:0 auto; background:#FBFDF9; color:#1F2430; border-radius:18px; padding:26px 30px; }
+  .passage h2{ margin:0 0 4px; font-size:26px; }
+  .passage .src{ color:#5B6172; font-size:14px; margin-bottom:14px; }
+  .passage .tx p{ font-size:21px; line-height:1.9; margin:0 0 14px; }
+  .passage .x{ position:fixed; top:14px; right:18px; }
+  .note{ font-size:12.5px; color:var(--soft); margin-top:8px; }
+  .fs .wrap{ max-width:none; }
+  body.fs .ctrlbox, body.fs .cols, body.fs .say{ display:none; }
+  @media (max-width:900px){ .cols{ grid-template-columns:1fr; } .ctrl .seg{ border-right:none; padding-right:0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>🃏 실시간 팀 테이블<small>질문탐구한마당 실전 연습 · 교사용</small></h1>
+    <span class="pill" id="state">로그인 전</span>
+    <span class="grow"></span>
+    <a href="question-festival-practice.html" target="_blank" rel="noopener" style="font-size:13px">학생 워크시트 열기 ↗</a>
+    <a href="question-festival-dashboard.html" target="_blank" rel="noopener" style="font-size:13px">교사 대시보드 ↗</a>
+  </div>
+
+  <div class="card login" id="loginBox">
+    <h2>테이블 열기</h2>
+    <p>교사 대시보드와 같은 교사 코드로 들어가요. 학생들은 실전 연습 워크시트에 로그인하면 같은 반 테이블에 자동으로 앉아요.</p>
+    <form class="row" id="loginForm" autocomplete="off">
+      <label class="f">교사 코드<input type="password" id="tCode" style="width:170px"></label>
+      <label class="f">반<input type="text" id="tCls" inputmode="numeric" maxlength="2" value="1" style="width:70px"></label>
+      <button type="submit" class="btn gold" id="loginBtn" style="align-self:flex-end">테이블 열기</button>
+    </form>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <div id="app" hidden>
+    <div class="card ctrlbox" style="margin-top:12px">
+      <div class="ctrl">
+        <div class="seg">
+          <label class="f">지문<select id="pickSel"></select></label>
+          <button type="button" class="btn" id="drawBtn">🎲 뽑기</button>
+          <button type="button" class="btn ghost sm" id="showP">📖 지문 띄우기</button>
+        </div>
+        <div class="seg">
+          <div class="modes" id="modes"><label><input type="radio" name="mode" value="full" checked>실전 90분</label><label><input type="radio" name="mode" value="short">짧게 45분</label></div>
+          <button type="button" class="btn sm ghost" id="readyBtn" title="학생 화면에 '곧 시작해요' 안내">📢 대기 안내</button>
+          <button type="button" class="btn go" id="startBtn">▶ 시작</button>
+          <button type="button" class="btn" id="pauseBtn" hidden>⏸ 멈춤</button>
+          <button type="button" class="btn go" id="resumeBtn" hidden>▶ 계속</button>
+          <button type="button" class="btn stop" id="endBtn" hidden>■ 마치기</button>
+        </div>
+        <div class="seg">
+          <button type="button" class="btn ghost sm" id="fsBtn">⛶ 테이블만 크게</button>
+          <button type="button" class="btn ghost sm" id="clearBtn">🧹 피드 비우기</button>
+        </div>
+      </div>
+      <div class="slot" id="slot"></div>
+      <div class="clockbar" id="clockbar" hidden>
+        <div class="big" id="clock">0:00</div>
+        <div class="stg" id="stg"></div>
+        <div class="track" id="track"></div>
+      </div>
+      <div class="seats" id="seats"></div>
+      <p class="note">[▶ 시작]을 누르면 접속한 학생 모두의 워크시트에 같은 지문이 열리고 같은 시각으로 타이머가 돌아가요. 늦게 들어온 학생도 로그인하면 바로 같은 회차에 들어와요. 학생이 관심어·질문·답을 쓰고 손을 떼면 몇 초 뒤 테이블에 떠요.</p>
+    </div>
+
+    <div id="table" style="margin-top:14px"></div>
+
+    <form class="say" id="sayForm" autocomplete="off"><input type="text" id="sayIn" maxlength="200" placeholder="📣 학생 모두에게 안내 보내기 (예: 지도교사 찬스 시간이에요. 질문 1개를 정해 오세요)"><button type="submit" class="btn gold">보내기</button></form>
+
+    <div class="cols">
+      <div class="card"><h3>🔑 관심어</h3><div id="colKw"></div></div>
+      <div class="card"><h3>❓ 질문 모음 <small style="font-weight:500;color:#5B6172">(공감 많은 순)</small></h3><div id="colQ"></div></div>
+      <div class="card"><h3>💬 생각 · 답</h3><div id="colSay"></div></div>
+    </div>
+  </div>
+</div>
+<div class="passage" id="passage" hidden><button type="button" class="btn x" id="passX">✕ 닫기</button><div class="in" id="passIn"></div></div>
+
+<script src="question-festival-practice-passages.js"></script>
+<script src="question-festival-live.js"></script>
+<script>
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxfB37iEFnaX7xN8iwzPqxsbD6Tz68Ij8DUUr62aB6LJrzyY32Y-JWpi53bMsiGhoEF/exec";
+const KEY = 'qf-live-teacher';
+const P = window.PRACTICE, Q = QFLive, $ = id => document.getElementById(id), esc = Q.esc;
+P.passages.forEach((p, i) => { p.no = i + 1; });
+const T = { code:'', cls:'', since:0, epoch:'', events:[], list:[], room:null, members:[], roster:[], offset:0, timer:null, busy:false, fails:0, used:[] };
+Q.css();
+
+async function call(op, extra){
+  const ctrl = new AbortController(), stop = setTimeout(() => ctrl.abort(), 25000);
+  try{
+    const res = await fetch(APPS_SCRIPT_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, signal:ctrl.signal,
+      body:JSON.stringify(Object.assign({ action:'live_teacher', code:T.code, cls:T.cls, op, since:T.since, epoch:T.epoch }, extra || {})) });
+    return await res.json();
+  } finally { clearTimeout(stop); }
+}
+function apply(r){
+  T.offset = r.now - Date.now();
+  if(r.reset || r.epoch !== T.epoch) T.events = r.events || [];
+  else T.events = T.events.concat((r.events || []).filter(e => e.id > T.since)).slice(-800);
+  T.epoch = r.epoch; T.since = r.seq; T.room = r.room; T.members = r.members || [];
+  if(r.roster) T.roster = r.roster;
+  render();
+}
+const rid = () => T.room && T.room.rid && ['run', 'pause', 'end'].includes(T.room.status) ? T.room.rid : '';
+function render(){
+  const room = T.room || {}, on = T.members.filter(m => m.on && m.n !== 'T').length;
+  T.list = Q.model(T.events, rid());
+  $('state').textContent = `${T.cls}반 · ${Q.STATUS[room.status] || ''}${rid() ? ` · 지문 ${room.no}번` : ''} · ${on}명 접속`;
+  $('state').className = 'pill ' + (['run', 'pause'].includes(room.status) ? 'run' : '');
+  const act = ['run', 'pause'].includes(room.status);
+  $('startBtn').hidden = act; $('readyBtn').hidden = act; $('pauseBtn').hidden = room.status !== 'run'; $('resumeBtn').hidden = room.status !== 'pause'; $('endBtn').hidden = !act;
+  $('drawBtn').disabled = act; $('pickSel').disabled = act;
+  if(act && room.no) $('pickSel').value = String(room.no);
+  $('seats').innerHTML = Q.seatsHTML(T.members, null, T.roster);
+  renderTable(); renderClock();
+  const scroll = id => { const el = $(id).parentElement; return [el, el.scrollTop, el.scrollHeight - el.scrollTop - el.clientHeight < 40]; };
+  const keep = (id, html, bottom) => { const [el, top, atB] = scroll(id); $(id).innerHTML = html; el.scrollTop = bottom && atB ? el.scrollHeight : top; };
+  keep('colKw', Q.cloudHTML(T.list, 40, true) + Q.feedHTML(T.list, null, ['kw']), false);
+  keep('colQ', Q.questionsHTML(T.list, null), false);
+  keep('colSay', Q.feedHTML(T.list, null, ['say', 'ans', 'sys']), true);
+}
+function passageOf(no){ const p = P.passages[no - 1]; if(!p) return null; const b = P.books[p.book]; return { no, title:p.title, book:b.title, icon:b.icon }; }
+function renderTable(){
+  const room = T.room || {}, no = rid() ? room.no : +$('pickSel').value || 0;
+  $('table').innerHTML = Q.tableHTML({ list:T.list, members:T.members, roster:T.roster, room, offset:T.offset, passage:no ? passageOf(no) : null });
+}
+function renderClock(){
+  const room = T.room || {};
+  $('clockbar').hidden = !room.startAt || !rid();
+  if($('clockbar').hidden) return;
+  const k = room.mode === 'short' ? 0.5 : 1, sec = Q.elapsed(room, T.offset), min = sec / 60, cur = Q.stage(min, room.mode), idx = Q.PLAN.indexOf(cur), nxt = Q.PLAN[idx + 1];
+  $('clock').textContent = Q.mmss(sec);
+  $('stg').innerHTML = `<b>${room.status === 'pause' ? '⏸ ' : room.status === 'end' ? '■ ' : ''}${esc(cur.name)}</b><span>${nxt ? `다음: ${esc(nxt.name)} (${Q.mmss(nxt.at * k * 60)})` : esc(cur.tip)}</span>`;
+  const total = 110 * k;
+  $('track').innerHTML = Q.PLAN.filter(s => s.chance).map(s => `<i class="ch" style="left:${s.at * k / total * 100}%;width:${(s.to - s.at) * k / total * 100}%"></i>`).join('') + `<i class="fill" style="width:${Math.min(100, min / total * 100)}%"></i>`;
+}
+setInterval(() => { if(T.room && T.room.status === 'run'){ renderClock(); const c = document.querySelector('.qft-clock b'); if(c) c.textContent = Q.mmss(Q.elapsed(T.room, T.offset)); } }, 1000);
+
+function schedule(ms){ clearTimeout(T.timer); T.timer = setTimeout(poll, ms != null ? ms : 3000); }
+async function poll(){
+  if(T.busy){ schedule(800); return; }
+  T.busy = true;
+  try{
+    const r = await call('poll');
+    if(r.result !== 'success') throw Object.assign(new Error(r.message), { server:true });
+    apply(r); T.fails = 0;
+  }catch(e){ T.fails++; $('state').textContent = '⚠ 연결이 끊겼어요 — 다시 시도 중'; $('state').className = 'pill err'; }
+  finally{ T.busy = false; schedule(T.fails ? Math.min(20000, 3000 * T.fails) : undefined); }
+}
+async function act(op, extra, btn){
+  if(btn) btn.disabled = true;
+  try{
+    while(T.busy) await new Promise(res => setTimeout(res, 150));
+    T.busy = true;
+    const r = await call(op, extra);
+    if(r.result !== 'success'){ alert(r.message || '하지 못했어요.'); return; }
+    apply(r);
+  }catch(e){ alert('서버에 연결하지 못했어요. 다시 눌러 주세요.'); }
+  finally{ T.busy = false; if(btn) btn.disabled = false; schedule(); }
+}
+
+// 로그인
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  T.code = $('tCode').value.trim(); T.cls = $('tCls').value.replace(/\D/g, '');
+  if(!T.code || !T.cls){ $('loginMsg').textContent = '교사 코드와 반을 넣어 주세요.'; return; }
+  $('loginMsg').textContent = '여는 중…'; $('loginMsg').className = 'msg'; $('loginBtn').disabled = true;
+  try{
+    const r = await call('poll', { withRoster:true });
+    if(r.result !== 'success'){ $('loginMsg').textContent = r.message || '열지 못했어요.'; $('loginMsg').className = 'msg err'; return; }
+    try{ sessionStorage.setItem(KEY, JSON.stringify({ code:T.code, cls:T.cls })); }catch(err){}
+    $('loginBox').hidden = true; $('app').hidden = false;
+    apply(r); schedule();
+  }catch(err){ $('loginMsg').textContent = '서버에 연결하지 못했어요. (Apps Script를 새 버전으로 배포했는지 확인해 주세요)'; $('loginMsg').className = 'msg err'; }
+  finally{ $('loginBtn').disabled = false; }
+});
+$('tCls').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+
+// 지문 고르기 · 뽑기
+$('pickSel').innerHTML = '<option value="">지문을 고르거나 🎲 뽑기</option>' + P.passages.map(p => `<option value="${p.no}">${p.no}번 ${P.books[p.book].icon} 『${esc(P.books[p.book].title)}』 ${esc(p.title)}</option>`).join('');
+$('pickSel').addEventListener('change', () => { $('slot').textContent = ''; renderTable(); });
+$('drawBtn').addEventListener('click', async () => {
+  const fresh = P.passages.filter(p => !T.used.includes(p.no)), from = fresh.length ? fresh : P.passages;
+  const pick = from[Math.floor(Math.random() * from.length)];
+  $('drawBtn').disabled = true; $('slot').classList.add('spin');
+  for(let i = 0; i < 16; i++){
+    const p = P.passages[Math.floor(Math.random() * P.passages.length)];
+    $('slot').textContent = `🎲 ${p.no}번 ${P.books[p.book].icon} 『${P.books[p.book].title}』 ${p.title}`;
+    await new Promise(res => setTimeout(res, 60 + i * 12));
+  }
+  $('slot').classList.remove('spin'); $('drawBtn').disabled = false;
+  $('slot').textContent = `🎲 뽑힌 지문: ${pick.no}번 ${P.books[pick.book].icon} 『${P.books[pick.book].title}』 ${pick.title} — [▶ 시작]을 누르면 모두에게 열려요.`;
+  $('pickSel').value = String(pick.no); renderTable();
+});
+const mode = () => (document.querySelector('[name=mode]:checked') || {}).value || 'full';
+$('startBtn').addEventListener('click', e => {
+  const no = +$('pickSel').value;
+  if(!no){ alert('지문을 고르거나 🎲 뽑기를 눌러 주세요.'); return; }
+  const p = P.passages[no - 1];
+  if(!confirm(`지문 ${no}번 「${p.title}」으로 ${mode() === 'short' ? '45분' : '90분'} 1부를 시작할까요?\n접속한 학생 모두의 워크시트가 이 지문으로 바뀌어요. (쓰던 회차는 기록에 남아요)`)) return;
+  T.used.push(no); act('start', { no, mode:mode() }, e.target);
+});
+$('readyBtn').addEventListener('click', e => act('ready', { no:+$('pickSel').value || 0 }, e.target));
+$('pauseBtn').addEventListener('click', e => act('pause', null, e.target));
+$('resumeBtn').addEventListener('click', e => act('resume', null, e.target));
+$('endBtn').addEventListener('click', e => { if(confirm('1부를 마칠까요? 학생들의 타이머가 멈춰요.')) act('end', null, e.target); });
+$('clearBtn').addEventListener('click', e => { if(confirm('테이블에 올라온 글을 모두 비울까요? (학생 워크시트에 쓴 내용과 시트 기록은 그대로예요)')) act('clear', null, e.target); });
+$('sayForm').addEventListener('submit', e => { e.preventDefault(); const t = $('sayIn').value.trim(); if(!t) return; $('sayIn').value = ''; act('say', { text:t }); });
+$('fsBtn').addEventListener('click', () => {
+  document.body.classList.toggle('fs');
+  $('fsBtn').textContent = document.body.classList.contains('fs') ? '↩ 조작판 보기' : '⛶ 테이블만 크게';
+  if(document.body.classList.contains('fs') && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+});
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape') return;
+  if(!$('passage').hidden) $('passage').hidden = true;
+  else if(document.body.classList.contains('fs')){ document.body.classList.remove('fs'); $('fsBtn').textContent = '⛶ 테이블만 크게'; }
+});
+document.addEventListener('fullscreenchange', () => { if(!document.fullscreenElement && document.body.classList.contains('fs')){ document.body.classList.remove('fs'); $('fsBtn').textContent = '⛶ 테이블만 크게'; } });
+// 지문 띄우기 (프로젝터용 큰 글씨)
+$('showP').addEventListener('click', () => {
+  const no = rid() ? T.room.no : +$('pickSel').value;
+  if(!no){ alert('지문을 먼저 골라 주세요.'); return; }
+  const p = P.passages[no - 1], b = P.books[p.book];
+  $('passIn').innerHTML = `<h2>${no}번 · ${esc(p.title)}</h2><div class="src">${b.icon} 『${esc(b.title)}』(${esc(b.author)}) · ${esc(p.where)}</div><div class="tx">${p.text.split('\n').map(t => `<p>${esc(t)}</p>`).join('')}</div>`;
+  $('passage').hidden = false;
+});
+$('passX').addEventListener('click', () => { $('passage').hidden = true; });
+
+try{ const s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if(s){ $('tCode').value = s.code; $('tCls').value = s.cls; $('loginForm').requestSubmit(); } }catch(e){}
+</script>
+</body>
+</html>
