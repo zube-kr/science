@@ -435,6 +435,7 @@
   table.judge th, table.judge td{ border:1px solid var(--paper-line); padding:6px 8px; vertical-align:middle; }
   table.judge th{ background:#F3F0E6; }
   table.judge td.c{ text-align:center; } table.judge input{ width:auto; }
+  .reset-zone{ display:flex; gap:10px; align-items:center; justify-content:flex-end; flex-wrap:wrap; margin-top:18px; padding-top:12px; border-top:1px dashed var(--paper-line); font-size:12.5px; color:var(--ink-soft); }
   .reset-box{ margin-top:10px; border:1.5px solid #F3C3B3; background:#FFF6F2; border-radius:12px; padding:12px 14px; font-size:13.5px; }
   .reset-box b{ color:#B0522F; }
   .reset-box .row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
@@ -511,18 +512,7 @@
       <div class="msg" id="loginMsg"></div>
     </div>
     <div id="meBox" hidden>
-      <div class="me-line">👋 <span><b id="meName"></b> 학생, 반가워요!</span><small id="meSaved"></small><span class="grow"></span><button type="button" class="btn ghost sm" id="resetOpen">🔄 처음부터 다시</button> <button type="button" class="btn ghost sm" id="logoutBtn">저장하고 로그아웃</button></div>
-      <div class="reset-box" id="resetBox" hidden>
-        <b>⚠️ 실전 연습을 처음부터 다시 시작할까요?</b><br>
-        지금 회차, 지난 회차 기록, 연습한 지문 표시가 <b>모두 지워져요</b>. (팀 이름·팀원은 남아요. 선생님 시트에 이미 남은 중간 저장·회차 기록은 지워지지 않아요)<br>
-        확인을 위해 <b>나의 코드 4자리</b>를 넣어 주세요.
-        <form class="row" id="resetForm" autocomplete="off">
-          <input type="password" id="resetCode" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="나의 코드 4자리">
-          <button type="submit" class="btn sm danger" id="resetGo">모두 지우고 처음부터</button>
-          <button type="button" class="btn ghost sm" id="resetCancel">취소</button>
-          <span class="msg" id="resetMsg" style="margin:0"></span>
-        </form>
-      </div>
+      <div class="me-line">👋 <span><b id="meName"></b> 학생, 반가워요!</span><small id="meSaved"></small><span class="grow"></span><button type="button" class="btn ghost sm" id="logoutBtn">저장하고 로그아웃</button></div>
       <div class="id-row">
         <div class="field"><label class="lb" for="team">팀 이름</label><input type="text" id="team" placeholder="예) 아화, 아하!"></div>
         <div class="field"><label class="lb" for="mates">팀원 (쉼표로 구분)</label><input type="text" id="mates" placeholder="예) 김OO, 이OO, 박OO, 최OO"></div>
@@ -727,6 +717,21 @@
   <section>
     <h2><span class="num">📚</span>지난 연습 기록</h2>
     <div class="hist" id="history"><p class="empty">아직 마친 회차가 없어요.</p></div>
+    <div class="reset-zone">
+      <span>연습을 모두 지우고 처음부터 다시 하고 싶을 때만 눌러요.</span>
+      <button type="button" class="btn ghost sm" id="resetOpen">🔄 처음부터 다시</button>
+    </div>
+    <div class="reset-box" id="resetBox" hidden>
+      <b>⚠️ 실전 연습을 처음부터 다시 시작할까요?</b><br>
+      지금 회차, 지난 회차 기록, 연습한 지문 표시가 <b>모두 지워져요</b>. (팀 이름·팀원은 남아요. 선생님 시트에 이미 남은 중간 저장·회차 기록은 지워지지 않아요)<br>
+      확인을 위해 <b>나의 코드 4자리</b>를 넣어 주세요.
+      <form class="row" id="resetForm" autocomplete="off">
+        <input type="password" id="resetCode" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="나의 코드 4자리">
+        <button type="submit" class="btn sm danger" id="resetGo">모두 지우고 처음부터</button>
+        <button type="button" class="btn ghost sm" id="resetCancel">취소</button>
+        <span class="msg" id="resetMsg" style="margin:0"></span>
+      </form>
+    </div>
   </section>
 </main>
 
@@ -1420,7 +1425,7 @@ $('logoutBtn').addEventListener('click', async () => {
 
 /* ---------- 처음부터 다시 (본인 코드 확인) ---------- */
 function closeReset(){ $('resetBox').hidden = true; $('resetCode').value = ''; $('resetMsg').textContent = ''; }
-$('resetOpen').addEventListener('click', () => { if(!LOGIN) return; $('resetBox').hidden = !$('resetBox').hidden; if(!$('resetBox').hidden) $('resetCode').focus(); });
+$('resetOpen').addEventListener('click', () => { if(!LOGIN) return; $('resetBox').hidden = !$('resetBox').hidden; if(!$('resetBox').hidden){ $('resetBox').scrollIntoView({ behavior:'smooth', block:'center' }); $('resetCode').focus({ preventScroll:true }); } });
 $('resetCancel').addEventListener('click', closeReset);
 $('resetCode').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
 $('resetForm').addEventListener('submit', async e => {
