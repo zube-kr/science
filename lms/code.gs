@@ -67,10 +67,24 @@ function lmsMakeCodes() {
 /* 예전 통합 시트(LMS_OLD_URL)에서 이 학년 명단과 기록만 골라 복사 — 여러 번 실행해도 같은 줄은 한 번만 */
 function lmsImport() {
   if (!LMS_OLD_URL) { Logger.log("❌ 맨 위 LMS_OLD_URL 에 예전 '아화중_과학학습성장기록' 스프레드시트 주소를 넣어 주세요."); return; }
+  Logger.log("1/4 이 시트에 '학생'·'학습기록' 탭 준비…");
   lmsSetup();
   var g = lmsGrade_();
   if (!g) { Logger.log("❌ 이 시트가 몇 학년 것인지 모르겠어요. 스프레드시트 이름에 '중1'·'중2'·'중3'을 넣어 주세요."); return; }
-  var old = SpreadsheetApp.openByUrl(LMS_OLD_URL);
+  // 주소 뒤의 /edit?usp=sharing 같은 부분은 빼고 시트 ID만 써서 엽니다
+  var idm = /\/d\/([a-zA-Z0-9_-]{20,})/.exec(LMS_OLD_URL) || /^([a-zA-Z0-9_-]{20,})$/.exec(String(LMS_OLD_URL).trim());
+  if (!idm) { Logger.log("❌ LMS_OLD_URL 이 스프레드시트 주소가 아니에요. https://docs.google.com/spreadsheets/d/…/edit 모양이어야 해요."); return; }
+  Logger.log("2/4 예전 시트 여는 중… (ID " + idm[1].slice(0, 8) + "…)");
+  var old;
+  try {
+    old = SpreadsheetApp.openById(idm[1]);
+  } catch (err) {
+    Logger.log("❌ 예전 시트를 열지 못했어요: " + err.message);
+    Logger.log("   · 지금 Apps Script를 연 구글 계정이 그 시트를 열 수 있는 계정인지 확인해 주세요(여러 계정에 로그인돼 있으면 크롬 시크릿 창에서 그 계정 하나로만 열어 실행).");
+    Logger.log("   · 그 파일이 엑셀(.xlsx)이면 [파일 → Google 스프레드시트로 저장]으로 만든 구글 시트 주소를 넣어 주세요.");
+    return;
+  }
+  Logger.log("3/4 예전 시트 '" + old.getName() + "'에서 " + g + "학년 명단·기록 고르는 중…");
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   // 명단
   var oR = old.getSheetByName(LMS_SH_ROSTER), nR = ss.getSheetByName(LMS_SH_ROSTER);
@@ -104,7 +118,7 @@ function lmsImport() {
     nL.getRange(start, 14, addL.length, 1).setNumberFormat("@");
     nL.getRange(start, 1, addL.length, LMS_LOG_COLS.length).setValues(addL);
   }
-  Logger.log("✅ " + g + "학년: 학생 " + addR.length + "명, 기록 " + addL.length + "줄을 옮겨 왔어요.");
+  Logger.log("4/4 ✅ " + g + "학년: 학생 " + addR.length + "명, 기록 " + addL.length + "줄을 옮겨 왔어요. 이제 배포 → 배포 관리 → 새 버전으로 배포해 주세요.");
 }
 
 function lmsSidOf_(g, c, n) { return Number(g) + "-" + Number(c) + "-" + ("0" + Number(n)).slice(-2); }
