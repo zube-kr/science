@@ -11,7 +11,8 @@
   /* ===== 실전 연습 ===== */
   .rules2{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
   .rules2 div{ background:#F7F5EE; border-radius:12px; padding:10px 12px; font-size:13px; line-height:1.6; }
-  .rules2 b{ color:var(--night); display:block; }
+  .rules2 b{ color:var(--night); }
+  .rules2 b:first-child{ display:block; }
   table.sched{ width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
   table.sched th, table.sched td{ border:1px solid var(--paper-line); padding:6px 8px; text-align:left; vertical-align:top; }
   table.sched th{ background:#F3F0E6; white-space:nowrap; }
@@ -116,6 +117,11 @@
   table.judge th, table.judge td{ border:1px solid var(--paper-line); padding:6px 8px; vertical-align:middle; }
   table.judge th{ background:#F3F0E6; }
   table.judge td.c{ text-align:center; } table.judge input{ width:auto; }
+  .reset-box{ margin-top:10px; border:1.5px solid #F3C3B3; background:#FFF6F2; border-radius:12px; padding:12px 14px; font-size:13.5px; }
+  .reset-box b{ color:#B0522F; }
+  .reset-box .row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+  .reset-box input{ width:110px; text-align:center; font-size:16px; letter-spacing:.2em; }
+  .btn.danger{ background:#C2410C; }
   .hist{ display:flex; flex-direction:column; gap:8px; }
   .hist div{ border:1px solid var(--paper-line); border-radius:12px; padding:10px 12px; font-size:13px; background:#fff; }
   .hist b{ color:var(--night); }
@@ -187,7 +193,18 @@
       <div class="msg" id="loginMsg"></div>
     </div>
     <div id="meBox" hidden>
-      <div class="me-line">👋 <span><b id="meName"></b> 학생, 반가워요!</span><small id="meSaved"></small><span class="grow"></span><button type="button" class="btn ghost sm" id="logoutBtn">저장하고 로그아웃</button></div>
+      <div class="me-line">👋 <span><b id="meName"></b> 학생, 반가워요!</span><small id="meSaved"></small><span class="grow"></span><button type="button" class="btn ghost sm" id="resetOpen">🔄 처음부터 다시</button> <button type="button" class="btn ghost sm" id="logoutBtn">저장하고 로그아웃</button></div>
+      <div class="reset-box" id="resetBox" hidden>
+        <b>⚠️ 실전 연습을 처음부터 다시 시작할까요?</b><br>
+        지금 회차, 지난 회차 기록, 연습한 지문 표시가 <b>모두 지워져요</b>. (팀 이름·팀원은 남아요. 선생님 시트에 이미 남은 중간 저장·회차 기록은 지워지지 않아요)<br>
+        확인을 위해 <b>나의 코드 4자리</b>를 넣어 주세요.
+        <form class="row" id="resetForm" autocomplete="off">
+          <input type="password" id="resetCode" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="나의 코드 4자리">
+          <button type="submit" class="btn sm danger" id="resetGo">모두 지우고 처음부터</button>
+          <button type="button" class="btn ghost sm" id="resetCancel">취소</button>
+          <span class="msg" id="resetMsg" style="margin:0"></span>
+        </form>
+      </div>
       <div class="id-row">
         <div class="field"><label class="lb" for="team">팀 이름</label><input type="text" id="team" placeholder="예) 아화, 아하!"></div>
         <div class="field"><label class="lb" for="mates">팀원 (쉼표로 구분)</label><input type="text" id="mates" placeholder="예) 김OO, 이OO, 박OO, 최OO"></div>
@@ -1081,6 +1098,33 @@ $('logoutBtn').addEventListener('click', async () => {
   if(dirty){ try{ await serverSave('자동 저장'); }catch(e){ if(!confirm('저장하지 못했어요. 그래도 로그아웃할까요?')) return; } }
   try{ localStorage.removeItem(draftKey()); sessionStorage.removeItem(LOGIN_KEY); }catch(e){}
   location.reload();
+});
+
+/* ---------- 처음부터 다시 (본인 코드 확인) ---------- */
+function closeReset(){ $('resetBox').hidden = true; $('resetCode').value = ''; $('resetMsg').textContent = ''; }
+$('resetOpen').addEventListener('click', () => { if(!LOGIN) return; $('resetBox').hidden = !$('resetBox').hidden; if(!$('resetBox').hidden) $('resetCode').focus(); });
+$('resetCancel').addEventListener('click', closeReset);
+$('resetCode').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+$('resetForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('resetMsg'), code = $('resetCode').value.trim();
+  if(!LOGIN || sending) return;
+  if(!/^\d{4}$/.test(code)){ msg.textContent = '코드 4자리를 넣어 주세요.'; msg.className = 'msg err'; return; }
+  if(code !== LOGIN.code){ msg.textContent = '코드가 맞지 않아요.'; msg.className = 'msg err'; $('resetCode').value = ''; return; }
+  const fresh = freshS(); fresh.team = S.team; fresh.mates = S.mates; fresh.drawBooks = S.drawBooks;
+  sending = true; $('resetGo').disabled = true; msg.textContent = '지우는 중…'; msg.className = 'msg';
+  try{
+    // 서버도 코드를 한 번 더 확인하고, 빈 상태로 덮어쓴다
+    const r = await slowFetch({ action:'student_save', book:BOOK.id, cls:LOGIN.cls, num:LOGIN.num, stuCode:code, kind:'처음부터 다시', progress:{}, state:JSON.stringify({ S:fresh, savedAt:Date.now() }) },
+      () => { msg.textContent = '⏳ 서버가 느려요. 조금만 기다려 주세요.'; });
+    if(r.result !== 'success'){ msg.textContent = r.message || '지우지 못했어요.'; msg.className = 'msg err'; return; }
+    try{ localStorage.removeItem(draftKey()); }catch(err){}
+    S = fresh; dirty = false; renderAll(); closeReset();
+    $('meSaved').textContent = `· 처음부터 다시 ${hhmm(new Date())} ✓`;
+    toast('🔄 처음부터 다시 시작해요. 지문을 뽑아 보세요!', 3500);
+    $('drawSec').scrollIntoView({ behavior:'smooth' });
+  }catch(err){ msg.textContent = err.server ? err.message : '서버에 연결하지 못했어요. 다시 눌러 주세요.'; msg.className = 'msg err'; }
+  finally{ sending = false; $('resetGo').disabled = false; }
 });
 
 /* ---------- 시작 ---------- */
