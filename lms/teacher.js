@@ -36,7 +36,8 @@
     try {
       const r = await C.apiGet({ action: "class", key, grade: $("f-grade").value, cls: $("f-cls").value });
       ST.source = "server"; ST.roster = r.roster || []; ST.rows = r.rows || [];
-      pill("구글 시트 연결됨", "ok"); saveFilter();
+      const src = await C.sourceOf($("f-grade").value);
+      pill(src === "grade" ? `중${$("f-grade").value} 워크시트 시트 연결됨` : "예전 통합 시트 연결됨", "ok"); saveFilter();
       $("load-msg").textContent = ST.roster.length ? `${$("f-grade").value}학년 ${$("f-cls").value}반 학생 ${ST.roster.length}명 · 기록 ${ST.rows.length}줄을 불러왔어요 (${fmtD(Date.now())}).`
         : `${$("f-grade").value}학년 ${$("f-cls").value}반 학생이 '학생' 시트에 없어요. 학년·반을 확인해 주세요.`;
       render();
@@ -252,12 +253,23 @@
   /* 설정 */
   fetch("code.gs").then(r => r.text()).then(t => { $("gs").textContent = t; }).catch(() => { $("gs").textContent = "code.gs 를 불러오지 못했어요. 저장소의 lms/code.gs 파일을 여세요."; });
   $("b-copy").onclick = async () => { try { await navigator.clipboard.writeText($("gs").textContent); $("b-copy").textContent = "복사됨!"; } catch (e) { alert("복사하지 못했어요. 직접 선택해서 복사해 주세요."); } };
-  $("ping-url").value = C.CFG.apiUrl || "";
+  /* 학년별 시트 연결 상태 */
+  async function pingOne(u){
+    try {
+      const t = await (await fetch(u + (u.includes("?") ? "&" : "?") + "action=ping")).text();
+      let j = null; try { j = JSON.parse(t); } catch (e) {}
+      if (j && j.app === "science-lms") return j.ready === false ? "⚠️ 모듈은 있지만 lmsSetup(또는 lmsImport)을 아직 실행하지 않았어요" : "✅ 연결됨 (학습 관리 모듈 " + (j.version || "") + ")";
+      return "↪ 학습 관리 모듈이 아직 없어요 — 예전 통합 시트를 대신 써요";
+    } catch (e) { return "❌ 연결하지 못했어요(배포 액세스가 '모든 사용자'인지 확인)"; }
+  }
   $("b-ping").onclick = async () => {
-    const u = $("ping-url").value.trim(); if (!u) return;
-    $("ping-msg").textContent = "확인 중…";
-    try { const r = await (await fetch(u + (u.includes("?") ? "&" : "?") + "action=ping")).json(); $("ping-msg").textContent = r.ok ? "✅ 연결됐어요! 이 주소를 config.js 에 넣으면 돼요." : "응답은 왔지만 학습 관리 서버가 아니에요."; }
-    catch (e) { $("ping-msg").textContent = "❌ 연결하지 못했어요. 배포할 때 액세스를 '모든 사용자'로 했는지 확인하세요."; }
+    const urls = C.CFG.apiUrls || {}, extra = $("ping-url").value.trim();
+    $("ping-msg").innerHTML = "확인 중…";
+    const lines = [];
+    for (const g of [1, 2, 3]) if (urls[g]) lines.push(`<b>중${g} 워크시트 시트</b> · ${esc(await pingOne(urls[g]))}`);
+    if (C.CFG.apiUrl) lines.push(`<b>예전 통합 시트</b> · ${esc(await pingOne(C.CFG.apiUrl))}`);
+    if (extra) lines.push(`<b>입력한 주소</b> · ${esc(await pingOne(extra))}`);
+    $("ping-msg").innerHTML = lines.join("<br>") || "설정된 주소가 없어요.";
   };
   $("b-codes").onclick = async () => {
     if (C.demo()){ $("codes").innerHTML = `<div class="note">서버가 연결된 뒤에 쓸 수 있어요. (개인코드는 구글 시트 '학생' 시트에 있어요)</div>`; return; }

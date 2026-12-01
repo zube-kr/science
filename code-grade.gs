@@ -24,6 +24,9 @@
  * ▣ 코드를 고쳤을 때
  *   배포 → 배포 관리 → (연필) → 버전: 새 버전 → 배포  (주소는 그대로 유지)
  *
+ * ▣ 과학 학습 성장 관리(lms/teacher.html)도 이 시트에서 하려면
+ *   저장소의 lms/code.gs 를 같은 Apps Script에 '새 스크립트 파일'로 하나 더 넣으세요(설명은 그 파일 맨 위).
+ *
  * ※ 이 스크립트는 답안을 받기만 하고, 교사 코드 없이는 답안을 돌려주지 않습니다.
  *   (게임 랭킹용 공개 읽기 기능은 code.gs 쪽에만 있습니다.)
  * ※ 이 저장소에 올라간 파일에는 실제 교사 코드를 적지 않습니다.
@@ -32,6 +35,11 @@
 function doPost(e) {
   // 탐구 학습 흐름 키트(inquiry-kit.js)의 단계별 기록은 {"action":"log", rows:[…]} JSON으로 옵니다.
   var act = actionBody_(e);
+  // 학습 성장 관리(lms 모듈): 학생 기록 {action:"log", sid, code, rows} · 교사 판정 {action:"teacher", key, rows}
+  if (act && (act.action === "teacher" || (act.action === "log" && act.sid))) {
+    if (typeof lmsPost_ === "function") return lmsPost_(act);
+    return ContentService.createTextOutput(JSON.stringify({ lms: false })).setMimeType(ContentService.MimeType.JSON);
+  }
   if (act && act.action === "log") return handleLog_(act);
   if (act) return dashOut_({ ok: false, error: "unknown" });   // AI 힌트 등은 이 시트에서 아직 쓰지 않아요
 
@@ -78,6 +86,8 @@ function doPost(e) {
 }
 
 function doGet(e) {
+  // 학습 성장 관리(lms 모듈을 함께 넣었을 때): ping · login · student · class · codes
+  if (typeof lmsGet_ === "function") { var lr = lmsGet_((e && e.parameter) || {}); if (lr) return lr; }
   if (e && e.parameter && e.parameter.action === "dash") return dash_(e.parameter);
   // 탐구 학습 흐름 키트가 "기록을 받을 수 있는지" 확인할 때 (AI 힌트 도우미는 꺼 둠 → 기본 힌트 모드)
   if (e && e.parameter && e.parameter.action === "status") return dashOut_({ ok: true, lms: 1, ai: false });
@@ -86,11 +96,12 @@ function doGet(e) {
   );
 }
 
-/* ===================== 탐구 학습 기록('학습기록' 탭) =====================
+/* ===================== 탐구 학습 기록('탐구기록' 탭) =====================
  * 워크시트의 질문 만들기 → 예측 → 탐구 → 논증 → 돌아보기 → 다음 질문 단계마다
- * 학생이 적은 생각을 한 줄씩 쌓습니다. 교사 대시보드에서 '학습기록' 탭으로 볼 수 있어요.
+ * 학생이 적은 생각을 한 줄씩 쌓습니다. 교사 대시보드에서 '탐구기록' 탭으로 볼 수 있어요.
+ * ('학습기록' 탭은 학습 성장 관리(lms 모듈)가 씁니다.)
  */
-var LOG_SHEET = "학습기록";
+var LOG_SHEET = "탐구기록";
 var LOG_HEADERS = ["시각", "워크시트", "반", "번호", "이름", "단계", "항목", "학생 응답", "결과", "이해도", "기기"];
 
 // 본문이 {"action": ...} JSON이면 꺼내 줍니다. 아니면 null (일반 답안 제출)
@@ -132,7 +143,7 @@ function handleLog_(d) {
  * 아래 DASHBOARD_KEY 를 정해 적은 뒤 배포해야 대시보드가 열려요.
  */
 var DASHBOARD_KEY = "여기에_교사_확인코드";   // 예: "482915"
-var DASH_SKIP_ = { "AI조사_기록": true };      // 대시보드 목록에서 뺄 탭
+var DASH_SKIP_ = { "AI조사_기록": true, "학생": true, "학습기록": true };   // 대시보드 목록에서 뺄 탭(명단·개인코드, 학습 성장 관리 원자료)
 
 function dashOut_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);

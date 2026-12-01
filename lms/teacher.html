@@ -90,25 +90,24 @@
       <div class="card">
         <h2>처음 한 번만 하면 돼요</h2>
         <ol class="steps">
-          <li>구글 드라이브에서 <b>새 스프레드시트</b>를 만들어요. (예: '과학 학습 성장 기록')</li>
-          <li>메뉴 <b>확장 프로그램 → Apps Script</b>를 열고, 오른쪽 <b>code.gs</b> 내용을 통째로 붙여넣어요.</li>
-          <li>맨 위 <code>TEACHER_KEY</code>를 선생님만 아는 비밀번호로 바꾸고 저장해요.</li>
-          <li>위쪽 함수 목록에서 <b>setup</b>을 골라 ▶ 실행 → 권한 허용. '학생', '학습기록' 시트가 생겨요.</li>
-          <li>'학생' 시트에 <b>학년 · 반 · 번호 · 이름</b>을 적고(명렬표 붙여넣기), 함수 <b>makeCodes</b>를 실행하면 개인코드 4자리가 자동으로 생겨요.</li>
-          <li><b>배포 → 새 배포 → 웹 앱</b> · 실행: <b>나</b> · 액세스: <b>모든 사용자</b> → 배포. 나온 주소(…/exec)를 복사해요.</li>
-          <li>그 주소를 Claude에게 알려 주시면 <code>lms/config.js</code>에 넣어 드려요. (GitHub에서 직접 고쳐도 돼요.) 그러면 모든 워크시트와 이 대시보드가 같은 시트를 써요.</li>
+          <li>학습 기록은 <b>학년별 워크시트 스프레드시트</b>(아화중_중1_워크시트 · 아화중_중2_워크시트 · 아화중_중3_워크시트)에 따로 쌓여요. 대시보드에서 <b>학년</b>을 고르면 그 학년 시트에서 불러와요.</li>
+          <li>학년 시트마다: <b>확장 프로그램 → Apps Script</b> → 왼쪽 파일 옆 <b>[+] → 스크립트</b> → 이름 <code>lms</code> → 오른쪽 <b>code.gs</b>(학습 관리 모듈) 내용을 통째로 붙여넣고 저장해요. 원래 있던 워크시트 코드 파일도 최신판(중1·중2: <code>code-grade.gs</code>, 중3: <code>code-3rd.gs</code>)이어야 해요.</li>
+          <li>교사 비밀번호는 그 시트의 <code>DASHBOARD_KEY</code>(워크시트 답안 대시보드 코드)를 그대로 써요.</li>
+          <li>예전 <b>아화중_과학학습성장기록</b> 시트에서 옮겨 오려면: 모듈 맨 위 <code>LMS_OLD_URL</code>에 그 시트 주소를 넣고 함수 <b>lmsImport</b> ▶ 실행 → 그 학년 명단·개인코드·기록만 골라 복사돼요(여러 번 실행해도 중복 없음).<br>새로 시작하려면: 함수 <b>lmsSetup</b> 실행 → '학생' 탭에 학년·반·번호·이름을 적고 <b>lmsMakeCodes</b> 실행.</li>
+          <li><b>배포 → 배포 관리 → 연필 → 버전: 새 버전 → 배포</b> (주소는 그대로).</li>
+          <li>아래 <b>연결 확인</b>을 누르면 학년마다 연결됐는지 보여 줘요. 아직 옮기지 않은 학년은 예전 통합 시트를 그대로 써서 기록이 끊기지 않아요.</li>
           <li>아래 <b>개인코드 쪽지 인쇄</b>로 학생들에게 코드를 나눠 줘요.</li>
         </ol>
         <div class="note">🔒 학습 기록 시트에는 <b>학년-반-번호</b>만 남고, 이름은 '학생' 시트에만 있어요. 학생은 자기 번호와 개인코드로만 자기 기록을 볼 수 있고, 반 전체 기록은 교사 비밀번호로만 열려요. AI에는 학생 정보를 보내지 않아요.</div>
         <h2 style="margin-top:14px">연결 확인</h2>
-        <div class="bar-row"><input type="text" id="ping-url" placeholder="https://script.google.com/macros/s/…/exec" style="flex:1;min-width:220px"><button class="btn" id="b-ping">확인</button></div>
+        <div class="bar-row"><input type="text" id="ping-url" placeholder="(선택) 다른 주소도 확인하려면 …/exec" style="flex:1;min-width:220px"><button class="btn" id="b-ping">학년별 연결 확인</button></div>
         <div id="ping-msg" class="muted" style="margin-top:6px;font-size:12.5px"></div>
         <h2 style="margin-top:14px">개인코드 쪽지 인쇄</h2>
         <div class="bar-row"><button class="btn" id="b-codes">위에서 고른 학년·반 쪽지 만들기</button></div>
         <div id="codes" style="margin-top:8px"></div>
       </div>
       <div class="card">
-        <h2>code.gs <button class="btn small" id="b-copy">복사</button></h2>
+        <h2>code.gs · 학습 관리 모듈 <button class="btn small" id="b-copy">복사</button></h2>
         <pre class="code" id="gs">불러오는 중…</pre>
         <h2 style="margin-top:12px">워크시트에 연결하는 방법</h2>
         <div class="note">워크시트 HTML에 <code>lms/config.js · objectives.js · lms-core.js · lms-client.js</code>를 넣고, 문항마다 <code>LMS.item("문항", { objectives:[목표 코드], check })</code>로 연결해요. 새 단원은 <code>objectives.js</code>에 목표와 오개념을 추가하면 돼요. 예시: <a href="../parallax.html" target="_blank">별의 시차 워크시트</a></div>
