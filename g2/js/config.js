@@ -6,6 +6,9 @@ window.KISPP_CONFIG = {
   //   제출하면 워크시트 제목 이름의 탭에 한 줄씩 쌓입니다.
   SUBMIT_URL: "https://script.google.com/macros/s/AKfycbwSwS4qcP-m9l-iTmlXxVM9t3qbay9yeuJ92pKvAMG-kUvxqINIzx3fDG3_Fr6s7gaX/exec",
   GRADE_TAB: "중2",
+  // 탐구 학습 흐름 키트(js/inquiry-kit.js)가 단계별 기록을 보내는 주소 — 같은 중2 시트(code-grade.gs)의 '학습기록' 탭.
+  // 시트 쪽 코드가 기록 기능을 모르면(예전 버전) 학생 기기에만 임시 저장했다가, 준비되면 보냅니다.
+  LMS_URL: "https://script.google.com/macros/s/AKfycbwSwS4qcP-m9l-iTmlXxVM9t3qbay9yeuJ92pKvAMG-kUvxqINIzx3fDG3_Fr6s7gaX/exec",
 
   // ⑧ 별과 우주 워크시트는 답안을 JSON({ form, stuClass, stuNumber, name, '점수':'3/5', ... })으로 만들어요.
   // 루트 code.gs는 폼 형식(worksheet, grade, classNum, number, name, score, total, ...)만 읽으므로

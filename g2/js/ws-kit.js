@@ -154,7 +154,10 @@
   }
 
   // 한 .q 안의 문항들을 모아 피드백 한 줄로 보여 줌
-  function grade(root) {
+  // WS.hintFirst = true 이면 [확인하기]에서 처음 틀렸을 때 정답 대신 힌트만 보여 주고,
+  // 같은 문항을 한 번 더 확인했을 때(또는 최종 제출 때) 정답과 해설을 보여 줍니다.
+  function grade(root, opts) {
+    var final = !!(opts && opts.final);
     var list = items(root), groups = new Map(), score = 0, total = 0, empty = 0;
     list.forEach(function (it) {
       if (isFree(it)) { freeFeedback(it); return; }
@@ -179,7 +182,14 @@
       if (!bad.length) {
         fb.className = "fb ok";
         fb.innerHTML = "✅ 정답이에요!" + (why || cw ? "<span class='why'>" + (why || cw) + "</span>" : "");
+      } else if (WS.hintFirst && !final && q.dataset && (Number(q.dataset.tries || 0) + 1) < 2) {
+        q.dataset.tries = Number(q.dataset.tries || 0) + 1;
+        fb.className = "fb bad";
+        fb.innerHTML = (arr.length > 1 ? "🤔 " + (arr.length - bad.length) + " / " + arr.length + " 맞았어요. " : "🤔 아직 다시 생각해 볼 부분이 있어요. ") +
+          "<span class='why'>💡 " + (hint || "질문이 무엇을 묻는지 다시 읽고, 위의 자료·그림·실험 결과에서 근거를 찾아보세요.") +
+          "</span><span class='why' style='color:var(--ink-soft)'>답을 고친 뒤 다시 [확인하기]를 누르면 해설이 열려요. 막히면 🤖 힌트 도우미에게 물어보세요.</span>";
       } else {
+        if (q.dataset) q.dataset.tries = Number(q.dataset.tries || 0) + 1;
         var lines = bad.map(function (x) {
           var label = (x.it.el && x.it.el.dataset && x.it.el.dataset.label) || "";
           return (label ? label + ": " : "") + answerText(x.it);
@@ -193,6 +203,16 @@
     return { score: score, total: total, empty: empty };
   }
   WS.grade = grade;
+  // 영역 안 문항의 현재 답과 채점 결과 (학습 기록용)
+  WS.collect = function (root) {
+    return items(root).map(function (it) {
+      var v = valueOf(it);
+      return { key: it.key, value: v, ok: check(it), free: isFree(it) };
+    });
+  };
+  function emit(name, detail) {
+    try { document.dispatchEvent(new CustomEvent(name, { detail: detail })); } catch (e) {}
+  }
 
   function clearMarks(root) {
     (root || document).querySelectorAll(".fb").forEach(function (f) { f.className = "fb"; f.innerHTML = ""; });
@@ -261,6 +281,7 @@
       var out = row.querySelector(".score");
       row.querySelector("button").addEventListener("click", function () {
         var r = grade(sec);
+        emit("ws:checked", { section: sec, result: r });
         if (!r.total) { out.textContent = "피드백을 확인해 보세요."; out.className = "score"; return; }
         out.textContent = r.score + " / " + r.total + " 정답" + (r.empty ? " · 빈칸 " + r.empty + "개" : "") +
           (r.score === r.total ? " 🎉 모두 맞았어요!" : " · 틀린 문항의 해설을 읽고 다시 고쳐 보세요.");
@@ -279,7 +300,7 @@
       var get = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; };
       var name = get("ws-name");
       if (!name) { alert("이름을 입력해 주세요."); return; }
-      var r = grade(document);
+      var r = grade(document, { final: true });
       document.querySelectorAll("section.card .check-row .score").forEach(function (s) { s.textContent = ""; });
       if (r.empty && !confirm("아직 답하지 않은 문항이 " + r.empty + "개 있어요. 그래도 제출할까요?")) return;
 
@@ -296,6 +317,7 @@
         result.className = "score" + (r.score === r.total ? " ok" : "");
       }
       showSummary();
+      emit("ws:submitted", { result: r, name: name, classNum: get("ws-class"), number: get("ws-number") });
 
       var url = (window.KISPP_CONFIG && window.KISPP_CONFIG.SUBMIT_URL) || "";
       if (!url) { status.textContent = "채점 완료! (스프레드시트 주소가 설정되지 않아 결과는 저장되지 않았어요.)"; return; }
