@@ -337,7 +337,7 @@ function writingItems(){
 function fromPractice(st){
   const S = st.S || {}, R = S.R || {}, o = {}, p = R.passage, pq = i => ((R.picks || [])[i] || {}).to || ((R.picks || [])[i] || {}).from || '';
   const nx = i => (R.next || []).filter(n => n.from === i).map(n => n.text);
-  Object.assign(o, { team:S.team, mates:S.mates, where:p ? `${p.title} (${p.where})${p.own ? ' · 책에서 고른 지문' : ''}` : '', genProcess:R.genWhy, selWhy:R.selWhy,
+  Object.assign(o, { team:S.team, mates:S.mates, where:p ? `${p.no && !p.own ? `지문 ${p.no}번 · ` : ''}${p.title} (${p.where})${p.own ? ' · 책에서 고른 지문' : ''}` : '', genProcess:R.genWhy, selWhy:R.selWhy,
     kws:(R.kws || []).filter(k => String(k.w || '').trim()).map(k => `${k.w.trim()}: ${String(k.why || '').trim()}`).join('\n'),
     questions:(R.qs || []).map((q, i) => `${i + 1}. ${q.text}${q.who ? ` (${q.who})` : ''}`).join('\n'), qCount:(R.qs || []).length,
     picks:[0, 1].map(i => pq(i) ? `질문 ${i + 1}: ${(R.picks[i].from && R.picks[i].from !== pq(i)) ? R.picks[i].from + ' → ' : ''}${pq(i)}\n이유·다듬은 과정: ${R.picks[i].reason || ''}\n방법: ${(R.picks[i].methods || []).join(', ') || '-'} (${R.picks[i].minutes || '-'}분)` : '').filter(Boolean).join('\n\n'),
@@ -349,7 +349,7 @@ function fromPractice(st){
     'ref:a':(R.ref || {}).a, 'ref:b':(R.ref || {}).b, 'ref:c':(R.ref || {}).c,
     learn:[(R.rep || {}).subject, (R.rep || {}).unit, (R.rep || {}).element].filter(Boolean).join(' / '), 'rep:gen':(R.rep || {}).gen, 'rep:proc':(R.rep || {}).proc, 'rep:res':(R.rep || {}).res,
     expqa:R.expQ ? `Q. ${R.expQ} → ${R.expA || ''}` : '', checks:Object.keys(R.judge || {}).length ? Array.from({ length:12 }, (_, i) => `${i + 1}.${R.judge['j' + i] || '-'}`).join(' ') : '',
-    history:(S.history || []).map((h, i, a) => `${a.length - i}회차 · 『${h.bookTitle}』 ${h.title}\n   ❓ ${(h.q || []).filter(Boolean).join(' / ')}${(h.next || []).length ? `\n   ↪ ${h.next.join(' / ')}` : ''}`).join('\n'), rounds:(S.history || []).length });
+    history:(S.history || []).map((h, i, a) => `${a.length - i}회차 · ${h.no ? `지문 ${h.no}번 ` : ''}『${h.bookTitle}』 ${h.title}\n   ❓ ${(h.q || []).filter(Boolean).join(' / ')}${(h.next || []).length ? `\n   ↪ ${h.next.join(' / ')}` : ''}`).join('\n'), rounds:(S.history || []).length });
   return o;
 }
 function fromState(st){
