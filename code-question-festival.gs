@@ -9,6 +9,7 @@
  *   - 질문탐구_질문     : 학생이 [질문 보내기]로 보낸 질문 (한 줄에 질문 하나)
  *   - 질문탐구_워크시트 : 학생이 [제출하기]로 보낸 워크시트 전체
  *   - AI조사_기록       : AI 조사 도우미에게 한 질문과 답
+ *   - 질문탐구_라이브기록 : 실전 연습 🃏 실시간 팀 테이블에 올라온 관심어·질문·생각
  *
  * ▣ 설치 방법 (처음 한 번)
  * 1. 구글 스프레드시트를 새로 만든다. (이름 예: 아화중_질문탐구한마당)
@@ -654,6 +655,161 @@ function studentSave_(data) {
   return json_({ result: "success", savedAt: now.toISOString() });
 }
 
+/* ==========================================================
+ * 🃏 실시간 팀 테이블 (실전 연습) — 반마다 방 하나
+ *   학생: { action:"live_join", cls, num, stuCode } → 토큰을 받고
+ *         { action:"live_poll", tok, since, epoch, posts:[{k,x,s,key,ref}], st:{...진행} } 를 몇 초마다 보낸다.
+ *   교사: { action:"live_teacher", code, cls, op:"poll|ready|start|pause|resume|end|clear|say", no, mode, text, since, epoch }
+ *   빨리 답하도록 내용은 CacheService(6시간)에 두고, 학생 글은 "질문탐구_라이브기록" 탭에도 남긴다.
+ * ========================================================== */
+const LIVE_SHEET = "질문탐구_라이브기록";
+const LIVE_HEAD = ["시간", "반", "번호", "이름", "종류", "내용", "덧붙임", "지문번호"];
+const LIVE_TTL = 21600, LIVE_B = 30, LIVE_MAX_NUM = 45, LIVE_ONLINE_MS = 45000;
+const LIVE_KINDS = { kw: "관심어", q: "질문", pick: "선정 질문", ans: "잠정적인 답", next: "이어진 질문", say: "생각", sys: "안내", like: "", del: "" };
+const liveCache_ = function () { return CacheService.getScriptCache(); };
+const liveCls_ = function (v) { const c = String(v || "").trim(); return /^\d{1,2}$/.test(c) ? c : ""; };
+const liveEpoch_ = function () { return Utilities.getUuid().replace(/-/g, "").slice(0, 8); };
+function liveRoom_(cls) {
+  const k = "lv_room_" + cls, c = liveCache_();
+  let t = c.get(k);
+  if (!t) { t = PropertiesService.getScriptProperties().getProperty(k); if (t) c.put(k, t, LIVE_TTL); }
+  let room = null;
+  try { room = t ? JSON.parse(t) : null; } catch (e) {}
+  return Object.assign({ status: "idle", no: 0, mode: "full", startAt: 0, pausedAt: 0, pausedMs: 0, rid: "" }, room || {});
+}
+function liveRoomPut_(cls, room) {
+  const t = JSON.stringify(room);
+  liveCache_().put("lv_room_" + cls, t, LIVE_TTL);
+  PropertiesService.getScriptProperties().setProperty("lv_room_" + cls, t);   // 캐시가 비워져도 방 상태는 남게
+}
+function liveSeq_(cls) {
+  const t = String(liveCache_().get("lv_seq_" + cls) || ""), i = t.indexOf(":");
+  return i > 0 ? { epoch: t.slice(0, i), seq: Number(t.slice(i + 1)) || 0 } : { epoch: "", seq: 0 };
+}
+// 글 올리기: 번호(id)를 차례로 붙여 30개씩 묶음(캐시 키 하나)에 넣는다
+function livePost_(cls, who, posts, room) {
+  const list = (Array.isArray(posts) ? posts : []).slice(0, 25).filter(function (p) { return p && LIVE_KINDS.hasOwnProperty(p.k); });
+  if (!list.length) return;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) throw new Error("서버가 바빠요. 잠시 뒤 다시 보낼게요.");
+  try {
+    const c = liveCache_(), now = Date.now(), byB = {}, log = [];
+    let sq = liveSeq_(cls);
+    if (!sq.epoch) sq = { epoch: liveEpoch_(), seq: 0 };
+    list.forEach(function (p) {
+      sq.seq++;
+      const ev = { id: sq.seq, t: now, n: String(who.num), nm: String(who.name), k: p.k, x: String(p.x || "").slice(0, 200), s: String(p.s || "").slice(0, 300),
+        key: String(p.key || "").slice(0, 60), ref: String(p.ref || "").slice(0, 80), r: ["run", "pause", "end"].indexOf(room.status) >= 0 ? room.rid : "" };
+      const b = Math.floor((sq.seq - 1) / LIVE_B);
+      (byB[b] = byB[b] || []).push(ev);
+      if (LIVE_KINDS[p.k]) log.push([new Date(now), cls, ev.n, ev.nm, LIVE_KINDS[p.k], ev.x, ev.s, room.no || ""]);
+    });
+    const bs = Object.keys(byB), keys = bs.map(function (b) { return "lv_ev_" + cls + "_" + sq.epoch + "_" + b; }), got = c.getAll(keys), put = {};
+    bs.forEach(function (b, i) {
+      let arr = [];
+      try { arr = JSON.parse(got[keys[i]] || "[]"); } catch (e) {}
+      put[keys[i]] = JSON.stringify(arr.concat(byB[b]));
+    });
+    put["lv_seq_" + cls] = sq.epoch + ":" + sq.seq;
+    c.putAll(put, LIVE_TTL);
+    if (log.length) {
+      const sh = sheetWithHead_(LIVE_SHEET, LIVE_HEAD);
+      sh.getRange(sh.getLastRow() + 1, 1, log.length, LIVE_HEAD.length).setValues(log);
+    }
+  } finally { lock.releaseLock(); }
+}
+function liveEvents_(cls, since, epoch) {
+  const sq = liveSeq_(cls);
+  let from = sq.epoch && sq.epoch === String(epoch || "") ? Math.max(0, Number(since) || 0) : 0;   // 피드를 비웠거나 처음이면 처음부터
+  if (!sq.seq || from >= sq.seq) return { epoch: sq.epoch, seq: sq.seq, reset: from === 0, events: [] };
+  const reset = from === 0;
+  from = Math.max(from, sq.seq - 300);
+  const keys = [];
+  for (let b = Math.floor(from / LIVE_B); b <= Math.floor((sq.seq - 1) / LIVE_B); b++) keys.push("lv_ev_" + cls + "_" + sq.epoch + "_" + b);
+  const got = liveCache_().getAll(keys);
+  let out = [];
+  keys.forEach(function (k) { try { out = out.concat(JSON.parse(got[k] || "[]")); } catch (e) {} });
+  return { epoch: sq.epoch, seq: sq.seq, reset: reset, events: out.filter(function (e) { return e.id > from; }) };
+}
+function liveMembers_(cls) {
+  const keys = ["lv_p_" + cls + "_T"];
+  for (let i = 1; i <= LIVE_MAX_NUM; i++) keys.push("lv_p_" + cls + "_" + i);
+  const got = liveCache_().getAll(keys), now = Date.now(), out = [];
+  keys.forEach(function (k) {
+    if (!got[k]) return;
+    try { const m = JSON.parse(got[k]); m.on = now - m.t < LIVE_ONLINE_MS; out.push(m); } catch (e) {}
+  });
+  return out;
+}
+function liveState_(cls, data) {
+  const ev = liveEvents_(cls, data.since, data.epoch);
+  return { result: "success", now: Date.now(), cls: cls, room: liveRoom_(cls), epoch: ev.epoch, seq: ev.seq, reset: ev.reset, events: ev.events, members: liveMembers_(cls) };
+}
+// 진행 정도(숫자·참거짓)만 받아 둔다
+function liveSt_(st) {
+  const o = {};
+  ["no", "kw", "q", "pick", "ans", "next", "ref"].forEach(function (k) { const v = Number(st && st[k]); if (v >= 0 && v < 10000) o[k] = v; });
+  o.sheet = !!(st && st.sheet);
+  return o;
+}
+// { action:"live_join", cls, num, stuCode } — 코드를 한 번 확인하고 6시간짜리 토큰을 준다
+function liveJoin_(data) {
+  const c = studentCheck_(data);
+  if (c.error) return json_({ result: "error", message: c.error });
+  const tok = Utilities.getUuid().replace(/-/g, "");
+  liveCache_().put("lv_tok_" + tok, JSON.stringify({ cls: c.me.cls, num: c.me.num, name: c.me.name }), LIVE_TTL);
+  return livePoll_({ tok: tok, since: 0, st: data.st }, tok);
+}
+// { action:"live_poll", tok, since, epoch, posts, st }
+function livePoll_(data, newTok) {
+  const t = liveCache_().get("lv_tok_" + String(data.tok || ""));
+  if (!t) return json_({ result: "error", relogin: true, message: "테이블에 다시 연결해요." });
+  const me = JSON.parse(t), cls = me.cls;
+  liveCache_().put("lv_p_" + cls + "_" + me.num, JSON.stringify({ n: me.num, nm: me.name, t: Date.now(), st: liveSt_(data.st) }), LIVE_TTL);
+  const room = liveRoom_(cls);
+  let err = "";
+  try { livePost_(cls, { num: me.num, name: me.name }, (data.posts || []).filter(function (p) { return p && p.k !== "sys"; }), room); } catch (e) { err = e.message; }
+  const out = liveState_(cls, data);
+  if (err) out.postError = err;
+  if (newTok) out.tok = newTok;
+  out.me = { cls: me.cls, num: me.num, name: me.name };
+  return json_(out);
+}
+// { action:"live_teacher", code, cls, op, no, mode, text, since, epoch, withRoster }
+function liveTeacher_(data) {
+  const bad = teacherCheck_(data);
+  if (bad) return bad;
+  const cls = liveCls_(data.cls);
+  if (!cls) return json_({ result: "error", message: "반을 숫자로 넣어 주세요." });
+  const op = String(data.op || "poll"), now = Date.now();
+  let room = liveRoom_(cls), sys = "";
+  if (["ready", "start", "pause", "resume", "end", "clear"].indexOf(op) >= 0) {
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(10000)) return json_({ result: "error", message: "서버가 바빠요. 다시 눌러 주세요." });
+    try {
+      room = liveRoom_(cls);
+      if (op === "ready") { room.status = "ready"; room.no = Number(data.no) || 0; room.startAt = 0; room.pausedAt = 0; room.pausedMs = 0; }
+      else if (op === "start") {
+        const no = Number(data.no);
+        if (!(no >= 1 && no <= 99)) return json_({ result: "error", message: "지문 번호를 골라 주세요." });
+        Object.assign(room, { status: "run", no: no, mode: data.mode === "short" ? "short" : "full", startAt: now, pausedAt: 0, pausedMs: 0, rid: liveEpoch_() });
+        sys = "▶ 선생님이 지문 " + no + "번으로 1부를 시작했어요.";
+      }
+      else if (op === "pause" && room.status === "run") { room.status = "pause"; room.pausedAt = now; sys = "⏸ 선생님이 시간을 잠깐 멈췄어요."; }
+      else if (op === "resume" && room.status === "pause") { room.pausedMs = (room.pausedMs || 0) + (now - room.pausedAt); room.pausedAt = 0; room.status = "run"; sys = "▶ 다시 시작해요."; }
+      else if (op === "end" && (room.status === "run" || room.status === "pause")) { if (!room.pausedAt) room.pausedAt = now; room.status = "end"; sys = "■ 선생님이 1부를 마쳤어요."; }
+      else if (op === "clear") liveCache_().put("lv_seq_" + cls, liveEpoch_() + ":0", LIVE_TTL);   // 피드 비우기
+      liveRoomPut_(cls, room);
+    } finally { lock.releaseLock(); }
+  }
+  liveCache_().put("lv_p_" + cls + "_T", JSON.stringify({ n: "T", nm: "선생님", t: now, st: {} }), LIVE_TTL);
+  if (sys) livePost_(cls, { num: "T", name: "선생님" }, [{ k: "sys", x: sys }], room);
+  if (op === "say" && String(data.text || "").trim()) livePost_(cls, { num: "T", name: "선생님" }, [{ k: "say", x: String(data.text).trim() }], room);
+  const out = liveState_(cls, data);
+  if (data.withRoster) out.roster = rosterAll_().filter(function (x) { return x.cls === cls; }).map(function (x) { return { num: x.num, name: x.name }; });
+  return json_(out);
+}
+
 function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
@@ -662,6 +818,9 @@ function doPost(e) {
     if (data.action === "roster_save") return rosterSave_(data);
     if (data.action === "student_login") return studentLogin_(data);
     if (data.action === "student_save") return studentSave_(data);
+    if (data.action === "live_join") return liveJoin_(data);
+    if (data.action === "live_poll") return livePoll_(data);
+    if (data.action === "live_teacher") return liveTeacher_(data);
     // 학생 기록: 정해진 탭에만 저장한다
     if (ALLOWED_FORMS.indexOf(data.form) === -1) return json_({ result: "error", message: "알 수 없는 기록 종류예요." });
     const ss = SpreadsheetApp.getActiveSpreadsheet();
