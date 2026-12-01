@@ -164,8 +164,8 @@ const SUBMIT_API = "https://script.google.com/macros/s/AKfycbybvxe19sp0KMoIi2qKm
    code-submit.gs 의 ROSTER 와 이름·번호가 같아야 제출된다. */
 const ROSTERS = {
   "1": ["유민석", "이예인", "이원근"],
-  "2": ["김민지", "김수현", "김진영", "박제민", "손현정", "이재경", "전아라"],
-  "3": ["김서빈", "김서현", "김상환", "이시우", "신윤호", "이준", "이정호", "방시현"]
+  "2": ["김민지", "김수현", "김진영", "박제민", "서강호", "손현정", "이재경", "전아라"],
+  "3": ["김상환", "김서빈", "김서현", "방시현", "신윤호", "이시우", "이정호", "이준"]
 };
 const GRADE = (() => { const g = new URLSearchParams(location.search).get("grade"); return ROSTERS[g] ? g : "1"; })();
 const CLS = "1";

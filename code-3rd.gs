@@ -43,6 +43,9 @@
  * 4. [배포] > [배포 관리] > 연필 아이콘 > 버전: "새 버전" > [배포]  (URL은 그대로 유지)
  * 키는 이 스크립트 안에만 저장되므로 워크시트(공개 웹페이지)에는 드러나지 않는다.
  * 학생 질문과 답변 요약은 "AI조사_기록" 시트에 남는다.
+ *
+ * [과학 학습 성장 관리(lms/teacher.html)도 이 시트에서 하려면]
+ * 저장소의 lms/code.gs 를 같은 Apps Script에 '새 스크립트 파일'로 하나 더 넣는다(설명은 그 파일 맨 위).
  */
 
 const FORMS = {
@@ -427,6 +430,11 @@ function logAi_(data, kind, topic, input, output) {
 function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
+    // 학습 성장 관리(lms 모듈): 학생 기록 {action:"log", sid, code, rows} · 교사 판정 {action:"teacher", key, rows}
+    if (data.action === "teacher" || (data.action === "log" && data.sid)) {
+      if (typeof lmsPost_ === "function") return lmsPost_(data);
+      return json_({ lms: false });
+    }
     if (data.action === "ai") return handleAi_(data);
     const formKey = resolveForm_(data.form);
     const sheet = getSheet_(formKey);
@@ -460,6 +468,8 @@ function doPost(e) {
  * 별도의 "피드백 조회 페이지"를 만들 때 fetch(GET)로 호출하면 된다.
  */
 function doGet(e) {
+  // 학습 성장 관리(lms 모듈을 함께 넣었을 때): ping · login · student · class · codes
+  if (typeof lmsGet_ === "function") { const lr = lmsGet_((e && e.parameter) || {}); if (lr) return lr; }
   if (e && e.parameter && e.parameter.action === "dash") return dash_(e.parameter); // 교사 대시보드
   // 워크시트가 AI 조사 도우미를 쓸 수 있는지 확인할 때 사용
   if (e.parameter.action === "ai_status") {
@@ -500,7 +510,7 @@ function doGet(e) {
  * ※ 이 저장소에 올라간 파일에는 실제 코드를 적지 않습니다.
  */
 var DASHBOARD_KEY = "여기에_교사_확인코드";   // 예: "482915"
-var DASH_SKIP_ = { "AI조사_기록": true };      // 대시보드 목록에서 뺄 탭
+var DASH_SKIP_ = { "AI조사_기록": true, "학생": true, "학습기록": true };   // 대시보드 목록에서 뺄 탭(명단·개인코드, 학습 성장 관리 원자료)
 
 function dashOut_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);

@@ -1,163 +1,220 @@
 /* =====================================================================
-   과학 학습 성장 관리 — Google Apps Script (서버)
-   설치 방법
-   1) 새 구글 스프레드시트 → 확장 프로그램 → Apps Script → 이 코드를 통째로 붙여넣기
-   2) 아래 TEACHER_KEY 를 선생님만 아는 비밀번호로 바꾸기
-   3) 위쪽 함수 목록에서 setup 선택 → 실행(권한 허용) → '학생', '학습기록' 시트가 생김
-   4) '학생' 시트에 학년·반·번호·이름을 적고, makeCodes 실행 → 개인코드 자동 생성
-   5) 배포 → 새 배포 → 유형: 웹 앱 → 실행: 나 / 액세스: 모든 사용자 → 배포
-   6) 나온 웹 앱 주소(…/exec)를 lms/config.js 의 apiUrl 에 넣기
-   ※ 학생 이름은 이 시트에만 있고, 학습 기록에는 학년-반-번호만 저장됩니다.
+   과학 학습 성장 관리 — 학년별 워크시트 스프레드시트에 "추가하는" 모듈
+   ---------------------------------------------------------------------
+   중1 · 중2 · 중3 워크시트 스프레드시트(아화중_중1_워크시트 / 아화중_중2_워크시트 /
+   아화중_중3_워크시트)의 Apps Script에 이 파일을 "새 스크립트 파일"로 하나 더 넣으면,
+   그 학년의 학생 명단('학생' 탭)과 학습 성장 기록('학습기록' 탭)을 그 시트에서 관리합니다.
+   교사 대시보드(lms/teacher.html)는 학년을 고르면 그 학년 시트에서 기록을 읽어 와요.
+
+   ▣ 설치 (학년 시트마다 한 번)
+   1) 그 학년 스프레드시트 → 확장 프로그램 → Apps Script
+   2) 왼쪽 '파일' 옆 [+] → 스크립트 → 이름: lms → 이 파일 내용을 통째로 붙여넣고 저장
+      (원래 있던 워크시트 코드 파일은 그대로 둡니다. 그 파일의 doGet/doPost가 이 모듈을 불러 씁니다.
+       중1·중2는 code-grade.gs, 중3은 code-3rd.gs 최신판이어야 해요.)
+   3) 교사 비밀번호는 워크시트 코드 파일의 DASHBOARD_KEY 를 그대로 씁니다(따로 정할 필요 없음).
+   4) 함수 목록에서 lmsSetup 실행(권한 허용) → '학생', '학습기록' 탭이 생김
+   5) 예전 '아화중_과학학습성장기록' 시트에서 옮겨 오려면: 아래 LMS_OLD_URL 에 그 시트 주소를 넣고
+      lmsImport 실행 → 이 학년 학생 명단과 기록만 골라 복사(이미 있는 줄은 건너뜀)
+      새로 시작하려면: '학생' 탭에 학년·반·번호·이름을 적고 lmsMakeCodes 실행 → 개인코드 4자리 생성
+   6) 배포 → 배포 관리 → (연필) → 버전: 새 버전 → 배포   (주소는 그대로)
+   ※ 학습 기록에는 학년-반-번호만 남고, 이름과 개인코드는 '학생' 탭에만 있습니다.
    ===================================================================== */
-const TEACHER_KEY = '여기에-선생님-비밀번호';   // ← 꼭 바꾸세요
-const CODE_VERSION = '2026-11-21-4';             // 배포 확인용 (바꾸지 마세요)
+var LMS_OLD_URL = "";                       // 예전 '아화중_과학학습성장기록(2026)' 스프레드시트 주소(옮겨 올 때만)
+var LMS_VERSION = "2026-12-01-grade";       // 배포 확인용 (바꾸지 마세요)
 
-const SH_ROSTER = '학생';
-const SH_LOG = '학습기록';
-const LOG_COLS = ['ts', 'sid', 'unit', 'activity', 'session', 'item', 'objectives', 'kind', 'correct', 'attempts', 'level', 'confidence', 'misconceptions', 'answer', 'aided', 'savedAt'];
-const ROSTER_COLS = ['학년', '반', '번호', '이름', '개인코드'];
+var LMS_SH_ROSTER = "학생";
+var LMS_SH_LOG = "학습기록";
+var LMS_LOG_COLS = ["ts", "sid", "unit", "activity", "session", "item", "objectives", "kind", "correct", "attempts", "level", "confidence", "misconceptions", "answer", "aided", "savedAt"];
+var LMS_ROSTER_COLS = ["학년", "반", "번호", "이름", "개인코드"];
 
-function setup() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let r = ss.getSheetByName(SH_ROSTER);
-  if (!r) { r = ss.insertSheet(SH_ROSTER); r.appendRow(ROSTER_COLS); r.setFrozenRows(1); r.getRange('A1:E1').setFontWeight('bold').setBackground('#e8eefc'); }
-  let l = ss.getSheetByName(SH_LOG);
-  if (!l) { l = ss.insertSheet(SH_LOG); l.appendRow(LOG_COLS); l.setFrozenRows(1); l.getRange(1, 1, 1, LOG_COLS.length).setFontWeight('bold').setBackground('#e8f7ee'); }
-  r.getRange('E:E').setNumberFormat('@');   // 개인코드 앞자리 0 유지
-  l.getRange('B:B').setNumberFormat('@');   // 학생 번호(1-1-01)가 날짜로 바뀌지 않게
-  l.getRange('N:N').setNumberFormat('@');   // 학생 답(1/2 등)이 날짜·숫자로 바뀌지 않게
-  SpreadsheetApp.getUi && Logger.log('준비 완료: 학생 시트에 명렬표를 적고 makeCodes 를 실행하세요.');
+function lmsKey_() { return typeof DASHBOARD_KEY === "string" ? DASHBOARD_KEY : ""; }
+function lmsOut_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+/* 이 스프레드시트가 몇 학년 것인지: 시트 이름의 '중1/중2/중3' (없으면 '학생' 탭의 첫 학년) */
+function lmsGrade_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var m = /중\s*([123])/.exec(ss.getName());
+  if (m) return Number(m[1]);
+  var r = lmsRoster_();
+  return r.length ? r[0].grade : 0;
+}
+
+function lmsSetup() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var r = ss.getSheetByName(LMS_SH_ROSTER);
+  if (!r) { r = ss.insertSheet(LMS_SH_ROSTER); r.appendRow(LMS_ROSTER_COLS); r.setFrozenRows(1); r.getRange("A1:E1").setFontWeight("bold").setBackground("#e8eefc"); }
+  var l = ss.getSheetByName(LMS_SH_LOG);
+  if (!l) { l = ss.insertSheet(LMS_SH_LOG); l.appendRow(LMS_LOG_COLS); l.setFrozenRows(1); l.getRange(1, 1, 1, LMS_LOG_COLS.length).setFontWeight("bold").setBackground("#e8f7ee"); }
+  r.getRange("E:E").setNumberFormat("@");   // 개인코드 앞자리 0 유지
+  l.getRange("B:B").setNumberFormat("@");   // 학생 번호(1-1-01)가 날짜로 바뀌지 않게
+  l.getRange("N:N").setNumberFormat("@");   // 학생 답(1/2 등)이 날짜·숫자로 바뀌지 않게
+  Logger.log("준비 완료(" + (lmsGrade_() || "?") + "학년): '학생' 탭에 명렬표를 적고 lmsMakeCodes 를 실행하거나, lmsImport 로 예전 기록을 옮겨 오세요.");
 }
 
 /* 비어 있는 개인코드를 4자리 숫자로 채움 (이미 있는 코드는 그대로) */
-function makeCodes() {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH_ROSTER);
-  const v = sh.getDataRange().getValues();
-  const used = new Set(v.slice(1).map(row => String(row[4] || '')).filter(Boolean));
-  for (let i = 1; i < v.length; i++) {
-    if (!v[i][0] || String(v[i][4] || '')) continue;
-    let c; do { c = String(Math.floor(1000 + Math.random() * 9000)); } while (used.has(c));
-    used.add(c); sh.getRange(i + 1, 5).setValue(c);
+function lmsMakeCodes() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LMS_SH_ROSTER);
+  var v = sh.getDataRange().getValues();
+  var used = {};
+  v.slice(1).forEach(function (row) { if (row[4]) used[String(row[4])] = 1; });
+  for (var i = 1; i < v.length; i++) {
+    if (!v[i][0] || String(v[i][4] || "")) continue;
+    var c; do { c = String(Math.floor(1000 + Math.random() * 9000)); } while (used[c]);
+    used[c] = 1; sh.getRange(i + 1, 5).setValue(c);
   }
 }
 
-function sidOf_(g, c, n) { return Number(g) + '-' + Number(c) + '-' + ('0' + Number(n)).slice(-2); }
-function roster_() {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH_ROSTER);
-  if (!sh) return [];
-  return sh.getDataRange().getValues().slice(1).filter(r => r[0] && r[1] && r[2])
-    .map(r => ({ sid: sidOf_(r[0], r[1], r[2]), grade: Number(r[0]), cls: Number(r[1]), num: Number(r[2]), name: String(r[3] || ''), code: String(r[4] || '') }));
+/* 예전 통합 시트(LMS_OLD_URL)에서 이 학년 명단과 기록만 골라 복사 — 여러 번 실행해도 같은 줄은 한 번만 */
+function lmsImport() {
+  if (!LMS_OLD_URL) { Logger.log("❌ 맨 위 LMS_OLD_URL 에 예전 '아화중_과학학습성장기록' 스프레드시트 주소를 넣어 주세요."); return; }
+  lmsSetup();
+  var g = lmsGrade_();
+  if (!g) { Logger.log("❌ 이 시트가 몇 학년 것인지 모르겠어요. 스프레드시트 이름에 '중1'·'중2'·'중3'을 넣어 주세요."); return; }
+  var old = SpreadsheetApp.openByUrl(LMS_OLD_URL);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  // 명단
+  var oR = old.getSheetByName(LMS_SH_ROSTER), nR = ss.getSheetByName(LMS_SH_ROSTER);
+  var have = {};
+  nR.getDataRange().getValues().slice(1).forEach(function (r) { if (r[0]) have[[Number(r[0]), Number(r[1]), Number(r[2])].join("-")] = 1; });
+  var addR = (oR ? oR.getDataRange().getValues().slice(1) : []).filter(function (r) {
+    return Number(r[0]) === g && !have[[Number(r[0]), Number(r[1]), Number(r[2])].join("-")];
+  }).map(function (r) { return [r[0], r[1], r[2], r[3], String(r[4] || "")]; });
+  if (addR.length) nR.getRange(nR.getLastRow() + 1, 1, addR.length, 5).setNumberFormat("@").setValues(addR);
+  // 기록
+  var oL = old.getSheetByName(LMS_SH_LOG), nL = ss.getSheetByName(LMS_SH_LOG);
+  var known = {}; lmsRoster_().forEach(function (s) { known[s.sid] = 1; });
+  var tz = old.getSpreadsheetTimeZone();
+  var keyOf = function (r) { return [r[0] instanceof Date ? r[0].getTime() : r[0], r[1], r[4], r[5]].join("|"); };
+  var seen = {}; nL.getDataRange().getValues().slice(1).forEach(function (r) { seen[keyOf(r)] = 1; });
+  var addL = [];
+  if (oL) {
+    var v = oL.getDataRange().getValues(), head = v[0];
+    v.slice(1).forEach(function (row) {
+      var o = {}; head.forEach(function (h, i) { o[h] = row[i]; });
+      var sid = lmsSidText_(o.sid, known, tz);
+      if (String(sid).indexOf(g + "-") !== 0) return;
+      var out = LMS_LOG_COLS.map(function (c) { return c === "sid" ? sid : (o[c] == null ? "" : o[c]); });
+      if (seen[keyOf(out)]) return;
+      seen[keyOf(out)] = 1; addL.push(out);
+    });
+  }
+  if (addL.length) {
+    var start = nL.getLastRow() + 1;
+    nL.getRange(start, 2, addL.length, 1).setNumberFormat("@");
+    nL.getRange(start, 14, addL.length, 1).setNumberFormat("@");
+    nL.getRange(start, 1, addL.length, LMS_LOG_COLS.length).setValues(addL);
+  }
+  Logger.log("✅ " + g + "학년: 학생 " + addR.length + "명, 기록 " + addL.length + "줄을 옮겨 왔어요.");
 }
-function auth_(sid, code) {
-  const s = roster_().find(x => x.sid === String(sid));
+
+function lmsSidOf_(g, c, n) { return Number(g) + "-" + Number(c) + "-" + ("0" + Number(n)).slice(-2); }
+function lmsRoster_() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LMS_SH_ROSTER);
+  if (!sh) return [];
+  return sh.getDataRange().getValues().slice(1).filter(function (r) { return r[0] && r[1] && r[2]; })
+    .map(function (r) { return { sid: lmsSidOf_(r[0], r[1], r[2]), grade: Number(r[0]), cls: Number(r[1]), num: Number(r[2]), name: String(r[3] || ""), code: String(r[4] || "") }; });
+}
+function lmsAuth_(sid, code) {
+  var s = lmsRoster_().filter(function (x) { return x.sid === String(sid); })[0];
   return s && s.code && s.code === String(code) ? s : null;
 }
-function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-/* 시트가 '1-1-01' 같은 학생 번호를 날짜(2001-01-01)로 바꿔 저장한 경우 원래 번호로 되돌림.
-   날짜 객체 · 날짜 글자("2001-01-01", "2001. 1. 1") · 시트 날짜 일련번호(36892) 모두 처리 */
-function sidText_(v, known, tz) {
-  if (v === null || v === undefined || v === '') return '';
-  const pad = n => ('0' + n).slice(-2);
-  const pick = (y, m, d) => {                       // 년-월-일 또는 일-월-년 중 명렬표에 있는 쪽
-    const a = (y % 100) + '-' + m + '-' + pad(d), b = d + '-' + m + '-' + pad(y % 100);
-    return known.has(a) ? a : known.has(b) ? b : a;
+/* 시트가 '1-1-01' 같은 학생 번호를 날짜로 바꿔 저장한 경우 원래 번호로 되돌림 */
+function lmsSidText_(v, known, tz) {
+  if (v === null || v === undefined || v === "") return "";
+  var pad = function (n) { return ("0" + n).slice(-2); };
+  var pick = function (y, m, d) {
+    var a = (y % 100) + "-" + m + "-" + pad(d), b = d + "-" + m + "-" + pad(y % 100);
+    return known[a] ? a : known[b] ? b : a;
   };
-  const isDate = Object.prototype.toString.call(v) === '[object Date]' || (typeof v === 'object' && typeof v.getFullYear === 'function');
-  if (isDate) { const p = Utilities.formatDate(v, tz, 'yyyy-M-d').split('-').map(Number); return pick(p[0], p[1], p[2]); }
-  if (typeof v === 'number' && v > 20000 && v < 80000) {   // 시트 날짜 일련번호
-    const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000);
+  if (Object.prototype.toString.call(v) === "[object Date]") { var p = Utilities.formatDate(v, tz, "yyyy-M-d").split("-").map(Number); return pick(p[0], p[1], p[2]); }
+  if (typeof v === "number" && v > 20000 && v < 80000) {
+    var d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000);
     return pick(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
   }
-  const s = String(v).trim();
-  if (known.has(s)) return s;
-  const m = s.match(/^(\d{4})\s*[-.\/]\s*(\d{1,2})\s*[-.\/]\s*(\d{1,2})/);
-  if (m) return pick(+m[1], +m[2], +m[3]);
-  return s;
+  var s = String(v).trim();
+  if (known[s]) return s;
+  var m = s.match(/^(\d{4})\s*[-.\/]\s*(\d{1,2})\s*[-.\/]\s*(\d{1,2})/);
+  return m ? pick(+m[1], +m[2], +m[3]) : s;
 }
-/* 한 번만 실행: 학습기록 시트 B열(학생 번호)을 모두 '1-1-01' 같은 글자로 고쳐 씀.
-   실행 로그에 무엇을 고쳤는지 나옵니다. */
-function fixSids() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(SH_LOG);
-  const n = sh.getLastRow() - 1; if (n < 1) { Logger.log('기록이 없어요'); return; }
-  const rg = sh.getRange(2, 2, n, 1), v = rg.getValues(), tz = ss.getSpreadsheetTimeZone();
-  const known = new Set(roster_().map(s => s.sid));
-  const out = v.map((row, i) => {
-    const t = sidText_(row[0], known, tz);
-    if (i < 5) Logger.log((i + 2) + '행: [' + Object.prototype.toString.call(row[0]) + '] ' + row[0] + '  →  ' + t + (known.has(t) ? '  (명렬표 일치)' : '  (명렬표에 없음)'));
-    return [t];
-  });
-  rg.setNumberFormat('@'); rg.setValues(out);
-  sh.getRange('B:B').setNumberFormat('@'); sh.getRange('N:N').setNumberFormat('@');
-  Logger.log('완료: ' + n + '줄을 고쳤어요.');
+/* 한 번만 실행: 학습기록 B열(학생 번호)을 모두 '1-1-01' 같은 글자로 고쳐 씀 */
+function lmsFixSids() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(LMS_SH_LOG);
+  var n = sh.getLastRow() - 1; if (n < 1) { Logger.log("기록이 없어요"); return; }
+  var rg = sh.getRange(2, 2, n, 1), v = rg.getValues(), tz = ss.getSpreadsheetTimeZone();
+  var known = {}; lmsRoster_().forEach(function (s) { known[s.sid] = 1; });
+  rg.setNumberFormat("@"); rg.setValues(v.map(function (row) { return [lmsSidText_(row[0], known, tz)]; }));
+  Logger.log("완료: " + n + "줄을 고쳤어요.");
 }
-function logRows_(filter) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(SH_LOG);
+function lmsLogRows_(filter) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(LMS_SH_LOG);
   if (!sh) return [];
-  const v = sh.getDataRange().getValues(), head = v[0], tz = ss.getSpreadsheetTimeZone();
-  const known = new Set(roster_().map(s => s.sid));
-  return v.slice(1).map(row => { const o = {}; head.forEach((h, i) => o[h] = h === 'sid' ? sidText_(row[i], known, tz) : (row[i] instanceof Date ? row[i].getTime() : row[i])); return o; }).filter(filter);
+  var v = sh.getDataRange().getValues(), head = v[0], tz = ss.getSpreadsheetTimeZone();
+  var known = {}; lmsRoster_().forEach(function (s) { known[s.sid] = 1; });
+  return v.slice(1).map(function (row) {
+    var o = {}; head.forEach(function (h, i) { o[h] = h === "sid" ? lmsSidText_(row[i], known, tz) : (row[i] instanceof Date ? row[i].getTime() : row[i]); }); return o;
+  }).filter(filter);
 }
 
-function doGet(e) {
-  const p = e.parameter || {};
-  // ※ 주소 매개변수 이름 'sid'는 구글이 막아서(400 오류) 'stu'를 씀
-  p.sid = p.stu || p.sid;
+/* 워크시트 코드 파일의 doGet 이 먼저 불러요. 학습 관리 요청이 아니면 null */
+function lmsGet_(p) {
+  p = p || {};
+  var act = p.action;
+  if (["ping", "login", "student", "class", "codes"].indexOf(act) < 0) return null;
+  p.sid = p.stu || p.sid;   // ※ 주소 매개변수 이름 'sid'는 구글이 막아서(400 오류) 'stu'를 씀
   try {
-    if (p.action === 'ping') return out_({ ok: true, app: 'science-lms', version: CODE_VERSION });
-    if (p.action === 'login') {
-      const s = auth_(p.sid, p.code);
-      return s ? out_({ ok: true, name: s.name }) : out_({ ok: false, code: 'auth', error: '번호 또는 개인코드가 맞지 않아요' });
+    if (act === "ping") return lmsOut_({ ok: true, app: "science-lms", version: LMS_VERSION, grade: lmsGrade_(),
+      ready: !!SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LMS_SH_LOG) });
+    if (act === "login") {
+      var s = lmsAuth_(p.sid, p.code);
+      return s ? lmsOut_({ ok: true, name: s.name }) : lmsOut_({ ok: false, code: "auth", error: "번호 또는 개인코드가 맞지 않아요" });
     }
-    if (p.action === 'student') {
-      const s = auth_(p.sid, p.code);
-      if (!s) return out_({ ok: false, code: 'auth', error: '번호 또는 개인코드가 맞지 않아요' });
-      return out_({ ok: true, name: s.name, rows: logRows_(r => String(r.sid) === s.sid) });
+    if (act === "student") {
+      var st = lmsAuth_(p.sid, p.code);
+      if (!st) return lmsOut_({ ok: false, code: "auth", error: "번호 또는 개인코드가 맞지 않아요" });
+      return lmsOut_({ ok: true, name: st.name, rows: lmsLogRows_(function (r) { return String(r.sid) === st.sid; }) });
     }
-    if (p.action === 'class') {
-      if (p.key !== TEACHER_KEY) return out_({ ok: false, code: 'key', error: '교사 비밀번호가 맞지 않아요' });
-      const g = Number(p.grade), c = Number(p.cls);
-      const ro = roster_().filter(s => (!g || s.grade === g) && (!c || s.cls === c)).map(s => ({ sid: s.sid, grade: s.grade, cls: s.cls, num: s.num, name: s.name }));
-      const pre = g ? (g + '-' + (c ? c + '-' : '')) : '';
-      return out_({ ok: true, roster: ro, rows: logRows_(r => String(r.sid).indexOf(pre) === 0) });
-    }
-    if (p.action === 'codes') {   // 교사용: 개인코드 안내 쪽지 인쇄
-      if (p.key !== TEACHER_KEY) return out_({ ok: false, code: 'key', error: '교사 비밀번호가 맞지 않아요' });
-      const g = Number(p.grade), c = Number(p.cls);
-      return out_({ ok: true, roster: roster_().filter(s => (!g || s.grade === g) && (!c || s.cls === c)) });
-    }
-    return out_({ ok: false, error: '알 수 없는 요청' });
-  } catch (err) { return out_({ ok: false, error: String(err) }); }
+    var key = lmsKey_();
+    if (!key || key.indexOf("여기에") === 0 || p.key !== key) return lmsOut_({ ok: false, code: "key", error: "교사 비밀번호가 맞지 않아요" });
+    var g = Number(p.grade), c = Number(p.cls);
+    var ro = lmsRoster_().filter(function (x) { return (!g || x.grade === g) && (!c || x.cls === c); });
+    if (act === "codes") return lmsOut_({ ok: true, roster: ro });
+    var pre = g ? (g + "-" + (c ? c + "-" : "")) : "";
+    return lmsOut_({ ok: true, roster: ro.map(function (x) { return { sid: x.sid, grade: x.grade, cls: x.cls, num: x.num, name: x.name }; }),
+      rows: lmsLogRows_(function (r) { return String(r.sid).indexOf(pre) === 0; }) });
+  } catch (err) { return lmsOut_({ ok: false, error: String(err) }); }
 }
 
-function doPost(e) {
-  let b;
-  try { b = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: '잘못된 데이터' }); }
-  const lock = LockService.getScriptLock();
+/* 워크시트 코드 파일의 doPost 가 학습 관리 요청({action:"log", sid, code, rows} / {action:"teacher", key, rows})을 넘겨줘요 */
+function lmsPost_(b) {
+  var lock = LockService.getScriptLock();
   try {
     lock.waitLock(20000);
-    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH_LOG);
-    if (!sh) return out_({ ok: false, error: 'setup 을 먼저 실행하세요' });
-    let rows = [];
-    if (b.action === 'log') {
-      const s = auth_(b.sid, b.code);
-      if (!s) return out_({ ok: false, code: 'auth', error: '번호 또는 개인코드가 맞지 않아요' });
-      rows = (b.rows || []).slice(0, 200).map(r => Object.assign({}, r, { sid: s.sid }));   // 다른 학생 번호로 기록하는 것 방지
-    } else if (b.action === 'teacher') {
-      if (b.key !== TEACHER_KEY) return out_({ ok: false, code: 'key', error: '교사 비밀번호가 맞지 않아요' });
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LMS_SH_LOG);
+    if (!sh) return lmsOut_({ ok: false, error: "lmsSetup 을 먼저 실행하세요" });
+    var rows = [];
+    if (b.action === "log") {
+      var s = lmsAuth_(b.sid, b.code);
+      if (!s) return lmsOut_({ ok: false, code: "auth", error: "번호 또는 개인코드가 맞지 않아요" });
+      rows = (b.rows || []).slice(0, 200).map(function (r) { var o = {}; for (var k in r) o[k] = r[k]; o.sid = s.sid; return o; });   // 다른 학생 번호로 기록하는 것 방지
+    } else if (b.action === "teacher") {
+      var key = lmsKey_();
+      if (!key || key.indexOf("여기에") === 0 || b.key !== key) return lmsOut_({ ok: false, code: "key", error: "교사 비밀번호가 맞지 않아요" });
       rows = (b.rows || []).slice(0, 200);
-    } else return out_({ ok: false, error: '알 수 없는 요청' });
-    const now = new Date();
+    } else return lmsOut_({ ok: false, error: "알 수 없는 요청" });
+    var now = new Date();
     // 학생이 쓴 글이 '=' 등으로 시작하면 수식으로 실행되지 않게 앞에 ' 를 붙임
-    const safe = v => (typeof v === 'string' && /^[=+\-@]/.test(v)) ? "'" + v : v;
-    const vals = rows.map(r => LOG_COLS.map(c => c === 'savedAt' ? now : (r[c] == null ? '' : safe(c === 'answer' ? String(r[c]).slice(0, 1000) : r[c]))));
+    var safe = function (v) { return (typeof v === "string" && /^[=+\-@]/.test(v)) ? "'" + v : v; };
+    var vals = rows.map(function (r) {
+      return LMS_LOG_COLS.map(function (c) { return c === "savedAt" ? now : (r[c] == null ? "" : safe(c === "answer" ? String(r[c]).slice(0, 1000) : r[c])); });
+    });
     if (vals.length) {
-      const start = sh.getLastRow() + 1;
-      sh.getRange(start, 2, vals.length, 1).setNumberFormat('@');    // sid
-      sh.getRange(start, 14, vals.length, 1).setNumberFormat('@');   // answer
-      sh.getRange(start, 1, vals.length, LOG_COLS.length).setValues(vals);
+      var start = sh.getLastRow() + 1;
+      sh.getRange(start, 2, vals.length, 1).setNumberFormat("@");    // sid
+      sh.getRange(start, 14, vals.length, 1).setNumberFormat("@");   // answer
+      sh.getRange(start, 1, vals.length, LMS_LOG_COLS.length).setValues(vals);
     }
-    return out_({ ok: true, saved: vals.length });
+    return lmsOut_({ ok: true, saved: vals.length });
   } catch (err) {
-    return out_({ ok: false, error: String(err) });
+    return lmsOut_({ ok: false, error: String(err) });
   } finally { try { lock.releaseLock(); } catch (e) {} }
 }

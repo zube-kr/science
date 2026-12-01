@@ -8,19 +8,49 @@
   const LOCAL_KEY = "lms-local-records-v1";
   const DAY = 86400000;
 
-  /* ---------------- 서버 통신 ---------------- */
-  const demo = () => !CFG.apiUrl;
+  /* ---------------- 서버 통신 ----------------
+     학년마다 시트가 따로 있어요(CFG.apiUrls[학년]). 그 시트에 학습 관리 모듈이 있는지 ping 으로 한 번 확인하고,
+     아직 없으면 예전 통합 시트(CFG.apiUrl)를 씁니다. */
+  const URLS = CFG.apiUrls || {};
+  const demo = () => !CFG.apiUrl && !Object.values(URLS).some(Boolean);
+  const gradeOf = o => {
+    if (!o) return 0;
+    if (o.grade) return +o.grade || 0;
+    const sid = o.stu || o.sid || (Array.isArray(o.rows) && o.rows[0] && o.rows[0].sid) || "";
+    return +String(sid).split("-")[0] || 0;
+  };
+  const baseCache = {};
+  function baseFor(grade){
+    const own = URLS[grade];
+    if (!own) return Promise.resolve(CFG.apiUrl || "");
+    if (!CFG.apiUrl || CFG.apiUrl === own) return Promise.resolve(own);
+    if (!baseCache[grade]) {
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
+      const u = own + (own.includes("?") ? "&" : "?") + "action=ping";
+      baseCache[grade] = fetch(u, { redirect: "follow", signal: ctl.signal }).then(r => r.text())
+        .then(txt => { let j = null; try { j = JSON.parse(txt); } catch (e) {} return j && j.app === "science-lms" && j.ready !== false ? own : CFG.apiUrl; })
+        .catch(() => CFG.apiUrl)
+        .then(u2 => { clearTimeout(timer); return u2; });
+    }
+    return baseCache[grade];
+  }
   async function apiGet(params){
-    const u = new URL(CFG.apiUrl); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+    const base = await baseFor(gradeOf(params));
+    if (!base) throw new Error("서버 주소가 설정되지 않았어요");
+    const u = new URL(base); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
     const r = await fetch(u.toString(), { redirect: "follow" });
     if (!r.ok) throw new Error("서버 응답 " + r.status);
     const j = await r.json(); if (!j.ok) throw Object.assign(new Error(j.error || "요청 실패"), { code: j.code }); return j;
   }
   async function apiPost(body){
-    const r = await fetch(CFG.apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), redirect: "follow" });
+    const base = await baseFor(gradeOf(body));
+    if (!base) throw new Error("서버 주소가 설정되지 않았어요");
+    const r = await fetch(base, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), redirect: "follow" });
     if (!r.ok) throw new Error("서버 응답 " + r.status);
     const j = await r.json(); if (!j.ok) throw Object.assign(new Error(j.error || "요청 실패"), { code: j.code }); return j;
   }
+  /* 학년 시트가 어디에 연결돼 있는지(교사 대시보드 표시용) */
+  async function sourceOf(grade){ const b = await baseFor(+grade); return !b ? "none" : b === URLS[+grade] ? "grade" : "legacy"; }
   function localRecords(){ try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch (e) { return []; } }
   function saveLocal(rows){ try { const a = localRecords().concat(rows); localStorage.setItem(LOCAL_KEY, JSON.stringify(a.slice(-5000))); } catch (e) {} }
   function clearLocal(){ try { localStorage.removeItem(LOCAL_KEY); } catch (e) {} }
@@ -223,5 +253,5 @@
     return { weak, none, due, strong, path };
   }
 
-  g.LMS_CORE = { DB, CFG, demo, metaOf, rubricOf, cycleOf, apiGet, apiPost, localRecords, saveLocal, clearLocal, sidOf, norm, dedupe, sessionLevel, studentMastery, areaProfile, classAnalysis, nextSteps, DAY };
+  g.LMS_CORE = { DB, CFG, demo, sourceOf, baseFor, metaOf, rubricOf, cycleOf, apiGet, apiPost, localRecords, saveLocal, clearLocal, sidOf, norm, dedupe, sessionLevel, studentMastery, areaProfile, classAnalysis, nextSteps, DAY };
 })(window);
