@@ -15,7 +15,7 @@ window.KISPP_CONFIG = {
   // 제출 직전에 이 형식으로 바꿔 보냅니다. 탭 이름은 "중2 Ⅷ 워크시트 제목"이 됩니다.
   toForm: function (p) {
     var out = new URLSearchParams();
-    out.append("worksheet", "중2 Ⅷ " + (p.form || "별과 우주"));
+    out.append("worksheet", "중2 Ⅷ " + (window.WS_TAB_TITLE || p.form || "별과 우주"));
     out.append("grade", "2");
     out.append("classNum", p.stuClass || "");
     out.append("number", p.stuNumber || "");

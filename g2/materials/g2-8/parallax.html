@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script src="../../js/config.js"></script>
-<script src="../../js/part-view.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>배움활동 · 시차 측정하기</title>
@@ -217,37 +215,120 @@
     border-radius:8px; padding:9px 12px; margin-top:10px;
   }
 
+
+  /* ===== 학습 순환 단계 ===== */
+  .phase{display:flex;align-items:center;gap:12px;margin:34px 0 12px;scroll-margin-top:12px}
+  .phase b{flex:none;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6d5bd0,#2b3a7a);color:#fff;display:grid;place-items:center;font-size:17px}
+  .phase div{line-height:1.3}
+  .phase span{display:block;font-size:12px;letter-spacing:.08em;color:#6d5bd0;font-weight:700}
+  .phase strong{font-family:'Noto Serif KR',serif;font-size:19px;color:var(--night)}
+  .phase em{font-style:normal;font-size:13px;color:var(--ink-soft);margin-left:6px}
+  .roadmap{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .roadmap a{font-size:12.5px;text-decoration:none;color:var(--night);background:#F3F0E6;border:1px solid var(--paper-line);border-radius:999px;padding:4px 10px}
+  .roadmap a:hover{background:#EAE5D6}
+  .sky{position:relative}
+  .sky svg .near{transition:transform 1.2s cubic-bezier(.5,0,.3,1)}
+  .sky-btns{display:flex;gap:8px;justify-content:center;margin:10px 0 2px;flex-wrap:wrap}
+  .sky-btns button{all:unset;cursor:pointer;padding:8px 16px;border-radius:999px;border:1.5px solid #C9C3B0;font-size:14px;font-weight:700;background:#fff}
+  .sky-btns button.on{background:var(--night);color:var(--star-soft);border-color:var(--night)}
+  .talk{display:flex;flex-direction:column;gap:10px;margin:16px 0}
+  .talk .b{display:flex;gap:10px;align-items:flex-start}
+  .talk .b .who{flex:none;width:40px;height:40px;border-radius:50%;background:#F3F0E6;display:grid;place-items:center;font-size:22px}
+  .talk .b p{margin:0;background:#F7F5EE;border:1px solid var(--paper-line);border-radius:4px 14px 14px 14px;padding:9px 13px;font-size:14.5px}
+  .talk .b.r{flex-direction:row-reverse}.talk .b.r p{border-radius:14px 4px 14px 14px;background:#EEF0FA}
+  .fact{background:linear-gradient(135deg,#141B34,#26325C);color:#E6E9F5;border-radius:12px;padding:13px 15px;font-size:14.5px;line-height:1.65;margin:12px 0}
+  .fact b{color:var(--star)}
+  .try{border:1.5px dashed #C9C3B0;border-radius:12px;padding:11px 14px;font-size:14px;margin:12px 0;background:#FFFDF7}
+  details.goals{margin-top:16px;border:1px solid var(--paper-line);border-radius:12px;padding:10px 14px;background:#FCFBF8}
+  details.goals summary{cursor:pointer;font-weight:700;font-size:14.5px;color:#3b3f8f}
+  .goal-area{margin:10px 0 4px;font-size:12.5px;font-weight:700;color:#6d5bd0}
+  .goal{display:flex;gap:8px;font-size:14px;padding:3px 0}
+  .goal i{font-style:normal;flex:none;width:22px;height:22px;border-radius:6px;background:#EEF0FA;color:#3b3f8f;display:grid;place-items:center;font-size:12px;font-weight:700}
+  .rub-prev{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  .rub-prev th,.rub-prev td{border:1px solid var(--paper-line);padding:7px 9px;text-align:left;vertical-align:top}
+  .rub-prev th{background:#F3F0E6}
+  .dom{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+  .dom.knowledge{background:#e0ecff;color:#1d4ed8}.dom.process{background:#dcfce7;color:#166534}.dom.attitude{background:#fde7e9;color:#9f1239}
+  .lock-msg{font-size:13px;margin-top:10px;color:#6d5bd0;font-weight:700}
+  .cer-block{margin:14px 0}
+  .cer-block label.t{display:block;font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .cer-block .tag{display:inline-block;font-size:11px;font-weight:700;background:var(--night);color:var(--star-soft);border-radius:6px;padding:1px 7px;margin-right:6px}
+  .self-rub{border:1px solid var(--paper-line);border-radius:12px;padding:12px 14px;margin:10px 0}
+  .self-rub .opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .self-rub button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--paper-line);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.45}
+  .self-rub button b{flex:none;min-width:72px}
+  .self-rub button:hover{background:#F7F5EE}
+  .self-rub button.on{border-color:#6d5bd0;background:#F1EEFF}
+  .fb-table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 12px}
+  .fb-table td,.fb-table th{border-bottom:1px solid var(--paper-line);padding:7px 6px;text-align:left}
+  .lvb{display:inline-block;min-width:30px;text-align:center;border-radius:6px;padding:2px 6px;font-size:12px;font-weight:700;background:#E5E8F0;color:#6b7280}
+  .lvb.l1{background:#F2A7A7;color:#7f1d1d}.lvb.l2{background:#F6C27A;color:#7a3e00}.lvb.l3{background:#7FA8F5;color:#173f99}.lvb.l4{background:#5FCF9D;color:#0b5a3a}
+  .retry{border:1.5px dashed #6d5bd0;border-radius:12px;padding:12px 14px;margin:12px 0;background:#FBFAFF}
+  .retry h4{margin:0 0 4px;font-size:13px;color:#6d5bd0}
+  .fb-box{background:#F4F7FF;border:1px solid #D7E0F7;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:10px 0;line-height:1.6}
+  .next-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .next-links a{background:var(--night);color:var(--star-soft);text-decoration:none;border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px}
+
   @media (max-width:520px){
     table.answer-table th{ width:90px; font-size:13px; }
     .cell-pair .field{ min-width:90px; }
   }
 </style>
+<script>window.WS_TAB_TITLE = "시차 측정하기";</script>
+<script src="../../js/config.js"></script>
+<script src="../../js/code-login.js"></script>
 </head>
-<body data-submit="full">
-<div class="kispp-back" style="max-width:1000px;margin:12px auto 0;padding:0 18px"><a href="../../../index.html" target="_top" style="display:inline-block;font:700 14px/1.4 Pretendard,'Noto Sans KR',sans-serif;color:#3f8f1d;text-decoration:none">← 아화중학교 과학 · 중2 Ⅷ. 별과 우주</a></div>
+<body>
 
 <header class="hero">
   <div class="hero-inner">
     <div class="eyebrow">Ⅷ. 별과 우주 · 배움활동</div>
     <h1>시차 측정하기</h1>
-    <p>시차를 측정하여 물체까지의 거리와 시차의 관계를 설명할 수 있다. 아래 시뮬레이션으로 실험한 뒤, 표와 질문에 답해 제출하세요.</p>
+    <p>이상한 밤하늘에서 출발해 나만의 질문을 세우고, 실험과 논증으로 답을 찾은 뒤, 다음 질문까지 이어 가 보세요.</p>
   </div>
 </header>
 
 <main>
-
-  <section data-part="lab">
-    <h2><span class="num">1</span>실험하기</h2>
-    <p class="hint">연필(또는 화면 속 표시)을 팔을 편 상태와 굽힌 상태에서 오른쪽 눈·왼쪽 눈을 번갈아 감고, 배경의 눈금 중 몇 번과 겹치는지 확인하세요.</p>
-    <div class="sim-frame-wrap">
-      <!-- 사이언스제이 시차 시뮬레이션 임베드: 운영자 허락 확인 후 아래 iframe을 사용하세요 -->
-      <iframe id="simFrame" src="https://sciencej.cafe24.com/html5/parallax/parallax.html" allowfullscreen title="시차 측정 시뮬레이션"></iframe>
+  <div class="phase" id="ph-1"><b>1</b><div><span>STEP 1</span><strong>주제 만나기 · 질문 만들기</strong><em>무엇이 궁금한가?</em></div></div>
+  <section id="hook">
+    <h2><span class="num"></span>주제 만나기 · 이상한 밤하늘</h2>
+    <p class="hint">같은 곳에서 같은 방향의 밤하늘을 1월과 7월에 찍었어요. 두 하늘을 번갈아 보세요. 무엇이 달라졌나요?</p>
+    <div class="svg-wrap sky">
+      <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="1월과 7월의 밤하늘 비교">
+        <g fill="#C9CEE0">
+          <circle cx="40" cy="30" r="1.4"/><circle cx="95" cy="190" r="1.8"/><circle cx="150" cy="70" r="1.2"/><circle cx="210" cy="225" r="1.5"/><circle cx="250" cy="40" r="2"/>
+          <circle cx="330" cy="210" r="1.3"/><circle cx="395" cy="25" r="1.6"/><circle cx="440" cy="150" r="1.2"/><circle cx="500" cy="60" r="1.9"/><circle cx="545" cy="215" r="1.4"/>
+          <circle cx="600" cy="110" r="1.6"/><circle cx="70" cy="120" r="1.1"/><circle cx="175" cy="150" r="1.7"/><circle cx="470" cy="235" r="1.2"/><circle cx="615" cy="20" r="1.1"/>
+          <circle cx="285" cy="140" r="1.2"/><circle cx="420" cy="95" r="1.4"/><circle cx="125" cy="245" r="1.3"/><circle cx="565" cy="160" r="1.8"/><circle cx="20" cy="210" r="1.5"/>
+        </g>
+        <g fill="#F3DFA0"><circle cx="230" cy="110" r="3"/><circle cx="372" cy="196" r="2.6"/><circle cx="455" cy="105" r="3.2"/></g>
+        <text x="236" y="104" fill="#8A93B5" font-size="11">배경 별 ①</text><text x="378" y="212" fill="#8A93B5" font-size="11">배경 별 ②</text><text x="461" y="99" fill="#8A93B5" font-size="11">배경 별 ③</text>
+        <g class="near" id="nearStar">
+          <circle cx="300" cy="125" r="14" fill="#E8C468" opacity=".18"/><circle cx="300" cy="125" r="5.5" fill="#FFF3C4"/>
+          <text x="300" y="104" fill="#FFF3C4" font-size="13" text-anchor="middle" font-weight="700">별 A</text>
+        </g>
+        <text x="16" y="250" fill="#E8C468" font-size="14" font-weight="700" id="skyLabel">1월의 밤하늘</text>
+      </svg>
     </div>
-    <p class="sim-note">※ 이 시뮬레이션은 사이언스제이(sciencej.cafe24.com) 제작물입니다. 임베드 사용 허락을 받은 뒤 배포해 주세요. 모바일 화면에서는 시뮬레이션이 작게 보일 수 있어 가로모드 사용을 권장합니다.</p>
+    <div class="sky-btns"><button type="button" class="on" data-m="1">🌌 1월에 본 하늘</button><button type="button" data-m="7">🌌 7월에 본 하늘</button></div>
+    <div class="talk">
+      <div class="b"><span class="who">🧑</span><p><b>민준</b> · "별 A가 6개월 동안 오른쪽으로 움직였어! 별도 걸어 다니나 봐."</p></div>
+      <div class="b r"><span class="who">👩</span><p><b>서연</b> · "아니야, 별 A는 그대로야. 움직인 건 오히려 <b>우리</b>야."</p></div>
+    </div>
+    <p class="hint" style="margin:0">누구 말이 맞을까요? 정답은 아직 비밀! 오늘 학습을 마치면 스스로 판단할 수 있어요.</p>
+    <div class="fact">🔭 가장 가까운 별 <b>프록시마 센타우리</b>까지는 약 <b>40조 km</b>. 빛으로도 4년이 넘게 걸려요.<br>자로 잴 수도, 직접 가 볼 수도 없는데 과학자들은 어떻게 이 거리를 알아냈을까요?</div>
+    <div class="try">✋ <b>지금 바로 해 보기</b> — 팔을 쭉 뻗고 엄지를 세운 뒤, 왼쪽 눈과 오른쪽 눈을 번갈아 감아 보세요. 엄지가 뒤쪽 배경에 대해 어떻게 보이나요? 이번엔 엄지를 코 가까이 가져와서 다시 해 보세요.</div>
+    <details class="goals" id="goalsReveal"><summary>🎯 질문을 만든 뒤 열어 보세요 — 선생님이 준비한 오늘의 학습 목표</summary>
+      <p class="hint" style="margin:8px 0 4px">내가 만든 질문과 겹치는 목표가 있나요? 오늘 수업이 끝나면 이 목표들에 대한 나의 수준(L1~L4)이 기록돼요.</p>
+      <div id="goalList"></div>
+      <p style="font-size:14px;margin:14px 0 0"><b>오늘의 학습 순서</b></p>
+      <div class="roadmap">
+        <a href="#ph-1">1 질문 만들기</a><a href="#ph-2">2 학습 전 생각</a><a href="#ph-3">3 탐구 활동</a><a href="#ph-4">4 개념 정리·적용</a><a href="#ph-5">5 과학적 논증</a><a href="#ph-6">6 돌아보기</a><a href="#ph-7">7 피드백·재학습</a><a href="#ph-8">8 나의 다음 질문</a>
+      </div>
+    </details>
   </section>
-
-  <section data-part="submit">
-    <h2><span class="num">2</span>학생 정보</h2>
+  <section>
+    <h2><span class="num"></span>학생 정보</h2>
     <div class="id-row">
       <div class="field field-narrow">
         <label for="stuClass">반</label>
@@ -264,8 +345,39 @@
     </div>
   </section>
 
-  <section data-part="lab">
-    <h2><span class="num">3</span>정리하기</h2>
+  <div class="phase" id="ph-2"><b>2</b><div><span>STEP 2</span><strong>학습 전 · 생각하기</strong><em>내가 이미 알고 있는 것은?</em></div></div>
+  <section id="diag">
+    <h2><span class="num"></span>사전 진단 · 지금 내 생각은?</h2>
+    <p class="hint">배우기 <b>전</b> 생각을 확인하는 문제예요. 정답은 학습을 마친 뒤 피드백에서 알려 줘요. 틀려도 괜찮아요!</p>
+    <p style="font-size:14.5px;margin:12px 0 6px"><b>진단 1.</b> 창밖을 보며 왼쪽 눈과 오른쪽 눈을 번갈아 감았다 떴다 할 때, 더 많이 움직여 보이는 것은?</p>
+    <div class="option-list">
+      <label><input type="radio" name="diagNear" value="near"> ① 가까이 있는 창틀</label>
+      <label><input type="radio" name="diagNear" value="far"> ② 멀리 있는 산</label>
+      <label><input type="radio" name="diagNear" value="same"> ③ 둘 다 똑같이 움직인다</label>
+    </div>
+    <p style="font-size:14.5px;margin:18px 0 6px"><b>진단 2.</b> 아주 먼 별까지의 거리를 재는 방법으로 가장 알맞은 것은?</p>
+    <div class="option-list">
+      <label><input type="radio" name="diagMethod" value="bright"> ① 별의 밝기만 보고 짐작한다.</label>
+      <label><input type="radio" name="diagMethod" value="orbit"> ② 지구가 공전 궤도 반대편에 있을 때(6개월 간격) 별을 보는 방향의 차이를 잰다.</label>
+      <label><input type="radio" name="diagMethod" value="ship"> ③ 우주선을 보내 직접 재 본다.</label>
+      <label><input type="radio" name="diagMethod" value="zoom"> ④ 망원경 배율을 높여 별의 크기를 잰다.</label>
+    </div>
+    <button class="check-btn" id="diagLock" type="button">내 생각 확정하기</button>
+    <div class="lock-msg" id="diagMsg"></div>
+  </section>
+  <div class="phase" id="ph-3"><b>3</b><div><span>STEP 3</span><strong>탐구 활동</strong><em>관찰하고 측정하고 판단하기</em></div></div>
+  <section>
+    <h2><span class="num"></span>실험하기</h2>
+    <p class="hint">연필(또는 화면 속 표시)을 팔을 편 상태와 굽힌 상태에서 오른쪽 눈·왼쪽 눈을 번갈아 감고, 배경의 눈금 중 몇 번과 겹치는지 확인하세요.</p>
+    <div class="sim-frame-wrap">
+      <!-- 사이언스제이 시차 시뮬레이션 임베드: 운영자 허락 확인 후 아래 iframe을 사용하세요 -->
+      <iframe id="simFrame" src="https://sciencej.cafe24.com/html5/parallax/parallax.html" allowfullscreen title="시차 측정 시뮬레이션"></iframe>
+    </div>
+    <p class="sim-note">※ 이 시뮬레이션은 사이언스제이(sciencej.cafe24.com) 제작물입니다. 임베드 사용 허락을 받은 뒤 배포해 주세요. 모바일 화면에서는 시뮬레이션이 작게 보일 수 있어 가로모드 사용을 권장합니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="num"></span>정리하기</h2>
     <p class="hint">1. 팔을 폈을 때와 굽혔을 때 읽은 번호를 각각 써 보자.</p>
     <table class="answer-table">
       <tr>
@@ -317,8 +429,8 @@
     <textarea id="reflection" placeholder="예: 팔을 굽혔을 때 시차가 더 컸다. 왜냐하면..."></textarea>
   </section>
 
-  <section data-part="lab">
-    <h2><span class="num">4</span>심화 실험 · 빨대로 시차 측정하기</h2>
+  <section>
+    <h2><span class="num"></span>심화 실험 · 빨대로 시차 측정하기</h2>
     <p class="hint">지름 6 cm 원 7개를 칠판에 일정한 간격으로 붙이고 왼쪽부터 번호를 적는다. 지름 3 cm 원을 빨대 끝에 끼운 뒤, 눈에서 20 cm 정도 떨어뜨려 든다.</p>
     <ol class="steps">
       <li>지름 6 cm 크기의 원 7개를 만든 후, 칠판에 일정한 간격으로 붙이고 왼쪽부터 원 위에 번호를 적는다.</li>
@@ -408,8 +520,9 @@
     <p class="teacher-note">이 섹션의 서술형 답변은 자동 채점 없이 그대로 저장되어, 선생님이 스프레드시트에서 직접 확인하고 피드백을 남깁니다.</p>
   </section>
 
-  <section data-part="concept">
-    <h2><span class="num">5</span>개념정리 · 시차와 거리</h2>
+  <div class="phase" id="ph-4"><b>4</b><div><span>STEP 4</span><strong>개념 정리 · 적용</strong><em>원리를 정리하고 새 상황에 적용하기</em></div></div>
+  <section>
+    <h2><span class="num"></span>개념정리 · 시차와 거리</h2>
     <p class="hint">빈칸을 채운 뒤 [정답 확인] 버튼으로 스스로 점검해 보세요. 제출 시 선생님께도 함께 전달됩니다.</p>
 
     <p style="font-size:14.5px; margin:14px 0 4px;"><b>1. 시차와 거리</b></p>
@@ -465,8 +578,8 @@
     <span class="check-result" id="resultConcept2"></span>
   </section>
 
-  <section data-part="quiz">
-    <h2><span class="num">6</span>별 X, 별 Y의 연주 시차 비교</h2>
+  <section>
+    <h2><span class="num"></span>별 X, 별 Y의 연주 시차 비교</h2>
     <div class="svg-wrap">
       <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
         <ellipse cx="130" cy="110" rx="70" ry="34" fill="none" stroke="#3E5C99" stroke-width="1.5"/>
@@ -520,8 +633,8 @@
     <span class="check-result" id="resultXY"></span>
   </section>
 
-  <section data-part="quiz">
-    <h2><span class="num">7</span>문제 풀이</h2>
+  <section>
+    <h2><span class="num"></span>문제 풀이</h2>
 
     <p style="font-size:14.5px; margin:0 0 8px;"><b>문제 1.</b> 별의 연주 시차에 대한 설명으로 옳은 것을 모두 고르시오.</p>
     <div class="option-list">
@@ -561,19 +674,125 @@
     <span class="check-result" id="resultQ2"></span>
   </section>
 
-  <section data-part="submit">
-    <button class="submit-btn" id="submitBtn">답안 제출하기</button>
+  <section>
+    <h2><span class="num"></span>확인 · 도전 문제</h2>
+    <p class="hint">배운 원리를 다른 그림과 새로운 상황에 적용해 보세요. 답을 확인하기 전에 <b>내 답에 얼마나 확신하는지</b>도 골라 주세요.</p>
+
+    <p style="font-size:14.5px; margin:14px 0 8px;"><b>확인 1.</b> 6개월 간격으로 같은 별을 관측했더니 배경 별들에 대한 위치가 달라 보였다. 그 까닭으로 가장 알맞은 것은?</p>
+    <div class="option-list">
+      <label><input type="radio" name="probeMove" value="move"> ① 별이 6개월 동안 실제로 우주 공간을 움직였기 때문이다.</label>
+      <label><input type="radio" name="probeMove" value="orbit"> ② 지구가 공전하여 별을 바라보는 위치가 달라졌기 때문이다.</label>
+      <label><input type="radio" name="probeMove" value="tele"> ③ 관측할 때 망원경이 흔들렸기 때문이다.</label>
+      <label><input type="radio" name="probeMove" value="light"> ④ 별빛이 지구 대기에서 꺾였기 때문이다.</label>
+    </div>
+    <button class="check-btn" id="checkProbe">정답 확인</button>
+    <span class="check-result" id="resultProbe"></span>
+
+    <p style="font-size:14.5px; margin:24px 0 8px;"><b>확인 2.</b> 연주 시차(p)를 그림으로 나타낼 때, p에 해당하는 각은?</p>
+    <div class="option-list">
+      <label><input type="radio" name="drawAngle" value="full"> ① 1월의 지구와 7월의 지구를 별에서 바라본 각 전체</label>
+      <label><input type="radio" name="drawAngle" value="au"> ② 태양과 지구 사이 거리(1 AU)를 별에서 바라본 각</label>
+      <label><input type="radio" name="drawAngle" value="move"> ③ 별이 하늘에서 움직인 거리</label>
+      <label><input type="radio" name="drawAngle" value="sun"> ④ 태양에서 지구를 바라본 각</label>
+    </div>
+    <button class="check-btn" id="checkDraw">정답 확인</button>
+    <span class="check-result" id="resultDraw"></span>
+
+    <p style="font-size:14.5px; margin:24px 0 8px;"><b>확인 3.</b> 연주 시차를 이용해 거리를 구하기 <b>어려운</b> 별은?</p>
+    <div class="option-list">
+      <label><input type="radio" name="limitQ" value="near"> ① 태양 가까이에 있는 별</label>
+      <label><input type="radio" name="limitQ" value="far"> ② 아주 멀리 있는 별</label>
+      <label><input type="radio" name="limitQ" value="bright"> ③ 아주 밝은 별</label>
+      <label><input type="radio" name="limitQ" value="big"> ④ 크기가 큰 별</label>
+    </div>
+    <button class="check-btn" id="checkLimit">정답 확인</button>
+    <span class="check-result" id="resultLimit"></span>
+
+    <p style="font-size:14.5px; margin:24px 0 8px;"><b>도전 1.</b> 처음 보는 별 B의 연주 시차가 0.1″로 측정되었다. 별 B까지의 거리는?</p>
+    <div class="fill-row">
+      별 B까지의 거리 =
+      <input type="number" step="0.01" class="blank" id="tCalc" style="width:90px;" placeholder="숫자">
+      pc
+    </div>
+    <button class="check-btn" id="checkTCalc">정답 확인</button>
+    <span class="check-result" id="resultTCalc"></span>
+
+    <p style="font-size:14.5px; margin:24px 0 8px;"><b>도전 2.</b> 자율주행 자동차의 '스테레오 카메라'는 나란히 붙은 두 렌즈로 앞 차를 찍어, 두 사진 속 앞 차의 위치 차이로 거리를 잰다. 앞 차가 <b>가까워질수록</b> 두 사진 속 위치 차이는?</p>
+    <div class="option-list">
+      <label><input type="radio" name="stereo" value="up"> ① 커진다</label>
+      <label><input type="radio" name="stereo" value="down"> ② 작아진다</label>
+      <label><input type="radio" name="stereo" value="same"> ③ 변하지 않는다</label>
+    </div>
+    <button class="check-btn" id="checkStereo">정답 확인</button>
+    <span class="check-result" id="resultStereo"></span>
+  </section>
+
+  <div class="phase" id="ph-5"><b>5</b><div><span>STEP 5</span><strong>과학적 논증</strong><em>근거를 들어 주장하기</em></div></div>
+  <section id="cer">
+    <h2><span class="num"></span>과학적 논증 · 주장-근거-추론(CER)</h2>
+    <p class="hint">과학자처럼 <b>주장</b>을 세우고, 실험에서 찾은 <b>근거</b>를 들고, 근거가 왜 주장을 뒷받침하는지 <b>추론</b>을 써 보세요.</p>
+    <div class="cer-block">
+      <label class="t"><span class="tag">Claim</span>주장</label>
+      <div class="fill-row">별까지의 거리가 가까울수록 연주 시차는
+        <span class="toggle-group" id="cerClaimGroup">
+          <button type="button" class="toggle-opt" data-value="커진다">커진다</button>
+          <button type="button" class="toggle-opt" data-value="작아진다">작아진다</button>
+        </span><input type="hidden" id="cerClaim">.
+      </div>
+      <button class="check-btn" id="checkClaim">정답 확인</button>
+      <span class="check-result" id="resultClaim"></span>
+    </div>
+    <div class="cer-block">
+      <label class="t" for="cerEvidence"><span class="tag">Evidence</span>근거 — 실험이나 관측에서 찾은 사실</label>
+      <textarea id="cerEvidence" placeholder="예: 팔을 굽혔을 때(물체가 가까울 때) 두 눈으로 읽은 번호 차이가 ○칸으로, 팔을 폈을 때보다 컸다."></textarea>
+    </div>
+    <div class="cer-block">
+      <label class="t" for="cerReasoning"><span class="tag">Reasoning</span>추론 — 그 근거가 왜 주장을 뒷받침하는가?</label>
+      <textarea id="cerReasoning" placeholder="예: 번호 차이는 시차의 크기를 나타낸다. 가까운 물체일수록 ... 그러므로 별도 ..."></textarea>
+    </div>
+    <p style="font-size:14px;margin:14px 0 6px"><b>내 논증 스스로 점검하기</b></p>
+    <div class="option-list">
+      <label><input type="checkbox" id="cerC1"> 주장이 분명한가?</label>
+      <label><input type="checkbox" id="cerC2"> 관찰이나 실험 결과를 근거로 제시했는가?</label>
+      <label><input type="checkbox" id="cerC3"> 근거가 주장을 뒷받침하는 이유를 설명했는가?</label>
+    </div>
+  </section>
+  <div class="phase" id="ph-6"><b>6</b><div><span>STEP 6</span><strong>학습 후 · 돌아보기</strong><em>처음 생각과 지금 생각은?</em></div></div>
+
+  <div class="phase" id="ph-submit"><b>✓</b><div><span>제출</span><strong>제출하고 피드백 받기</strong><em>오늘 학습을 기록으로 남겨요</em></div></div>
+  <section>
+    <button class="submit-btn" id="submitBtn">제출하고 바로 피드백 받기</button>
     <div class="status" id="statusBox"></div>
+  </section>
+
+
+  <div class="phase" id="ph-7"><b>7</b><div><span>STEP 7</span><strong>피드백 · 재학습</strong><em>무엇을 보완하고 어떻게 성장할까?</em></div></div>
+  <section id="feedback" hidden>
+    <h2><span class="num"></span>피드백 · 재학습</h2>
+    <p class="hint">방금 제출한 결과예요. 아직 숙달하지 못한 목표는 <b>비슷한 새 문제</b>로 바로 다시 도전할 수 있어요.</p>
+    <div id="fbSummary"></div>
+    <div id="fbRetry"></div>
+  </section>
+  <div class="phase" id="ph-8"><b>8</b><div><span>STEP 8</span><strong>나의 다음 질문</strong><em>나는 무엇을 더 알고 싶은가?</em></div></div>
+  <section id="extendSec">
+    <h2><span class="num"></span>나의 다음 질문 · 더 넓게 생각하기</h2>
+    <p class="hint">정답이 없는 질문이에요. 처음 내 질문을 돌아보고, 더 궁금해진 것과 떠오르는 생각을 <b>떠오르는 대로 많이</b> 적어 보세요.</p>
+    <div id="extendMount"></div>
+    <div class="next-links"><a href="../../../lms/student.html" target="_blank">🌱 내 학습 성장 보기</a></div>
+    <p class="teacher-note">🔁 숙달한 목표도 <b>3일 뒤 · 1주 뒤 · 3주 뒤</b> '내 학습 성장'에서 복습할 때를 알려 줘요. 오늘 남은 질문은 다음 탐구의 출발점이 돼요.</p>
   </section>
 
 </main>
 
 <footer>제출한 답은 선생님이 확인 후 개별 피드백을 남깁니다.</footer>
 
+<script src="../../../lms/config.js"></script>
+<script src="../../../lms/objectives.js"></script>
+<script src="../../../lms/lms-core.js"></script>
+<script src="../../../lms/lms-client.js"></script>
 <script>
   // ── 배포 시 이 값을 본인의 Google Apps Script 웹앱 URL로 교체하세요 ──
-  // 제출 주소는 js/config.js의 SUBMIT_URL 한 곳에서 관리합니다.
-const APPS_SCRIPT_URL = (window.KISPP_CONFIG && window.KISPP_CONFIG.SUBMIT_URL) || "";
+  const APPS_SCRIPT_URL = window.KISPP_CONFIG.SUBMIT_URL;   // 답안 제출: 아화중_중2_워크시트
 
   const $ = (id) => document.getElementById(id);
 
@@ -668,9 +887,206 @@ const APPS_SCRIPT_URL = (window.KISPP_CONFIG && window.KISPP_CONFIG.SUBMIT_URL) 
       '다시 계산해 보세요: 거리(pc) = 1 / 연주시차("). 연주 시차가 2"이므로 1 ÷ 2 = 0.5 pc입니다.');
   });
 
+  const radio = name => (document.querySelector(`input[name="${name}"]:checked`) || {}).value || '';
+  $('checkProbe').addEventListener('click', () => {
+    const ok = radio('probeMove') === 'orbit';
+    showResult($('resultProbe'), ok, '맞았어요. 별이 움직인 것이 아니라 지구가 공전해서 보는 위치가 바뀐 거예요.', '다시 생각해 보세요: 6개월 사이에 달라진 것은 별일까요, 지구의 위치일까요?');
+  });
+  $('checkDraw').addEventListener('click', () => {
+    const ok = radio('drawAngle') === 'au';
+    showResult($('resultDraw'), ok, '맞았어요. 연주 시차는 1 AU(지구-태양 거리)를 별에서 본 각, 즉 6개월 간격 시차의 절반이에요.', '다시 확인해 보세요: 연주 시차는 6개월 간격으로 잰 시차의 1/2이에요.');
+  });
+  $('checkLimit').addEventListener('click', () => {
+    const ok = radio('limitQ') === 'far';
+    showResult($('resultLimit'), ok, '맞았어요. 너무 먼 별은 연주 시차가 너무 작아서 측정하기 어려워요.', '다시 생각해 보세요: 거리가 멀어질수록 연주 시차는 어떻게 되나요?');
+  });
+  $('checkTCalc').addEventListener('click', () => {
+    const v = parseFloat($('tCalc').value), ok = !isNaN(v) && Math.abs(v - 10) < 0.05;
+    showResult($('resultTCalc'), ok, '정답! 거리 = 1 ÷ 0.1 = 10 pc', '다시 계산해 보세요: 거리(pc) = 1 ÷ 연주 시차(″)');
+  });
+  $('checkStereo').addEventListener('click', () => {
+    const ok = radio('stereo') === 'up';
+    showResult($('resultStereo'), ok, '맞았어요. 가까울수록 두 렌즈로 본 위치 차이(시차)가 커져요 — 별의 시차와 같은 원리!', '다시 생각해 보세요: 손가락을 눈 가까이 가져올 때 두 눈으로 번갈아 본 차이는?');
+  });
+
+  // ── 학습 성장 관리(LMS) 연결: 문항 → 학습 목표 · 오개념 ──
+  LMS_DB.UNITS['ASTRO-PARALLAX'].grade = 2;   // 중2 학생 기본 학년
+  LMS.init({ unit: 'ASTRO-PARALLAX', activity: 'parallax-ws', mount: $('ph-1'),
+    onLogin: st => { if (window.G2Login && +st.grade === 2) G2Login.adopt(st); if (!$('stuClass').value) $('stuClass').value = st.cls; if (!$('stuNumber').value) $('stuNumber').value = st.num; if (st.name && !$('stuName').value) $('stuName').value = st.name; } });
+  // ════════ 학습 순환 구성 ════════
+  const DBU = LMS_DB.UNITS['ASTRO-PARALLAX'];
+  const escH = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // 섹션 번호 다시 매기기
+  document.querySelectorAll('main section h2 .num').forEach((n, i) => n.textContent = i + 1);
+  // STEP 1 · 학습 목표 + 루브릭 미리보기
+  $('goalList').innerHTML = LMS_DB.AREAS.filter(a => DBU.objectives.some(o => o.area === a.key)).map(a =>
+    `<div class="goal-area">${escH(a.name)}</div>` + DBU.objectives.filter(o => o.area === a.key).map(o => `<div class="goal"><i>${o.no}</i><span>${escH(o.text)}</span></div>`).join('')).join('');
+
+  // 메타질문: 학습 전 → 학습 중(두 번) → 학습 후 → 확장
+  LMS.meta($('goalsReveal'), 'before', { only: ['mb-question', 'mb-main'] });   // 장면을 보고 스스로 질문 만들기
+  LMS.meta($('diag'), 'before', { only: ['mb-rate', 'mb-prior'] });
+  LMS.meta($('reflection').closest('section'), 'during', { position: 'after', only: ['md-why'] });
+  LMS.meta($('ex2Reason').closest('section'), 'during', { position: 'after', only: ['md-strategy'] });
+  LMS.meta($('ph-submit'), 'after');
+  LMS.meta($('extendMount'), 'extend', { position: 'after' });
+  // 이상한 밤하늘: 1월 ↔ 7월
+  document.querySelectorAll('.sky-btns button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.sky-btns button').forEach(x => x.classList.toggle('on', x === b));
+    const jul = b.dataset.m === '7';
+    $('nearStar').style.transform = jul ? 'translateX(96px)' : 'none';
+    $('skyLabel').textContent = jul ? '7월의 밤하늘' : '1월의 밤하늘';
+  }));
+  const IT = id => LMS_DB.item('parallax-ws', id);
+
+  // STEP 2 · 사전 진단 (정답은 피드백에서 공개)
+  LMS.item('diag-near', { objectives: IT('diag-near').objectives, kind: 'diag', check: () => { const v = radio('diagNear'); return v ? { correct: v === 'near', answer: v, misc: v === 'far' ? ['M-PLX-REVERSE'] : [] } : null; } });
+  LMS.item('diag-method', { objectives: IT('diag-method').objectives, kind: 'diag', check: () => { const v = radio('diagMethod'); return v ? { correct: v === 'orbit', answer: v, misc: v === 'orbit' ? [] : ['M-PLX-VIEWPOINT'] } : null; } });
+  $('diagLock').addEventListener('click', () => {
+    if (!radio('diagNear') || !radio('diagMethod')){ $('diagMsg').textContent = '두 문제 모두 골라 주세요.'; return; }
+    LMS.attempt('diag-near'); LMS.attempt('diag-method');
+    document.querySelectorAll('input[name=diagNear],input[name=diagMethod]').forEach(i => i.disabled = true);
+    $('diagLock').style.display = 'none';
+    $('diagMsg').textContent = '✓ 내 처음 생각을 확정했어요. 정답은 학습을 마친 뒤 피드백에서 확인해요!';
+  });
+
+  // STEP 5 · 과학적 논증(CER)
+  setupToggle('cerClaimGroup', 'cerClaim');
+  $('checkClaim').addEventListener('click', () => {
+    const ok = $('cerClaim').value === '커진다';
+    showResult($('resultClaim'), ok, '맞아요. 이제 이 주장을 뒷받침할 근거와 추론을 써 보세요.', '다시 생각해 보세요: 팔을 굽혔을 때(가까울 때) 번호 차이는 어땠나요?');
+  });
+
+
+  const reg = (id, button, check) => LMS.item(id, { objectives: IT(id).objectives, kind: IT(id).kind, button, check });
+  reg('exp-data', null, () => {
+    const er = $('extendRight').value, el = $('extendLeft').value, br = $('bentRight').value, bl = $('bentLeft').value;
+    if (!er || !el || !br || !bl) return null;
+    const eg = Math.abs(er - el), bg = Math.abs(br - bl);
+    return { correct: bg > eg, answer: `편 팔 차이 ${eg}, 굽힌 팔 차이 ${bg}`, misc: [] };
+  });
+  reg('concept1', $('checkConcept1'), () => {
+    const c = $('blankClose').value, f = $('blankFar').value, w = $('blankDistanceWord').value.trim();
+    if (!c && !f && !w) return null;
+    const ok = c === '커지고' && f === '작아진다' && norm(w).includes('거리');
+    return { correct: ok, answer: `${c} / ${f} / ${w}`, misc: (c === '작아지고' || f === '커진다') ? ['M-PLX-REVERSE'] : [] };
+  });
+  reg('concept2', $('checkConcept2'), () => {
+    const m = norm($('blankMonths').value), pc = norm($('blankPc').value), r1 = $('blankRel1').value, r2 = $('blankRel2').value;
+    if (!m && !pc && !r1 && !r2) return null;
+    const misc = [];
+    if (m === '12') misc.push('M-PLX-INTERVAL'); else if (m && m !== '6') misc.push('M-PLX-VIEWPOINT');
+    if (r1 === '작아' || r2 === '커') misc.push('M-PLX-REVERSE');
+    return { correct: m === '6' && pc === '1' && r1 === '커' && r2 === '작아', answer: `${m}개월 / ${pc}pc / ${r1}·${r2}`, misc };
+  });
+  reg('xy', $('checkXY'), () => {
+    const p = $('blankParallaxCompare').value, d = $('blankDistanceCompare').value;
+    if (!p && !d) return null;
+    return { correct: p === '>' && d === '<', answer: `시차 X${p}Y, 거리 X${d}Y`, misc: (p === '<' || d === '>') ? ['M-PLX-REVERSE'] : [] };
+  });
+  reg('q1', $('checkQ1'), () => {
+    const a = $('q1a').checked, b = $('q1b').checked, c = $('q1c').checked;
+    if (!a && !b && !c) return null;
+    const misc = []; if (a) misc.push('M-PLX-INTERVAL'); if (c) misc.push('M-PLX-REVERSE'); if (!b) misc.push('M-PLX-HALF');
+    return { correct: !a && b && !c, answer: ['ㄱ', 'ㄴ', 'ㄷ'].filter((x, i) => [a, b, c][i]).join(','), misc };
+  });
+  reg('q2', $('checkQ2'), () => {
+    const v = $('starADistance').value; if (v === '') return null;
+    const ok = Math.abs(parseFloat(v) - 0.5) < 0.05;
+    return { correct: ok, answer: v + ' pc', misc: ok ? [] : ['M-PLX-FORMULA'] };
+  });
+  reg('probe-move', $('checkProbe'), () => {
+    const v = radio('probeMove'); if (!v) return null;
+    return { correct: v === 'orbit', answer: v, misc: v === 'move' ? ['M-PLX-STARMOVE'] : v === 'orbit' ? [] : ['M-PLX-VIEWPOINT'] };
+  });
+  reg('draw-angle', $('checkDraw'), () => {
+    const v = radio('drawAngle'); if (!v) return null;
+    return { correct: v === 'au', answer: v, misc: v === 'full' ? ['M-PLX-HALF'] : v === 'move' ? ['M-PLX-STARMOVE'] : v === 'sun' ? ['M-PLX-VIEWPOINT'] : [] };
+  });
+  reg('limit', $('checkLimit'), () => {
+    const v = radio('limitQ'); if (!v) return null;
+    return { correct: v === 'far', answer: v, misc: v === 'near' ? ['M-PLX-REVERSE'] : [] };
+  });
+  reg('t-calc', $('checkTCalc'), () => {
+    const v = $('tCalc').value; if (v === '') return null;
+    const ok = Math.abs(parseFloat(v) - 10) < 0.05;
+    return { correct: ok, answer: v + ' pc', misc: ok ? [] : ['M-PLX-FORMULA'] };
+  });
+  reg('t-stereo', $('checkStereo'), () => {
+    const v = radio('stereo'); if (!v) return null;
+    return { correct: v === 'up', answer: v, misc: v === 'down' ? ['M-PLX-REVERSE'] : [] };
+  });
+  LMS.text('reflection', { objectives: IT('reflection').objectives, get: () => $('reflection').value });
+  LMS.text('ex2Reason', { objectives: IT('ex2Reason').objectives, get: () => $('ex2Reason').value });
+  LMS.text('ex2AltMethod', { objectives: IT('ex2AltMethod').objectives, get: () => $('ex2AltMethod').value });
+  reg('cer-claim', $('checkClaim'), () => { const v = $('cerClaim').value; return v ? { correct: v === '커진다', answer: v, misc: v === '작아진다' ? ['M-PLX-REVERSE'] : [] } : null; });
+  LMS.text('cer-evidence', { objectives: IT('cer-evidence').objectives, get: () => $('cerEvidence').value });
+  LMS.text('cer-reasoning', { objectives: IT('cer-reasoning').objectives, get: () => $('cerReasoning').value });
+  LMS.record('cer-self', { kind: 'check', get: () => { const n = ['cerC1', 'cerC2', 'cerC3'].filter(id => $(id).checked); return n.length ? { level: n.length, answer: '스스로 점검 ' + n.length + '/3' } : null; } });
+
+  // ════════ STEP 7 · 즉시 피드백 · 재학습 ════════
+  const VARIANTS = {
+    'ASTRO-PARALLAX-01': { id: 're-01', q: '시차를 가장 바르게 설명한 것은?', opts: [['angle', '두 관측 지점에서 같은 물체를 볼 때 생기는 방향(각)의 차이', 1], ['move', '물체가 실제로 움직인 거리', 0, 'M-PLX-STARMOVE'], ['bright', '물체의 밝기가 달라 보이는 정도', 0]] },
+    'ASTRO-PARALLAX-02': { id: 're-02', q: '별의 연주 시차를 잴 때 6개월 간격으로 관측하는 까닭은?', opts: [['far', '지구가 공전 궤도의 반대편에 있어 두 관측 지점 사이가 가장 멀기 때문', 1], ['star', '별이 6개월마다 자리를 옮기기 때문', 0, 'M-PLX-STARMOVE'], ['year', '1년 간격으로 재면 시차가 너무 커지기 때문', 0, 'M-PLX-INTERVAL']] },
+    'ASTRO-PARALLAX-03': { id: 're-03', q: '연주 시차 p를 그림에 나타낼 때 알맞은 것은?', opts: [['au', '별에서 지구-태양 거리(1 AU)를 바라본 각', 1], ['two', '별에서 지구 공전 궤도 지름(2 AU)을 바라본 각', 0, 'M-PLX-HALF'], ['alt', '지구에서 별을 올려다본 높이(고도)', 0, 'M-PLX-VIEWPOINT']] },
+    'ASTRO-PARALLAX-04': { id: 're-04', q: '별 P의 연주 시차는 0.5″, 별 Q는 0.2″이다. 지구에서 더 가까운 별은?', opts: [['P', '별 P', 1], ['Q', '별 Q', 0, 'M-PLX-REVERSE'], ['same', '두 별의 거리는 같다', 0]] },
+    'ASTRO-PARALLAX-05': { id: 're-05', q: '연주 시차가 0.25″인 별까지의 거리는 몇 pc인가?', num: 4 },
+    'ASTRO-PARALLAX-06': { id: 're-06', q: '연주 시차가 0.001″인 별(약 1000 pc)의 거리를 지상에서 연주 시차로 재기 어려운 까닭은?', opts: [['small', '시차가 너무 작아서 측정 오차보다도 작기 때문', 1], ['near', '별이 너무 가까워 시차가 너무 크기 때문', 0, 'M-PLX-REVERSE'], ['bright', '별빛이 너무 밝기 때문', 0]] },
+    'ASTRO-PARALLAX-07': { id: 're-07', q: '물체까지 거리를 30 cm, 60 cm로 하여 두 눈으로 본 눈금 차이를 재니 각각 8칸, 4칸이었다. 90 cm일 때 예상되는 눈금 차이는?', opts: [['less', '약 3칸 (더 작아진다)', 1], ['more', '12칸 (더 커진다)', 0, 'M-PLX-REVERSE'], ['same', '4칸 (그대로)', 0]] },
+  };
+  const lvb = l => `<span class="lvb l${l}">${l ? 'L' + l : '-'}</span>`;
+  const DIAG_TXT = { near: '가까이 있는 창틀', far: '멀리 있는 산', same: '둘 다 똑같이', bright: '별의 밝기로 짐작', orbit: '6개월 간격 방향 차이(시차)', ship: '우주선으로 직접', zoom: '망원경으로 크기 재기' };
+  function showFeedback(){
+    const items = LMS.state.items, sum = LMS.summary();
+    const before = {};
+    for (const o of DBU.objectives) before[o.code] = sum.levels[o.code] || 0;
+    const rows = DBU.objectives.map(o => `<tr><td>${o.no}. ${escH(o.text)}</td><td>${o.area === 'design' && !before[o.code] ? '<span class="lvb">선생님 확인</span>' : lvb(before[o.code])}</td></tr>`).join('');
+    // 처음 생각 → 지금 생각
+    const dn = items.get('diag-near'), dm = items.get('diag-method');
+    const post = id => { const it = items.get(id); return it && it.attempts ? (it.last.correct ? '✅' : '❌') : '–'; };
+    const change = [];
+    if (dn && dn.attempts) change.push(`진단 1 처음 답: <b>${escH(DIAG_TXT[dn.last.answer])}</b> ${dn.first ? '✅' : '❌'} → 학습 후 '자동차 스테레오 카메라' ${post('t-stereo')}, 논증 주장 ${post('cer-claim')} <span style="color:#6b7280">(정답: 가까운 것일수록 시차가 크다)</span>`);
+    if (dm && dm.attempts) change.push(`진단 2 처음 답: <b>${escH(DIAG_TXT[dm.last.answer])}</b> ${dm.first ? '✅' : '❌'} → 학습 후 '겉보기 위치가 바뀌는 까닭' ${post('probe-move')} <span style="color:#6b7280">(정답: 6개월 간격으로 본 방향 차이)</span>`);
+    const tips = sum.misc.map(m => LMS_DB.MISC[m]).filter(Boolean).map(m => `• <b>${escH(m.text)}</b><br>&nbsp;&nbsp;→ ${escH(m.fix)}`).join('<br>');
+    const weak = DBU.objectives.filter(o => before[o.code] > 0 && before[o.code] <= 2 && VARIANTS[o.code]);
+    $('fbSummary').innerHTML = `<table class="fb-table"><tr><th>학습 목표</th><th>오늘 수준</th></tr>${rows}</table>
+      ${change.length ? `<div class="fb-box">💭 <b>처음 생각 → 지금 생각</b><br>${change.join('<br>')}</div>` : ''}
+      ${tips ? `<div class="fb-box">💡 <b>이런 생각을 고쳐 봐요</b><br>${tips}</div>` : ''}
+      <div class="fb-box">✍️ 서술형(근거·추론·설명)은 선생님이 확인한 뒤 루브릭 피드백을 '내 학습 성장'에 남겨 줘요.</div>`;
+    $('feedback').hidden = false;
+    if (!weak.length){ $('fbRetry').innerHTML = '<div class="fb-box">🎉 기록된 목표를 모두 숙달했어요! 아래 <b>확장하기</b>로 넘어가세요.</div>'; $('ph-7').scrollIntoView({ behavior: 'smooth' }); return; }
+    // 재학습: 새 회차로 변형 문항 다시 도전
+    LMS.beginSession('-re');
+    $('fbRetry').innerHTML = `<p style="font-size:14.5px;margin:6px 0"><b>🔁 다시 도전 — 비슷한 새 문제 ${weak.length}개</b></p>` + weak.map(o => { const v = VARIANTS[o.code];
+      return `<div class="retry" data-obj="${o.code}"><h4>목표 ${o.no}. ${escH(o.text)} — 지금 ${lvb(before[o.code])}</h4><p style="font-size:14.5px;margin:4px 0 6px">${escH(v.q)}</p>
+        ${v.num != null ? `<div class="fill-row">답: <input type="number" step="0.01" class="blank" id="${v.id}-in" style="width:90px"> pc</div>`
+          : `<div class="option-list">${v.opts.map(op => `<label><input type="radio" name="${v.id}" value="${op[0]}"> ${escH(op[1])}</label>`).join('')}</div>`}
+        <button class="check-btn" id="${v.id}-btn" type="button">정답 확인</button><span class="check-result" id="${v.id}-res"></span></div>`; }).join('') +
+      `<button class="submit-btn" id="retrySave" type="button" style="margin-top:6px">재도전 결과 저장하기</button><div class="status" id="retryStatus"></div>`;
+    for (const o of weak){
+      const v = VARIANTS[o.code], btn = $(v.id + '-btn');
+      const check = () => {
+        if (v.num != null){ const x = $(v.id + '-in').value; if (x === '') return null; const ok = Math.abs(parseFloat(x) - v.num) < 0.05; return { correct: ok, answer: x + ' pc', misc: ok ? [] : ['M-PLX-FORMULA'] }; }
+        const x = radio(v.id); if (!x) return null; const op = v.opts.find(z => z[0] === x); return { correct: !!op[2], answer: x, misc: op[3] ? [op[3]] : [] };
+      };
+      btn.addEventListener('click', () => { const r = check(); if (!r) return;
+        const right = v.num != null ? `${v.num} pc (거리 = 1 ÷ 연주 시차)` : v.opts.find(z => z[2])[1];
+        showResult($(v.id + '-res'), r.correct, '맞았어요! 이 목표가 한 단계 올라갈 거예요.', '아쉬워요. 정답: ' + right); });
+      LMS.item(v.id, { objectives: [o.code], kind: 'core', button: btn, check });
+    }
+    $('retrySave').addEventListener('click', async () => {
+      const after = LMS.summary().levels, st = $('retryStatus');
+      const lines = weak.map(o => `목표 ${o.no}: ${lvb(before[o.code])} → ${lvb(after[o.code] || before[o.code])}`).join('<br>');
+      const r = await LMS.submit();
+      st.className = 'status show ' + (r.ok ? 'success' : 'sending');
+      st.innerHTML = `${lines}<br>${r.ok ? '✅ 재학습 결과를 내 학습 기록에 저장했어요. 이제 나의 다음 질문으로 가요!' : r.reason === 'login' ? '맨 위에서 학습 기록을 연결하면 재학습 결과도 저장돼요.' : r.reason === 'empty' ? '먼저 문제를 풀고 정답 확인을 눌러 주세요.' : '인터넷이 연결되면 다시 보낼게요.'}`;
+      if (r.ok){ $('retrySave').disabled = true; $('ph-8').scrollIntoView({ behavior: 'smooth' }); }
+    });
+    $('ph-7').scrollIntoView({ behavior: 'smooth' });
+  }
+
   $('submitBtn').addEventListener('click', async () => {
     const payload = {
-      form: '시차 측정하기',
+      form: 'parallax',
       stuClass: $('stuClass').value.trim(),
       stuNumber: $('stuNumber').value.trim(),
       name: $('stuName').value.trim(),
@@ -722,12 +1138,6 @@ const APPS_SCRIPT_URL = (window.KISPP_CONFIG && window.KISPP_CONFIG.SUBMIT_URL) 
       return;
     }
 
-    if(!APPS_SCRIPT_URL){
-      statusBox.className = 'status show error';
-      statusBox.textContent = '아직 답안 저장 주소가 설정되지 않아 제출되지 않았어요. 선생님께 알려 주세요.';
-      return;
-    }
-
     btn.disabled = true;
     statusBox.className = 'status show sending';
     statusBox.textContent = '제출하는 중입니다...';
@@ -736,12 +1146,17 @@ const APPS_SCRIPT_URL = (window.KISPP_CONFIG && window.KISPP_CONFIG.SUBMIT_URL) 
       await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
         mode: 'no-cors',
-        headers:{ 'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8' },
-        body:window.KISPP_CONFIG.toForm(payload)
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: window.KISPP_CONFIG.toForm(payload)
       });
       statusBox.className = 'status show success';
       statusBox.textContent = '제출 완료! 선생님이 확인 후 피드백을 남길 예정입니다.';
       btn.textContent = '제출 완료';
+      const lr = await LMS.submit();
+      showFeedback();
+      statusBox.textContent += lr.ok ? ` 학습 목표별 기록 ${lr.n}개도 저장했어요${lr.demo ? '(시험 모드: 이 기기)' : ''}.`
+        : lr.reason === 'login' ? ' (맨 위 \'내 학습 기록 연결\'에 개인코드를 넣으면 학습 성장 기록도 남길 수 있어요.)'
+        : lr.reason === 'network' ? ' (학습 성장 기록은 인터넷이 연결되면 다시 보낼게요.)' : '';
     }catch(err){
       statusBox.className = 'status show error';
       statusBox.textContent = '제출 중 오류가 발생했습니다. 네트워크를 확인하고 다시 시도해 주세요.';
