@@ -78,9 +78,10 @@
   /* 한 회차(session)에서 한 목표의 수준:
      기본 문항 중 가장 낮은 수준 → 기본이 숙달(L3) 이상이면 전이 문항으로 L4까지 올라감 */
   function sessionLevel(items){
-    const core = items.filter(r => r.kind === "core" && r.level > 0).map(r => r.level);
+    const core = items.filter(r => r.kind === "core" && r.level > 0).map(r => r.level).sort((a, b) => a - b);
     const tr = items.filter(r => r.kind === "transfer" && r.level > 0).map(r => r.level);
-    let lv = core.length ? Math.min(...core) : 0;
+    // 보통은 가장 낮은 수준. 문항이 5개 이상인 목표는 실수 한두 개로 '미도달'이 되지 않게 아래쪽 20%를 빼고 봄
+    let lv = core.length ? core[core.length >= 5 ? Math.floor(core.length * 0.2) : 0] : 0;
     if (tr.length){ if (lv >= 3) lv = Math.max(lv, Math.max(...tr)); else if (!lv) lv = Math.min(3, Math.min(...tr)); }
     return lv;
   }
