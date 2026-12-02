@@ -15,6 +15,7 @@
   .objline:last-child{border-bottom:0}
   .objline .t small{display:block;color:var(--mute);font-size:12px}
   .login{max-width:460px;margin:40px auto}
+  .pill:empty{display:none}
   .login .bar-row input{width:72px}
 </style>
 </head>
@@ -47,7 +48,10 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   let me = null, rows = [];
   for (const [k, U] of Object.entries(DB.UNITS)) $("unit").insertAdjacentHTML("beforeend", `<option value="${k}">${esc(U.grade)}학년 · ${esc(U.title)}</option>`);
-  try { const s = JSON.parse(sessionStorage.getItem("lms-student-v1") || "null"); if (s){ $("g").value = s.grade; $("c").value = s.cls; $("n").value = s.num; $("code").value = s.code; } } catch (e) {}
+  // 학년 메뉴에서 열면(?grade=1) 그 학년으로 시작
+  const QG = +new URLSearchParams(location.search).get("grade") || 0;
+  if (QG) $("g").value = QG;
+  try { const s = JSON.parse(sessionStorage.getItem("lms-student-v1") || "null"); if (s && (!QG || +s.grade === QG)){ $("g").value = s.grade; $("c").value = s.cls; $("n").value = s.num; $("code").value = s.code; } } catch (e) {}
   if (C.demo()) $("msg").textContent = "시험 모드: 이 기기에서 푼 워크시트 기록만 볼 수 있어요.";
   $("go").onclick = open; $("code").onkeydown = e => { if (e.key === "Enter") open(); };
   $("logout").onclick = () => { me = null; rows = []; $("main").classList.add("hidden"); $("login").classList.remove("hidden"); $("who").textContent = ""; };
@@ -63,7 +67,11 @@
       me = { sid, g, c, n, name };
       $("who").textContent = `${g}학년 ${c}반 ${n}번 ${name}`;
       $("login").classList.add("hidden"); $("main").classList.remove("hidden");
-      const units = [...new Set(rows.map(r => r.unit))]; if (units.length) $("unit").value = units[units.length - 1];
+      // 단원 목록은 내 학년 단원만, 처음에는 가장 최근에 기록한 단원
+      $("unit").innerHTML = Object.entries(DB.UNITS).filter(([, U]) => +U.grade === g).map(([k, U]) => `<option value="${k}">${esc(U.title)}</option>`).join("")
+        || Object.entries(DB.UNITS).map(([k, U]) => `<option value="${k}">${esc(U.grade)}학년 · ${esc(U.title)}</option>`).join("");
+      const units = [...new Set(rows.slice().sort((a, b) => (+a.ts || 0) - (+b.ts || 0)).map(r => r.unit))].filter(u => [...$("unit").options].some(o => o.value === u));
+      if (units.length) $("unit").value = units[units.length - 1];
       render();
     } catch (e) { $("msg").textContent = e.code === "auth" ? "번호나 개인코드가 맞지 않아요." : "불러오지 못했어요: " + e.message; }
   }
