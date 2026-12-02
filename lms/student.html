@@ -118,7 +118,10 @@
 
       ${H("⑤", "피드백 · 재학습", "무엇을 보완하고 어떻게 성장할 것인가?")}
       <div class="path ${st.path}"><h3>🧭 ${esc(path)}</h3>${nexts.length ? `<ul>${nexts.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : '<span class="muted">멋져요! 선생님께 심화 활동을 물어보세요.</span>'}
-        <div style="margin-top:8px"><a class="btn small" style="text-decoration:none" href="../${esc(act0.url)}">🔁 ${esc(act0.title)} 다시 도전하기</a></div></div>`;
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${U.challenge ? (() => { const l3 = list.filter(m => m.level === 3).length, l4 = list.filter(m => m.level >= 4).length;
+          return `<a class="btn ${l3 ? "primary" : "small"}" style="text-decoration:none" href="challenge.html?unit=${encodeURIComponent(U.code)}">🚀 심화·전이 도전${l3 ? ` — L3 목표 ${l3}개를 L4로` : l4 ? ` — L4 ${l4}개 달성` : ""}</a>`; })() : ""}
+          <a class="btn small" style="text-decoration:none" href="../${esc(act0.url)}">🔁 ${esc(act0.title)} 다시 보기</a></div>
+        ${U.challenge ? '<div class="muted" style="font-size:12.5px;margin-top:6px">심화·전이 도전은 워크시트에 없던 새로운 상황 문제예요. L3 목표를 처음 시도에 맞히면 L4가 돼요.</div>' : ""}</div>`;
   }
 })();
 </script>

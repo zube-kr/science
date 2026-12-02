@@ -94,10 +94,22 @@
       const ev = rows.filter(r => r.objectives.includes(o.code));
       const bySession = new Map();
       for (const r of ev){ if (r.kind === "teacher" || r.kind === "text") continue; (bySession.get(r.session) || bySession.set(r.session, []).get(r.session)).push(r); }
+      // 회차·교사 판정을 시간 순서대로 쌓음. 심화·전이 도전(활동 ch-…) 회차는 수준을 올리기만 함:
+      //   처음 시도에 맞히면(전이 L4) 앞 수준이 L3 이상일 때 L4, 아니면 L3 / 틀려도 앞 수준을 깎지 않음
+      const steps = [];
+      for (const [s, items] of bySession) steps.push({ s, items, ts: Math.max(...items.map(i => i.ts)), ch: /^ch-/.test(items[0].activity || "") });
+      for (const r of ev) if (r.kind === "teacher" && r.level) steps.push({ teacher: { ts: r.ts, level: r.level, by: "teacher", note: r.answer, items: [r] }, ts: r.ts });
+      steps.sort((a, b) => a.ts - b.ts);
       const hist = [];
-      for (const [s, items] of bySession){ const lv = sessionLevel(items); if (lv) hist.push({ ts: Math.max(...items.map(i => i.ts)), level: lv, by: items[0].activity, session: s, items }); }
-      for (const r of ev) if (r.kind === "teacher" && r.level) hist.push({ ts: r.ts, level: r.level, by: "teacher", note: r.answer, items: [r] });
-      hist.sort((a, b) => a.ts - b.ts);
+      for (const x of steps){
+        if (x.teacher){ hist.push(x.teacher); continue; }
+        if (x.ch){
+          const tr = x.items.filter(r => r.kind === "transfer" && r.level > 0).map(r => r.level);
+          if (tr.length && Math.min(...tr) >= 4){ const prior = hist.length ? hist[hist.length - 1].level : 0; hist.push({ ts: x.ts, level: prior >= 3 ? 4 : 3, by: x.items[0].activity, session: x.s, items: x.items, challenge: true }); }
+          continue;
+        }
+        const lv = sessionLevel(x.items); if (lv) hist.push({ ts: x.ts, level: lv, by: x.items[0].activity, session: x.s, items: x.items });
+      }
       const cur = hist.length ? hist[hist.length - 1] : null;
       // 이 목표에 속한 오개념만 (오개념 목록에 연결 목표가 없으면 그대로)
       const misc = [...new Set(ev.flatMap(r => r.misconceptions))].filter(m => !DB.MISC[m] || DB.MISC[m].obj === o.code);

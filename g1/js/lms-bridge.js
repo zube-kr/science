@@ -212,6 +212,15 @@
       fbSec.appendChild(row);
     });
 
+    // 숙달(L3)한 목표가 있으면 심화·전이 도전으로 (워크시트를 다시 푸는 대신 새로운 상황 문제)
+    var strong = U.objectives.filter(function (o) { return (sum.levels[o.code] || 0) >= 3; });
+    if (U.challenge && strong.length) {
+      var ch = el("div", "lms-mc", "🚀 <b>L3 숙달한 목표 " + strong.length + "개</b>를 워크시트에 없던 새로운 상황에 적용해 <b>L4 심화·전이</b>에 도전해 보세요. ");
+      ch.style.background = "#fffbeb"; ch.style.borderColor = "#fcd34d";
+      var a = el("a", "btn main small", "심화·전이 도전 열기"); a.href = "../../../lms/challenge.html?unit=" + encodeURIComponent(unitCode); a.target = "_blank";
+      ch.appendChild(a); fbSec.appendChild(ch);
+    }
+
     // ② 드러난 오개념
     var mc = sum.misc.map(function (m) { return DB.MISC[m]; }).filter(Boolean);
     if (mc.length) {

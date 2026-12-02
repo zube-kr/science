@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>심화·전이 도전</title>
+<link rel="stylesheet" href="lms.css">
+<style>
+  .wrap{max-width:860px}
+  .logo.ch{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+  .intro p{margin:4px 0;font-size:14px;line-height:1.65}
+  .goals{display:grid;gap:6px;margin-top:8px}
+  .goal{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:13.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .goal:last-child{border-bottom:0}
+  .goal .tag{font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--chip);color:var(--soft);white-space:nowrap}
+  .goal .tag.ready{background:#fef3c7;color:#92400e}.goal .tag.done{background:#dcfce7;color:#166534}
+  .task{margin-top:14px}
+  .task .no{font-size:12px;font-weight:800;color:var(--accent)}
+  .task .ctx{font-size:14px;line-height:1.65;background:var(--chip);border-radius:12px;padding:10px 12px;margin:8px 0}
+  .task .q{font-weight:800;font-size:15px;line-height:1.55;margin:8px 0}
+  .ops{display:flex;flex-direction:column;gap:6px}
+  .ops button{text-align:left;font:inherit;font-size:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 12px;cursor:pointer}
+  .ops button.picked{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+  .ops button:disabled{cursor:default;opacity:.85}
+  .numrow{display:flex;gap:8px;align-items:center}
+  .numrow input,.cer textarea{font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink)}
+  .numrow input{width:140px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .res{font-weight:800;font-size:14px}.res.ok{color:var(--good)}.res.bad{color:var(--bad)}
+  .why{display:none;margin-top:8px;font-size:13.5px;line-height:1.6;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px 11px}
+  .why.on{display:block}
+  .cer label{display:block;font-weight:800;font-size:13px;margin:8px 0 4px}
+  .cer textarea{width:100%;min-height:60px;box-sizing:border-box;resize:vertical}
+  .hint{font-size:13px;color:var(--soft);margin-top:6px}
+  .sum .big{font-size:15px;font-weight:800;margin-bottom:6px}
+  .units a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700}
+  @media (prefers-color-scheme:dark){ .why{background:#11261b;border-color:#1f5137} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo ch">🚀</div>
+    <div class="grow"><h1 id="title">심화·전이 도전</h1><p id="sub">배운 원리를 처음 보는 상황에 적용해 L4(심화·전이)에 도전해요.</p></div>
+    <a class="btn small" href="student.html" style="text-decoration:none">🌱 내 학습 성장</a>
+  </div>
+  <div id="root"></div>
+</div>
+<script src="config.js"></script>
+<script src="objectives.js"></script>
+<script src="lms-core.js"></script>
+<script src="lms-client.js"></script>
+<script>
+(function () {
+  const C = LMS_CORE, DB = C.DB, S = LMS.state, $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const el = (t, cls, html) => { const e = document.createElement(t); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const unitCode = new URLSearchParams(location.search).get("unit"), U = DB.UNITS[unitCode];
+  const root = $("root");
+
+  // 단원을 고르지 않았으면 도전이 있는 단원 목록
+  if (!U || !U.challenge) {
+    const list = Object.values(DB.UNITS).filter(u => u.challenge);
+    root.innerHTML = `<div class="card units"><h2>도전할 단원을 골라요</h2>${list.map(u => `<a href="?unit=${encodeURIComponent(u.code)}">${esc(u.grade)}학년 · ${esc(u.title)} →</a>`).join("")}</div>`;
+    return;
+  }
+  const ACT = "ch-" + unitCode, ws = Object.values(U.activities)[0];
+  document.title = "심화·전이 도전 · " + U.title;
+  $("title").textContent = "🚀 심화·전이 도전";
+  $("sub").textContent = U.grade + "학년 · " + U.title;
+
+  /* ---------- 안내 + 목표별 지금 수준 ---------- */
+  const intro = el("div", "card intro", `<h2>어떻게 도전하나요?</h2>
+    <p>워크시트에서 <b>L3 숙달</b>한 목표를, 워크시트에 없던 <b>새로운 상황</b>에 적용해 보는 도전이에요.</p>
+    <p>✔ 보기를 고르기 전에 확신도를 고르고 [확인]을 눌러요. <b>처음 시도에 맞히면</b> 그 목표가 <b>L4 심화·전이</b>로 올라가요.<br>
+       ✔ 틀려도 지금 수준은 내려가지 않아요. 해설을 읽고 생각을 넓혀 보세요.<br>
+       ✔ 마지막 논증 과제는 선생님이 읽고 피드백해 주세요.</p>
+    <div class="goals" id="goals"></div>`);
+  const loginMount = el("div"); root.append(loginMount, intro);
+
+  let mast = null;
+  function drawGoals() {
+    $("goals").innerHTML = U.objectives.map(o => {
+      const m = mast && mast[o.code], lv = m ? m.level : 0, has = U.challenge.some(c => (c.objs || [c.obj]).includes(o.code) && c.type !== "cer");
+      const tag = !mast ? "" : lv >= 4 ? '<span class="tag done">🌟 L4 달성</span>' : lv === 3 ? '<span class="tag ready">L3 → L4 도전</span>' : `<span class="tag">먼저 워크시트에서 L3 만들기</span>`;
+      return `<div class="goal"><span class="lv l${lv}">${lv ? "L" + lv : "-"}</span><span>${o.no}. ${esc(o.text)}${has ? "" : ' <small class="muted">(논증 과제)</small>'}</span>${tag}</div>`;
+    }).join("") + (mast ? "" : '<div class="muted" style="font-size:13px">위에서 학습 기록을 연결하면 목표별 지금 수준이 보여요.</div>');
+  }
+  async function loadMine(st) {
+    try {
+      let rows;
+      if (C.demo()) rows = C.localRecords().filter(r => r.sid === st.sid);
+      else rows = (await C.apiGet({ action: "student", stu: st.sid, code: st.code })).rows || [];
+      const mine = C.dedupe(rows.map(C.norm)).filter(r => r.unit === unitCode);
+      mast = C.studentMastery(mine, unitCode);
+    } catch (e) { mast = null; }
+    drawGoals();
+  }
+  LMS.init({ unit: unitCode, activity: ACT, mount: loginMount, onLogin: loadMine });
+  drawGoals();
+
+  /* ---------- 도전 문제 ---------- */
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  U.challenge.forEach((c, i) => root.append(c.type === "cer" ? cerTask(c, i) : quizTask(c, i)));
+
+  function objLabel(codes) { return codes.map(code => { const o = DB.OBJ[code]; return o ? `목표 ${o.no}` : code; }).join(" · "); }
+  function quizTask(c, i) {
+    const box = el("div", "card task");
+    box.append(el("div", "no", `도전 ${i + 1} · ${objLabel([c.obj])} · ${esc((DB.area(DB.OBJ[c.obj].area) || {}).name || "")}`));
+    if (c.context) box.append(el("div", "ctx", "📍 " + esc(c.context)));
+    box.append(el("div", "q", esc(c.q)));
+    let read;
+    if (c.type === "number") {
+      const inp = el("input"); inp.type = "text"; inp.inputMode = "decimal"; inp.placeholder = "숫자";
+      const r = el("div", "numrow"); r.append(inp, el("span", null, esc(c.unit || ""))); box.append(r);
+      read = () => { const v = String(inp.value).replace(/[,\s]/g, ""); return v ? v : null; };
+    } else {
+      const ops = el("div", "ops"), picked = new Set();
+      shuffle(c.choices).forEach(ch => {
+        const b = el("button", null, esc(ch[1])); b.type = "button";
+        b.onclick = () => { if (b.disabled) return; if (c.type === "multi") { picked.has(ch[0]) ? picked.delete(ch[0]) : picked.add(ch[0]); b.classList.toggle("picked"); }
+          else { picked.clear(); picked.add(ch[0]); ops.querySelectorAll("button").forEach(x => x.classList.toggle("picked", x === b)); } };
+        ops.append(b);
+      });
+      box.append(ops);
+      read = () => picked.size ? [...picked].sort().join(",") : null;
+    }
+    const row = el("div", "row"), btn = el("button", "btn primary", "확인"), res = el("span", "res check-result"), why = el("div", "why", "💡 " + esc(c.why || ""));
+    btn.type = "button"; row.append(btn, res); box.append(row, why);
+    const judge = v => {
+      if (c.type === "number") { const n = parseFloat(v), a = +c.answer; return !isNaN(n) && Math.abs(n - a) <= Math.abs(a) * (c.tol || .05); }
+      return v === String(c.answer).split(",").sort().join(",");
+    };
+    LMS.item(c.id, { objectives: [c.obj], kind: "transfer", button: btn, check: () => {
+      const v = read(); if (v == null) return null;
+      const ok = judge(v);
+      const label = c.choices ? v.split(",").map(k => (c.choices.find(x => x[0] === k) || [k, k])[1]).join(", ") : v + (c.unit || "");
+      const misc = ok || !c.choices ? [] : [...new Set(v.split(",").map(k => (c.choices.find(x => x[0] === k) || [])[2]).filter(Boolean))];
+      return { correct: ok, answer: label, misc };
+    } });
+    btn.addEventListener("click", () => {
+      const it = S.items.get(c.id); if (!it || !it.conf) return;
+      const v = read(); if (v == null) { res.className = "res bad"; res.textContent = c.type === "number" ? "숫자를 넣어 주세요." : "보기를 골라 주세요."; return; }
+      const ok = judge(v), first = it.attempts === 1;
+      res.className = "res " + (ok ? "ok" : "bad");
+      res.textContent = ok ? (first ? "✅ 정답! 처음 시도에 맞혔어요." : "✅ 정답이에요.") : "❌ 아쉬워요. 해설을 읽고 다시 생각해 보세요.";
+      why.classList.add("on");
+      if (ok) { btn.disabled = true; box.querySelectorAll(".ops button, input").forEach(x => x.disabled = true); }
+      saveBtn.disabled = false;
+    });
+    return box;
+  }
+  function cerTask(c, i) {
+    const box = el("div", "card task cer");
+    box.append(el("div", "no", `도전 ${i + 1} · 과학적 논증 · ${objLabel(c.objs)} · 선생님 피드백`));
+    box.append(el("div", "q", esc(c.q)));
+    const f = {};
+    [["claim", "주장 — 나의 생각은?"], ["evidence", "근거 — 어떤 관측·자료·사실이 뒷받침하나?"], ["reasoning", "추론 — 근거가 왜 주장을 뒷받침하나? (과학 원리로 연결)"]].forEach(([k, t]) => {
+      const lab = el("label", null, esc(t)), ta = el("textarea"); ta.placeholder = "내 생각을 적어 보세요."; ta.oninput = () => { saveBtn.disabled = false; };
+      f[k] = ta; box.append(lab, ta);
+    });
+    if (c.hint) { const h = el("div", "hint"), b = el("button", "btn small", "💡 힌트 보기"); b.type = "button"; b.onclick = () => { h.textContent = c.hint; b.remove(); }; box.append(b, h); }
+    LMS.text(c.id, { objectives: c.objs, get: () => {
+      const v = { 주장: f.claim.value.trim(), 근거: f.evidence.value.trim(), 추론: f.reasoning.value.trim() };
+      return Object.values(v).some(Boolean) ? Object.entries(v).map(([k, x]) => `${k}: ${x || "-"}`).join(" / ") : "";
+    } });
+    return box;
+  }
+
+  /* ---------- 저장 ---------- */
+  const sum = el("div", "card sum task");
+  const saveBtn = el("button", "btn primary", "도전 결과 저장"); saveBtn.type = "button";
+  const out = el("div", "muted", "모든 문제를 풀 필요는 없어요. 푼 만큼 저장하면 내 학습 성장에 기록돼요.");
+  sum.append(el("div", "big", "📮 도전을 마쳤다면"), out, el("div", "row")); sum.lastChild.append(saveBtn);
+  root.append(sum);
+  saveBtn.onclick = async () => {
+    if (!S.student) { out.textContent = "먼저 맨 위에서 학습 기록을 연결해 주세요."; S.bar.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    saveBtn.disabled = true; out.textContent = "저장하는 중…";
+    const r = await LMS.submit();
+    if (r.ok) {
+      // 목표별 결과 미리 보기: 처음 시도에 모두 맞힌 목표
+      const done = U.objectives.filter(o => {
+        const its = U.challenge.filter(c => c.type !== "cer" && c.obj === o.code).map(c => S.items.get(c.id)).filter(it => it && it.attempts);
+        return its.length && its.every(it => it.first);
+      });
+      const before = o => (mast && mast[o.code] ? mast[o.code].level : 0);
+      const up4 = done.filter(o => before(o) >= 3), up3 = done.filter(o => before(o) < 3);
+      out.innerHTML = "✓ 저장했어요. " + (done.length
+        ? (up4.length ? `🌟 목표 ${up4.map(o => o.no + "번").join(", ")}: <b>L4 심화·전이</b> 달성! ` : "") +
+          (up3.length ? `✅ 목표 ${up3.map(o => o.no + "번").join(", ")}: 새로운 상황에도 적용했어요 → <b>L3 숙달</b>로 인정. 한 번 더 도전하면 L4에 갈 수 있어요. ` : "")
+        : "처음 시도에 맞힌 목표는 아직 없어요. 지금 수준은 그대로예요. 해설을 읽고 다른 날 다시 도전해 보세요.") +
+        ` <a href="student.html">내 학습 성장에서 확인하기 →</a>`;
+      if (S.student) loadMine(S.student);
+    } else {
+      saveBtn.disabled = false;
+      out.textContent = r.reason === "empty" ? "아직 확인한 문제나 적은 논증이 없어요." : r.queued ? "인터넷이 연결되면 자동으로 보낼게요." : "저장하지 못했어요. 다시 눌러 주세요.";
+    }
+  };
+  const back = el("div", "muted", `<div style="margin-top:12px;font-size:13px">L3가 아직인 목표는 먼저 <a href="../${esc(ws.url)}">${esc(ws.title)} 워크시트</a>에서 숙달해 보세요.</div>`);
+  root.append(back);
+})();
+</script>
+</body>
+</html>
