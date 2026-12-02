@@ -9,10 +9,26 @@
   if (DEMO_ONLY) document.body.classList.add("demo-only");
 
   /* ---------- 기본 화면 ---------- */
-  for (const [k, U] of Object.entries(DB.UNITS)) $("f-unit").insertAdjacentHTML("beforeend", `<option value="${k}">${esc(U.grade)}학년 · ${esc(U.title)}</option>`);
+  // 단원 목록: 고른 학년의 단원만 (대단원별로 묶어서)
+  function fillUnits(prefer){
+    const g = +$("f-grade").value, sel = $("f-unit"), cur = prefer || sel.value;
+    const list = Object.entries(DB.UNITS).filter(([, U]) => +U.grade === g);
+    const groups = {};
+    list.forEach(([k, U]) => { (groups[U.chapter || "기타"] = groups[U.chapter || "기타"] || []).push([k, U]); });
+    sel.innerHTML = list.length ? Object.entries(groups).map(([ch, us]) => `<optgroup label="${g}학년 · ${esc(ch)}">` + us.map(([k, U]) => `<option value="${k}">${esc(U.title)}</option>`).join("") + "</optgroup>").join("")
+      : `<option value="">${g}학년 단원이 아직 없어요</option>`;
+    if (list.some(([k]) => k === cur)) sel.value = cur;
+  }
+  /* 불러온 기록에 맞춰, 지금 단원에 기록이 없으면 가장 최근에 기록된 단원으로 */
+  function pickUnitFromRows(){
+    if (!ST.rows || !ST.rows.length || ST.rows.some(r => r.unit === $("f-unit").value)) return;
+    const last = ST.rows.filter(r => DB.UNITS[r.unit] && +DB.UNITS[r.unit].grade === +$("f-grade").value).sort((a, b) => (+b.ts || 0) - (+a.ts || 0))[0];
+    if (last) $("f-unit").value = last.unit;
+  }
+  fillUnits();
   try { $("f-key").value = localStorage.getItem(KEY_LS) || ""; } catch (e) {}
   // 마지막으로 고른 학년·반·단원 기억
-  try { const f = JSON.parse(localStorage.getItem("lms-teacher-filter") || "null"); if (f){ $("f-grade").value = f.grade; $("f-cls").value = f.cls; if (DB.UNITS[f.unit]) $("f-unit").value = f.unit; } } catch (e) {}
+  try { const f = JSON.parse(localStorage.getItem("lms-teacher-filter") || "null"); if (f){ $("f-grade").value = f.grade; $("f-cls").value = f.cls; fillUnits(f.unit); } } catch (e) {}
   const saveFilter = () => { try { localStorage.setItem("lms-teacher-filter", JSON.stringify({ grade: $("f-grade").value, cls: $("f-cls").value, unit: $("f-unit").value })); } catch (e) {} };
   if (C.demo()){
     $("key-box").classList.add("hidden");
@@ -35,7 +51,7 @@
     $("load-msg").textContent = "불러오는 중…";
     try {
       const r = await C.apiGet({ action: "class", key, grade: $("f-grade").value, cls: $("f-cls").value });
-      ST.source = "server"; ST.roster = r.roster || []; ST.rows = r.rows || [];
+      ST.source = "server"; ST.roster = r.roster || []; ST.rows = r.rows || []; pickUnitFromRows();
       const src = await C.sourceOf($("f-grade").value);
       pill(src === "grade" ? `중${$("f-grade").value} 워크시트 시트 연결됨` : "예전 통합 시트 연결됨", "ok"); saveFilter();
       $("load-msg").textContent = ST.roster.length ? `${$("f-grade").value}학년 ${$("f-cls").value}반 학생 ${ST.roster.length}명 · 기록 ${ST.rows.length}줄을 불러왔어요 (${fmtD(Date.now())}).`
@@ -43,17 +59,18 @@
       render();
     } catch (e) { $("load-msg").textContent = e.code === "key" ? "교사 비밀번호가 맞지 않아요." : "불러오지 못했어요: " + e.message; }
   };
-  $("b-demo").onclick = () => { const d = makeDemo(); ST.source = "demo"; ST.roster = d.roster; ST.rows = d.rows; $("f-grade").value = 3; $("f-cls").value = 1; pill("예시 데이터 (가상)", "demo"); $("load-msg").textContent = "가상의 3학년 1반 28명 데이터예요. 실제 학생 기록이 아니에요."; render(); };
+  $("b-demo").onclick = () => { const d = makeDemo(); ST.source = "demo"; ST.roster = d.roster; ST.rows = d.rows; $("f-grade").value = 3; $("f-cls").value = 1; fillUnits("ASTRO-PARALLAX"); pill("예시 데이터 (가상)", "demo"); $("load-msg").textContent = "가상의 3학년 1반 28명 데이터예요. 실제 학생 기록이 아니에요."; render(); };
   $("b-local").onclick = loadLocal;
   function loadLocal(){
     const rows = C.localRecords(); const g = +$("f-grade").value, c = +$("f-cls").value;
     const mine = rows.filter(r => String(r.sid).startsWith(`${g}-${c}-`));
     ST.source = "local"; ST.rows = mine; ST.roster = [...new Set(mine.map(r => r.sid))].map(sid => ({ sid, grade: g, cls: c, num: +sid.split("-")[2], name: "" }));
-    pill("이 기기 기록 (시험 모드)", "demo");
+    pickUnitFromRows(); pill("이 기기 기록 (시험 모드)", "demo");
     $("load-msg").innerHTML = mine.length ? `이 기기에 저장된 ${g}학년 ${c}반 기록 ${mine.length}줄` : `이 기기에 ${g}학년 ${c}반 기록이 없어요. 워크시트를 시험 모드로 풀어 보거나 <b>예시 데이터로 보기</b>를 눌러 보세요.`;
     render();
   }
   $("f-unit").onchange = () => { saveFilter(); ST.source && render(); };
+  $("f-grade").addEventListener("change", () => { fillUnits(); saveFilter(); });
 
   /* ---------- 그리기 ---------- */
   function render(){

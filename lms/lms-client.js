@@ -211,7 +211,8 @@
   const filled = v => Array.isArray(v) ? v.length > 0 : !!v;
   function myQuestions(){
     const out = [];
-    for (const c of S.cards.values()) if (c.stage === "before") for (const q of c.qs) if (q.id === "mb-question" && Array.isArray(c.vals[q.id])) out.push(...c.vals[q.id]);
+    // 지금 화면의 카드 + 이미 저장한 기록(재학습으로 새 회차가 시작돼도 처음 질문을 찾을 수 있게)
+    for (const c of [...S.cards.values(), ...S.metas.values()]) if (c.stage === "before") for (const q of c.qs) if (q.id === "mb-question" && Array.isArray(c.vals[q.id])) c.vals[q.id].forEach(t => { if (!out.includes(t)) out.push(t); });
     return out;
   }
   function metaRows(rec){

@@ -204,6 +204,19 @@
   // ── 시뮬레이션 값 등록 ────────────────────────────────
   WS.custom = function (key, c) { customs[key] = c; };
 
+  // ── 다른 도구(학습성장관리 연결 lms-bridge.js)가 쓰는 연결 고리 ──
+  WS.items = items;
+  WS.valueOf = valueOf;
+  WS.checkItem = check;
+  WS.itemByKey = function (key) {
+    var list = items(document);
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return null;
+  };
+  WS.onCheck = [];          // 카드의 [확인하기] 뒤에 불림: fn(section, 결과)
+  WS.beforeSubmit = null;   // 제출 전: false 를 돌려주면 제출하지 않음
+  WS.afterSubmit = null;    // 채점이 끝난 뒤: fn(결과)
+
   // ── 조작 ─────────────────────────────────────────────
   function wireChoices() {
     document.addEventListener("click", function (e) {
@@ -265,6 +278,7 @@
         out.textContent = r.score + " / " + r.total + " 정답" + (r.empty ? " · 빈칸 " + r.empty + "개" : "") +
           (r.score === r.total ? " 🎉 모두 맞았어요!" : " · 틀린 문항의 해설을 읽고 다시 고쳐 보세요.");
         out.className = "score" + (r.score === r.total ? " ok" : "");
+        WS.onCheck.forEach(function (fn) { try { fn(sec, r); } catch (e) { console.error(e); } });
       });
     });
   }
@@ -276,6 +290,7 @@
     var status = document.getElementById("ws-status");
     var result = document.getElementById("ws-result");
     btn.addEventListener("click", async function () {
+      if (WS.beforeSubmit && (await WS.beforeSubmit()) === false) return;
       var get = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; };
       var name = get("ws-name");
       if (!name) { alert("이름을 입력해 주세요."); return; }
@@ -296,8 +311,9 @@
         result.className = "score" + (r.score === r.total ? " ok" : "");
       }
       showSummary();
+      if (WS.afterSubmit) { try { WS.afterSubmit(r); } catch (e) { console.error(e); } }
 
-      var url = (window.KISPP_CONFIG && window.KISPP_CONFIG.SUBMIT_URL) || "";
+      var url =(window.KISPP_CONFIG && window.KISPP_CONFIG.SUBMIT_URL) || "";
       if (!url) { status.textContent = "채점 완료! (스프레드시트 주소가 설정되지 않아 결과는 저장되지 않았어요.)"; return; }
       btn.disabled = true;
       status.textContent = "제출 중...";
