@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script src="../../js/config.js"></script>
-<script src="../../js/part-view.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>배움활동 · 별의 색이 다른 까닭은</title>
@@ -192,9 +190,11 @@
     .slider-readout{ min-width:120px; font-size:13px; }
   }
 </style>
+<script>window.WS_TAB_TITLE = "별의 색이 다른 까닭은";</script>
+<script src="../../js/config.js"></script>
+<script src="../../js/code-login.js"></script>
 </head>
-<body data-submit="full">
-<div class="kispp-back" style="max-width:1000px;margin:12px auto 0;padding:0 18px"><a href="../../../index.html" target="_top" style="display:inline-block;font:700 14px/1.4 Pretendard,'Noto Sans KR',sans-serif;color:#3f8f1d;text-decoration:none">← 아화중학교 과학 · 중2 Ⅷ. 별과 우주</a></div>
+<body>
 
 <header class="hero">
   <div class="hero-inner">
@@ -206,7 +206,7 @@
 
 <main>
 
-  <section data-part="concept">
+  <section>
     <h2><span class="num">1</span>배움 자료 · 별의 색과 표면 온도</h2>
     <p class="hint">표면 온도가 높은 별은 붉은색 빛보다 파란색 빛을 많이 방출하고, 표면 온도가 낮은 별은 파란색 빛보다 붉은색 빛을 많이 방출한다. 따라서 파란색을 띠는 별은 표면 온도가 높고, 붉은색을 띠는 별은 표면 온도가 낮다.</p>
     <div class="svg-wrap light">
@@ -240,10 +240,10 @@
         <text x="330" y="140" font-family="Noto Sans KR" font-size="12.5" fill="#5B6172" text-anchor="middle">표면 온도</text>
       </svg>
     </div>
-    <p class="hint" style="margin:14px 0 0;">그림 Ⅶ-8 별의 색과 표면 온도</p>
+    <p class="hint" style="margin:14px 0 0;">그림 Ⅷ-8 별의 색과 표면 온도</p>
   </section>
 
-  <section data-part="sim">
+  <section>
     <h2><span class="num">2</span>시뮬레이션 · 플랑크 복사 법칙과 별의 색</h2>
     <p class="hint">모든 물체는 온도에 따라 특정한 파장 분포로 빛(복사 에너지)을 방출한다(플랑크 복사 법칙). 온도가 높을수록 에너지를 가장 많이 방출하는 파장(최대 세기 파장)이 짧은 쪽(파란색)으로 이동하고, 온도가 낮을수록 긴 쪽(붉은색)으로 이동한다. 아래 슬라이더로 별의 표면 온도를 바꾸면서 스펙트럼과 별의 색이 어떻게 달라지는지 확인해 보자.</p>
 
@@ -274,7 +274,7 @@
     <p class="sim-note" style="font-size:12.5px;color:var(--ink-soft);margin-top:10px;">※ 곡선의 봉우리(점선 λmax)가 온도가 높아질수록 왼쪽(짧은 파장, 파란색)으로 이동하는 것에 주목하자. 아래 색 띠는 사람 눈에 보이는 가시광선 영역(380~780 nm)이다.</p>
   </section>
 
-  <section data-part="submit">
+  <section>
     <h2><span class="num">3</span>학생 정보</h2>
     <div class="id-row">
       <div class="field field-narrow">
@@ -292,7 +292,7 @@
     </div>
   </section>
 
-  <section data-part="lab">
+  <section>
     <h2><span class="num">4</span>배움활동 · 별의 표면 온도를 색으로 비교하기</h2>
     <p class="hint">다음은 밤하늘에서 밝게 빛나는 주요 별의 모습을 나타낸 것이다.</p>
     <div class="svg-wrap light">
@@ -324,7 +324,7 @@
     <p class="teacher-note">이 서술형 답변은 자동 채점 없이 그대로 저장되어, 선생님이 스프레드시트에서 직접 확인하고 피드백을 남깁니다.</p>
   </section>
 
-  <section data-part="sim">
+  <section>
     <h2><span class="num">5</span>시뮬레이션 · H-R도로 보는 온도·반지름·광도의 관계</h2>
     <p class="hint">별의 광도(실제 밝기)는 표면 온도와 반지름에 따라 달라진다(광도 ∝ 반지름² × 온도⁴). 아래에서 표면 온도와 반지름을 바꾸면서 별이 H-R도(가로축: 표면 온도, 세로축: 광도) 위 어디에 위치하는지, 크기와 색이 어떻게 달라지는지 확인해 보자.</p>
 
@@ -381,7 +381,7 @@
     <span class="check-result" id="resultHR"></span>
   </section>
 
-  <section data-part="concept">
+  <section>
     <h2><span class="num">6</span>개념정리</h2>
     <div class="fill-row">
       (1) 표면 온도가 높은 별은
@@ -433,7 +433,7 @@
     <span class="check-result" id="resultOX"></span>
   </section>
 
-  <section data-part="quiz">
+  <section>
     <h2><span class="num">7</span>확인 문제</h2>
 
     <p style="font-size:14.5px; margin:0 0 8px;"><b>문제 1.</b> 표면 온도가 가장 높은 별의 색으로 옳은 것은?</p>
@@ -467,7 +467,7 @@
     <span class="check-result" id="resultQ3"></span>
   </section>
 
-  <section data-part="submit">
+  <section>
     <button class="submit-btn" id="submitBtn">답안 제출하기</button>
     <div class="status" id="statusBox"></div>
   </section>
@@ -477,8 +477,7 @@
 <footer>제출한 답은 선생님이 확인 후 개별 피드백을 남깁니다.</footer>
 
 <script>
-  // 제출 주소는 js/config.js의 SUBMIT_URL 한 곳에서 관리합니다.
-const APPS_SCRIPT_URL = (window.KISPP_CONFIG && window.KISPP_CONFIG.SUBMIT_URL) || "";
+  const APPS_SCRIPT_URL = window.KISPP_CONFIG.SUBMIT_URL;   // 답안 제출: 아화중_중2_워크시트
 
   const $ = (id) => document.getElementById(id);
   const svgNS = "http://www.w3.org/2000/svg";
@@ -827,7 +826,7 @@ const APPS_SCRIPT_URL = (window.KISPP_CONFIG && window.KISPP_CONFIG.SUBMIT_URL) 
     const q1 = document.querySelector('input[name=q1opt]:checked');
     const q3 = document.querySelector('input[name=q3opt]:checked');
     const payload = {
-      form: '별의 색이 다른 까닭은',
+      form: 'starcolor',
       stuClass: $('stuClass').value.trim(),
       stuNumber: $('stuNumber').value.trim(),
       name: $('stuName').value.trim(),
@@ -864,12 +863,6 @@ const APPS_SCRIPT_URL = (window.KISPP_CONFIG && window.KISPP_CONFIG.SUBMIT_URL) 
       return;
     }
 
-    if(!APPS_SCRIPT_URL){
-      statusBox.className = 'status show error';
-      statusBox.textContent = '아직 답안 저장 주소가 설정되지 않아 제출되지 않았어요. 선생님께 알려 주세요.';
-      return;
-    }
-
     btn.disabled = true;
     statusBox.className = 'status show sending';
     statusBox.textContent = '제출하는 중입니다...';
@@ -878,8 +871,8 @@ const APPS_SCRIPT_URL = (window.KISPP_CONFIG && window.KISPP_CONFIG.SUBMIT_URL) 
       await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
         mode: 'no-cors',
-        headers:{ 'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8' },
-        body:window.KISPP_CONFIG.toForm(payload)
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: window.KISPP_CONFIG.toForm(payload)
       });
       statusBox.className = 'status show success';
       statusBox.textContent = '제출 완료! 선생님이 확인 후 피드백을 남길 예정입니다.';

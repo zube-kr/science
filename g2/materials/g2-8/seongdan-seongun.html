@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script src="../../js/config.js"></script>
-<script src="../../js/part-view.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>성단과 성운 — 세 가지 성운의 차이</title>
@@ -232,11 +230,13 @@
 
   footer{ max-width:1080px; margin:6px auto 0; color:var(--ink-soft); font-size:11px; text-align:center; }
 </style>
+<script>window.WS_TAB_TITLE = "성단과 성운";</script>
+<script src="../../js/config.js"></script>
+<script src="../../js/code-login.js"></script>
 </head>
-<body data-submit="full">
+<body>
 
 <div class="wrap">
-  <div class="kispp-back" style="margin-bottom:10px"><a href="../../../index.html" target="_top" style="display:inline-block;font:700 14px/1.4 Pretendard,'Noto Sans KR',sans-serif;color:#3f8f1d;text-decoration:none">← 아화중학교 과학 · 중2 Ⅷ. 별과 우주</a></div>
   <header>
     <div class="eyebrow">Ⅷ. 별과 우주 · 성단과 성운</div>
     <h1>성단과 성운 — <span>세 가지 성운의 차이</span></h1>
@@ -244,7 +244,7 @@
   </header>
 
   <!-- 1. 배움 자료 -->
-  <section class="card" data-part="concept">
+  <section class="card">
     <div class="card-title"><span class="badge">1</span>배움 자료 · 성간 물질과 성운</div>
     <p class="body-text">별과 별 사이의 넓은 공간에는 가스와 먼지 등이 엷게 퍼져 있는데, 이를 <b>성간 물질</b>이라고 한다. 이러한 성간 물질이 모여 구름처럼 보이는 것을 <b>성운</b>이라고 한다.</p>
     <p class="body-text">성운 중에서 성간 물질이 뒤쪽에서 오는 별빛을 차단하여 어둡게 보이는 것을 <b>암흑 성운</b>이라고 한다. 한편, 성간 물질이 주변의 별빛을 흡수하여 가열되면서 스스로 빛을 내는 것을 <b>방출 성운</b>이라고 하며, 성간 물질이 주변의 별빛을 반사하여 밝게 보이는 것을 <b>반사 성운</b>이라고 한다. 또한 우리은하 안에서 많은 수의 별들이 좁은 공간에 집단을 이루고 있는 천체를 <b>성단</b>이라고 한다.</p>
@@ -256,7 +256,7 @@
   </section>
 
   <!-- 2. 시뮬레이션: 우리은하 속 성단 -->
-  <section class="card" data-part="sim">
+  <section class="card">
     <div class="card-title"><span class="badge">2</span>시뮬레이션 · 성단은 우리은하의 어디에 있을까?</div>
     <p class="card-hint">우리은하는 별이 납작하게 모인 <b>원반</b>, 별이 빽빽한 <b>중심부(팽대부)</b>, 그리고 이 둘을 공처럼 크게 둘러싼 <b>헤일로</b>로 이루어져 있다. 아래 버튼으로 <b>구상 성단</b>과 <b>산개 성단</b>의 위치를 드러내 보고, 화면을 드래그하거나 보는 방향을 바꿔 두 성단의 분포를 비교해 보자.</p>
 
@@ -341,7 +341,7 @@
   </section>
 
   <!-- 3. 시뮬레이션: 세 성운 비교 -->
-  <section class="card" data-part="sim">
+  <section class="card">
     <div class="card-title"><span class="badge">3</span>시뮬레이션 · 세 가지 성운은 왜 다르게 보일까?</div>
     <p class="card-hint">위 화면은 지구에서 망원경으로 본 모습, 아래 띠는 같은 성운을 <b>옆에서 본 모습</b>이에요. 빛 알갱이(광자)가 별 → 성간 물질 → 우리 눈까지 어떤 경로로 오는지 비교해 보자.</p>
 
@@ -401,7 +401,7 @@
   </section>
 
   <!-- 4. 시뮬레이션: 전자의 들뜸과 빛의 방출 -->
-  <section class="card" data-part="sim">
+  <section class="card">
     <div class="card-title"><span class="badge">4</span>시뮬레이션 · 전자의 들뜸과 빛의 방출 (수소 원자 모형)</div>
     <p class="card-hint">방출 성운이 빛을 내는 원리를 원자 수준에서 살펴보자. 버튼을 누르면 전자가 빛을 흡수해 더 높은 에너지 준위로 <b>들뜬</b> 뒤, 낮은 준위로 떨어지면서 그 에너지 차이만큼의 빛을 방출한다. 방출된 빛은 아래 스펙트럼에 선으로 쌓인다.</p>
 
@@ -452,7 +452,7 @@
   </section>
 
   <!-- 5. 스스로 점검 -->
-  <section class="card" data-part="quiz">
+  <section class="card">
     <div class="card-title"><span class="badge">5</span>스스로 점검</div>
     <div class="q-row"><span class="q-num">1</span>지구에서 바라본 우리은하의 일부로, 밤하늘에서 뿌연 띠 모양으로 관측되는 것을
       <select class="blank" id="qSelf1"><option value="">-선택-</option><option>은하수</option><option>성운</option><option>성단</option><option>은하</option></select>
@@ -469,7 +469,7 @@
   </section>
 
   <!-- 6. 창의적 사고력 -->
-  <section class="card" data-part="quiz">
+  <section class="card">
     <div class="card-title"><span class="badge">6</span>창의적 사고력</div>
     <p class="card-hint">태양계가 우리은하의 중심부에 위치한다고 가정하면, 은하수의 모양은 어떻게 보일지 나타내 보자.</p>
     <textarea class="essay" id="essayAnswer" placeholder="생각한 내용을 자유롭게 적어 보세요."></textarea>
@@ -477,7 +477,7 @@
   </section>
 
   <!-- 제출 -->
-  <section class="card" data-part="submit">
+  <section class="card">
     <div class="card-title"><span class="badge">제출</span>학생 정보를 입력하고 채점받기</div>
     <div class="ws-student">
       <input class="small" id="ws-class" placeholder="반" inputmode="numeric">
@@ -491,13 +491,12 @@
     <div class="ws-status" id="ws-status"></div>
   </section>
 
-  <footer>아화중학교 과학 · 중2 · Ⅷ. 별과 우주 · 성단과 성운</footer>
+  <footer>2026 아화중학교 2학년 과학 · Ⅷ. 별과 우주 · 성단과 성운</footer>
 </div>
 
 <script>
 // 모든 워크시트가 공유하는 Apps Script 웹 앱 URL (Code.gs)
-// 제출 주소는 js/config.js의 SUBMIT_URL 한 곳에서 관리합니다.
-const APPS_SCRIPT_URL = (window.KISPP_CONFIG && window.KISPP_CONFIG.SUBMIT_URL) || "";
+const APPS_SCRIPT_URL = window.KISPP_CONFIG.SUBMIT_URL;   // 답안 제출: 아화중_중2_워크시트
 
 const $ = (id) => document.getElementById(id);
 const svgNS = "http://www.w3.org/2000/svg";
@@ -1858,7 +1857,7 @@ submitBtn.addEventListener('click', async () => {
 
   // Code.gs 동적 저장: form 값이 시트(탭) 이름, 나머지 키가 열 제목이 됩니다.
   const payload={
-    form:'성단과 성운',
+    form:'성단성운_답안',
     submittedAt:new Date().toISOString(),
     stuClass:classNum, stuNumber:number, name,
     '점수':`${correct}/${total}`,
@@ -1869,18 +1868,12 @@ submitBtn.addEventListener('click', async () => {
     '창의적사고-서술':essay
   };
 
-  if(!APPS_SCRIPT_URL){
-    wsStatus.textContent = '채점 완료! (아직 스프레드시트 연동 주소가 설정되지 않아 결과가 저장되진 않았어요.)';
-    submitBtn.disabled = false;
-    return;
-  }
-
   try{
     await fetch(APPS_SCRIPT_URL, {
-      method:'POST',
-      mode:'no-cors',
-      headers:{ 'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8' },
-      body:window.KISPP_CONFIG.toForm(payload)
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: window.KISPP_CONFIG.toForm(payload)
     });
     wsStatus.textContent='채점 완료! 선생님 스프레드시트에 결과가 전송되었어요.';
   }catch(err){

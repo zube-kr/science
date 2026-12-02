@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script src="../../js/config.js"></script>
-<script src="../../js/part-view.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>배움활동 · 별의 색과 온도, 우리 은하 속 태양계의 위치</title>
@@ -210,9 +208,11 @@
     .slider-readout{ min-width:120px; font-size:13px; }
   }
 </style>
+<script>window.WS_TAB_TITLE = "은하수와 우리은하";</script>
+<script src="../../js/config.js"></script>
+<script src="../../js/code-login.js"></script>
 </head>
-<body data-submit="full">
-<div class="kispp-back" style="max-width:1000px;margin:12px auto 0;padding:0 18px"><a href="../../../index.html" target="_top" style="display:inline-block;font:700 14px/1.4 Pretendard,'Noto Sans KR',sans-serif;color:#3f8f1d;text-decoration:none">← 아화중학교 과학 · 중2 Ⅷ. 별과 우주</a></div>
+<body>
 
 <header class="hero">
   <div class="hero-inner">
@@ -224,7 +224,7 @@
 
 <main>
 
-  <section data-part="quiz">
+  <section>
     <h2><span class="num">1</span>복습 · 별의 색과 표면 온도 (교과서 263쪽 스스로 점검)</h2>
     <p class="hint">지난 시간에 배운 내용을 간단히 확인해 보자.</p>
 
@@ -251,7 +251,7 @@
     <p class="teacher-note">이 서술형 답변은 자동 채점 없이 그대로 저장되어, 선생님이 스프레드시트에서 직접 확인하고 피드백을 남깁니다.</p>
   </section>
 
-  <section data-part="concept">
+  <section>
     <h2><span class="num">2</span>배움 자료 · 은하수와 우리은하</h2>
     <p class="hint">맑고 어두운 밤하늘을 가로지르는 희미한 빛의 띠를 <b>은하수</b>라고 한다. 우주에는 수많은 별로 이루어진 거대한 천체 집단인 <b>은하</b>가 무수히 많은데, 그중 태양계가 속한 은하를 <b>우리은하</b>라고 한다. 은하수는 우리은하를 안쪽(태양계)에서 바라본 모습이다.</p>
     <div class="svg-wrap space">
@@ -287,7 +287,7 @@
     <p class="hint" style="margin-top:14px;">우리은하는 중심부가 볼록한 원반 모양이다. 중심부에는 막대 모양의 구조가 있고, 막대의 양 끝에서부터 나선팔이 소용돌이 모양으로 휘감고 있다. 우리은하의 지름은 약 30000 pc(30 kpc, 약 10만 광년)이고, 약 2000억 개의 별을 포함하고 있다. 태양계는 은하 중심에서 약 8500 pc(8.5 kpc, 약 3만 광년) 떨어진 나선팔에 위치한다. 태양계가 은하 안쪽에 있기 때문에 지구에서 보면 우리은하가 띠 모양의 은하수로 보이며, 은하 중심 방향(궁수자리 부근)의 은하수가 다른 방향보다 폭이 넓고 뚜렷하게 보인다.</p>
   </section>
 
-  <section data-part="sim">
+  <section>
     <h2><span class="num">3</span>시뮬레이션 · 우리은하 속 태양계의 위치</h2>
     <p class="hint">아래 슬라이더로 은하 중심에서부터의 거리를 바꾸면서, 태양계가 우리은하의 어디쯤에 위치하는지 확인해 보자. <b>위/옆에서 본 모습</b> 버튼을 눌러 두 시점을 비교할 수 있다.</p>
 
@@ -330,7 +330,7 @@
     <p class="sim-note" style="font-size:12.5px;color:var(--ink-soft);margin-top:10px;">※ 은하 그림은 별 입자 수만 개로 그린 모식도이다. 위에서 본 모습과 옆에서 본 모습은 같은 축척으로 그렸으며, 태양계는 나선팔 위에 표시했다.</p>
   </section>
 
-  <section data-part="sim">
+  <section>
     <h2><span class="num">4</span>3D 시뮬레이션 · 나선팔은 왜 감겨서 사라지지 않을까?</h2>
     <p class="hint">은하 안쪽의 별은 바깥쪽의 별보다 더 빨리 돈다. 만약 나선팔이 늘 같은 별들로 이루어져 있다면, 시간이 지날수록 나선팔은 점점 감겨서 사라져야 한다. 그런데 실제 은하의 나선팔은 수십억 년이 지나도 모양이 유지된다. 아래에서 두 경우를 골라 <b>실행</b>을 눌러 비교해 보자.</p>
 
@@ -368,7 +368,7 @@
     </div>
   </section>
 
-  <section data-part="submit">
+  <section>
     <h2><span class="num">5</span>학생 정보</h2>
     <div class="id-row">
       <div class="field field-narrow">
@@ -386,7 +386,7 @@
     </div>
   </section>
 
-  <section data-part="concept">
+  <section>
     <h2><span class="num">6</span>개념정리 · 우리은하</h2>
 
     <div class="fill-row">
@@ -415,7 +415,7 @@
     <span class="check-result" id="resultConceptGalaxy"></span>
   </section>
 
-  <section data-part="quiz">
+  <section>
     <h2><span class="num">7</span>확인 문제</h2>
 
     <p style="font-size:14.5px; margin:0 0 8px;"><b>문제 1.</b> 지구에서 은하수를 관측할 때, 궁수자리 방향의 은하수가 다른 방향보다 폭이 넓고 뚜렷하게 보이는 까닭으로 옳은 것은?</p>
@@ -458,7 +458,7 @@
     <span class="check-result" id="resultOX"></span>
   </section>
 
-  <section data-part="submit">
+  <section>
     <button class="submit-btn" id="submitBtn">답안 제출하기</button>
     <div class="status" id="statusBox"></div>
   </section>
@@ -468,8 +468,7 @@
 <footer>제출한 답은 선생님이 확인 후 개별 피드백을 남깁니다.</footer>
 
 <script>
-  // 제출 주소는 js/config.js의 SUBMIT_URL 한 곳에서 관리합니다.
-const APPS_SCRIPT_URL = (window.KISPP_CONFIG && window.KISPP_CONFIG.SUBMIT_URL) || "";
+  const APPS_SCRIPT_URL = window.KISPP_CONFIG.SUBMIT_URL;   // 답안 제출: 아화중_중2_워크시트
 
   const $ = (id) => document.getElementById(id);
   function showResult(el, ok, correctMsg, wrongMsg){
@@ -1067,7 +1066,7 @@ const APPS_SCRIPT_URL = (window.KISPP_CONFIG && window.KISPP_CONFIG.SUBMIT_URL) 
   $('submitBtn').addEventListener('click', async () => {
     const q1 = document.querySelector('input[name=q1opt]:checked');
     const payload = {
-      form: '은하수와 우리은하',
+      form: 'galaxy',
       stuClass: $('stuClass').value.trim(),
       stuNumber: $('stuNumber').value.trim(),
       name: $('stuName').value.trim(),
@@ -1104,12 +1103,6 @@ const APPS_SCRIPT_URL = (window.KISPP_CONFIG && window.KISPP_CONFIG.SUBMIT_URL) 
       return;
     }
 
-    if(!APPS_SCRIPT_URL){
-      statusBox.className = 'status show error';
-      statusBox.textContent = '아직 답안 저장 주소가 설정되지 않아 제출되지 않았어요. 선생님께 알려 주세요.';
-      return;
-    }
-
     btn.disabled = true;
     statusBox.className = 'status show sending';
     statusBox.textContent = '제출하는 중입니다...';
@@ -1118,8 +1111,8 @@ const APPS_SCRIPT_URL = (window.KISPP_CONFIG && window.KISPP_CONFIG.SUBMIT_URL) 
       await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
         mode: 'no-cors',
-        headers:{ 'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8' },
-        body:window.KISPP_CONFIG.toForm(payload)
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: window.KISPP_CONFIG.toForm(payload)
       });
       statusBox.className = 'status show success';
       statusBox.textContent = '제출 완료! 선생님이 확인 후 피드백을 남길 예정입니다.';

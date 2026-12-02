@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script src="../../js/config.js"></script>
-<script src="../../js/part-view.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>팽창하는 우주 — 풍선으로 보는 대폭발 우주론</title>
@@ -200,11 +198,13 @@
   }
   footer{ max-width:1080px; margin:6px auto 0; color:var(--ink-soft); font-size:11px; text-align:center; }
 </style>
+<script>window.WS_TAB_TITLE = "팽창하는 우주";</script>
+<script src="../../js/config.js"></script>
+<script src="../../js/code-login.js"></script>
 </head>
-<body data-submit="full">
+<body>
 
 <div class="wrap">
-  <div class="kispp-back" style="margin-bottom:10px"><a href="../../../index.html" target="_top" style="display:inline-block;font:700 14px/1.4 Pretendard,'Noto Sans KR',sans-serif;color:#3f8f1d;text-decoration:none">← 아화중학교 과학 · 중2 Ⅷ. 별과 우주</a></div>
   <header>
     <div class="eyebrow">Ⅷ. 별과 우주 · 팽창하는 우주</div>
     <h1>팽창하는 우주 — <span>풍선으로 보는 대폭발 우주론</span></h1>
@@ -212,7 +212,7 @@
   </header>
 
   <!-- 1. 배움 자료 -->
-  <section class="card" data-part="concept">
+  <section class="card">
     <div class="card-title"><span class="badge">1</span>배움 자료 · 팽창하는 우주와 대폭발 우주론</div>
     <p class="body-text">풍선 표면에 있는 붙임 딱지들이 풍선의 팽창으로 멀어지듯이, 대부분의 외부 은하들도 <b>우주의 팽창</b>으로 서로 멀어지고 있다. 이때 우주는 <b>특별한 중심 없이</b> 모든 방향으로 팽창하고 있다.</p>
     <p class="body-text">현재 우주가 팽창한다는 사실을 바탕으로 시간을 거꾸로 돌린다고 가정하면, 과거로 갈수록 우주는 점점 작아지다가 결국 한 점에 모일 것이다. 이처럼 우주는 모든 물질과 에너지가 모인 한 점에서 대폭발로 시작하였으며 지금도 계속 팽창하고 있다는 이론을 <b>대폭발 우주론</b>이라고 한다.</p>
@@ -221,7 +221,7 @@
   </section>
 
   <!-- 2. 가상 실험: 우주 팽창 실험하기 -->
-  <section class="card" data-part="lab">
+  <section class="card">
     <div class="card-title"><span class="badge">2</span>가상 실험 · 우주 팽창 실험하기 (고무풍선)</div>
     <p class="card-hint">목표: 우주가 팽창하고 있음을 이해한다. 실제 고무풍선 대신 화면 속 풍선으로 실험해 보자. 풍선을 드래그하면 돌려 볼 수 있다.</p>
     <ol class="steps">
@@ -291,7 +291,7 @@
   </section>
 
   <!-- 3. 3D 시뮬레이션: 도플러 효과 -->
-  <section class="card" data-part="sim">
+  <section class="card">
     <div class="card-title"><span class="badge">3</span>3D 시뮬레이션 · 도플러 효과 — 적색 편이와 청색 편이</div>
     <p class="card-hint">구급차가 다가올 때는 사이렌 소리가 높게, 멀어질 때는 낮게 들린다. 빛도 마찬가지로, 빛을 내는 천체가 움직이면 앞쪽으로 나가는 빛의 파장은 <b>짧아지고</b> 뒤쪽으로 나가는 빛의 파장은 <b>길어진다</b>. 별의 움직임을 골라 지구에 도달하는 빛과 스펙트럼선이 어떻게 달라지는지 관찰해 보자.</p>
 
@@ -348,7 +348,7 @@
   </section>
 
   <!-- 4. 연동 시뮬레이션: 풍선 우주와 허블 법칙 -->
-  <section class="card" data-part="sim">
+  <section class="card">
     <div class="card-title"><span class="badge">4</span>연동 시뮬레이션 · 풍선 우주에서 허블 법칙 찾기</div>
     <p class="card-hint">허블은 1929년 외부 은하들의 스펙트럼을 관측하여 대부분 <b>적색 편이</b>가 나타난다는 사실과, <b>멀리 있는 은하일수록 적색 편이가 크다</b>(더 빨리 멀어진다)는 사실을 발견하였다. 왼쪽 풍선 우주의 표면이 우주 공간, 표면의 은하들이 붙임 딱지라고 생각하고 <b>팽창 시작</b>을 눌러 보자. 은하를 누르면 그 은하의 거리·후퇴 속도·스펙트럼이 오른쪽 그래프와 아래 패널에 함께 표시된다.</p>
 
@@ -410,7 +410,7 @@
   </section>
 
   <!-- 5. 스스로 점검 -->
-  <section class="card" data-part="quiz">
+  <section class="card">
     <div class="card-title"><span class="badge">5</span>스스로 점검</div>
     <div class="q-row"><span class="q-num">1</span>우주는 모든 물질과 에너지가 모인 한 점에서
       <select class="blank" id="qS1"><option value="">-선택-</option><option>대폭발</option><option>수축</option><option>충돌</option></select>
@@ -427,7 +427,7 @@
   </section>
 
   <!-- 6. 창의적 사고력 -->
-  <section class="card" data-part="quiz">
+  <section class="card">
     <div class="card-title"><span class="badge">6</span>창의적 사고력</div>
     <p class="card-hint">시간을 거꾸로 돌려 과거로 가면 우주는 어떻게 될까? 풍선 실험과 허블의 관측 결과(적색 편이, 거리와 후퇴 속도의 관계)를 이용하여 대폭발 우주론의 근거를 설명해 보자.</p>
     <textarea class="essay" id="essayAnswer" placeholder="생각한 내용을 자유롭게 적어 보세요."></textarea>
@@ -435,7 +435,7 @@
   </section>
 
   <!-- 제출 -->
-  <section class="card" data-part="submit">
+  <section class="card">
     <div class="card-title"><span class="badge">제출</span>학생 정보를 입력하고 채점받기</div>
     <div class="ws-student">
       <input class="small" id="ws-class" placeholder="반" inputmode="numeric">
@@ -449,14 +449,13 @@
     <div class="ws-status" id="ws-status"></div>
   </section>
 
-  <footer>아화중학교 과학 · 중2 · Ⅷ. 별과 우주 · 팽창하는 우주</footer>
+  <footer>2026 아화중학교 2학년 과학 · Ⅷ. 별과 우주 · 팽창하는 우주</footer>
 </div>
 
 <script>
 const $ = (id) => document.getElementById(id);
 // 모든 워크시트가 공유하는 Apps Script 웹 앱 URL (Code.gs)
-// 제출 주소는 js/config.js의 SUBMIT_URL 한 곳에서 관리합니다.
-const APPS_SCRIPT_URL = (window.KISPP_CONFIG && window.KISPP_CONFIG.SUBMIT_URL) || "";
+const APPS_SCRIPT_URL = window.KISPP_CONFIG.SUBMIT_URL;   // 답안 제출: 아화중_중2_워크시트
 
 /* ==========================================================
    공용 수학 / 캔버스 도우미
@@ -1739,7 +1738,7 @@ submitBtn.addEventListener('click', async () => {
   // Code.gs 동적 저장: form 값이 시트(탭) 이름, 나머지 키가 열 제목이 됩니다.
   const v = id => $(id).value.trim();
   const payload = {
-    form:'팽창하는 우주',
+    form:'팽창우주_답안',
     submittedAt:new Date().toISOString(),
     stuClass:classNum, stuNumber:number, name,
     '점수':`${correct}/${total}`,
@@ -1753,18 +1752,12 @@ submitBtn.addEventListener('click', async () => {
     '창의적사고-서술':essay
   };
 
-  if(!APPS_SCRIPT_URL){
-    wsStatus.textContent = '채점 완료! (아직 스프레드시트 연동 주소가 설정되지 않아 결과가 저장되진 않았어요.)';
-    submitBtn.disabled = false;
-    return;
-  }
-
   try{
     await fetch(APPS_SCRIPT_URL, {
-      method:'POST',
-      mode:'no-cors',
-      headers:{ 'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8' },
-      body:window.KISPP_CONFIG.toForm(payload)
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: window.KISPP_CONFIG.toForm(payload)
     });
     wsStatus.textContent = '채점 완료! 선생님 스프레드시트에 결과가 전송되었어요.';
   }catch(err){
