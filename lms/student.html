@@ -68,7 +68,7 @@
       $("who").textContent = `${g}학년 ${c}반 ${n}번 ${name}`;
       $("login").classList.add("hidden"); $("main").classList.remove("hidden");
       // 단원 목록은 내 학년 단원만, 처음에는 가장 최근에 기록한 단원
-      $("unit").innerHTML = Object.entries(DB.UNITS).filter(([, U]) => +U.grade === g).map(([k, U]) => `<option value="${k}">${esc(U.title)}</option>`).join("")
+      $("unit").innerHTML = Object.entries(DB.UNITS).filter(([, U]) => +U.grade === g || (U.grades || []).map(Number).includes(g)).map(([k, U]) => `<option value="${k}">${esc(U.title)}</option>`).join("")
         || Object.entries(DB.UNITS).map(([k, U]) => `<option value="${k}">${esc(U.grade)}학년 · ${esc(U.title)}</option>`).join("");
       const units = [...new Set(rows.slice().sort((a, b) => (+a.ts || 0) - (+b.ts || 0)).map(r => r.unit))].filter(u => [...$("unit").options].some(o => o.value === u));
       if (units.length) $("unit").value = units[units.length - 1];

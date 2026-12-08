@@ -10,9 +10,11 @@
 
   /* ---------- 기본 화면 ---------- */
   // 단원 목록: 고른 학년의 단원만 (대단원별로 묶어서)
+  // 그 학년 단원: grade(기본 학년) 또는 grades(함께 쓰는 학년들), 그리고 불러온 기록에 실제로 나온 단원
+  const inGrade = (code, U, g) => +U.grade === g || (U.grades || []).map(Number).includes(g) || (ST.rows || []).some(r => r.unit === code);
   function fillUnits(prefer){
     const g = +$("f-grade").value, sel = $("f-unit"), cur = prefer || sel.value;
-    const list = Object.entries(DB.UNITS).filter(([, U]) => +U.grade === g);
+    const list = Object.entries(DB.UNITS).filter(([k, U]) => inGrade(k, U, g));
     const groups = {};
     list.forEach(([k, U]) => { (groups[U.chapter || "기타"] = groups[U.chapter || "기타"] || []).push([k, U]); });
     sel.innerHTML = list.length ? Object.entries(groups).map(([ch, us]) => `<optgroup label="${g}학년 · ${esc(ch)}">` + us.map(([k, U]) => `<option value="${k}">${esc(U.title)}</option>`).join("") + "</optgroup>").join("")
@@ -22,7 +24,7 @@
   /* 불러온 기록에 맞춰, 지금 단원에 기록이 없으면 가장 최근에 기록된 단원으로 */
   function pickUnitFromRows(){
     if (!ST.rows || !ST.rows.length || ST.rows.some(r => r.unit === $("f-unit").value)) return;
-    const last = ST.rows.filter(r => DB.UNITS[r.unit] && +DB.UNITS[r.unit].grade === +$("f-grade").value).sort((a, b) => (+b.ts || 0) - (+a.ts || 0))[0];
+    const last = ST.rows.filter(r => DB.UNITS[r.unit] && inGrade(r.unit, DB.UNITS[r.unit], +$("f-grade").value)).sort((a, b) => (+b.ts || 0) - (+a.ts || 0))[0];
     if (last) $("f-unit").value = last.unit;
   }
   fillUnits();
@@ -51,7 +53,7 @@
     $("load-msg").textContent = "불러오는 중…";
     try {
       const r = await C.apiGet({ action: "class", key, grade: $("f-grade").value, cls: $("f-cls").value });
-      ST.source = "server"; ST.roster = r.roster || []; ST.rows = r.rows || []; pickUnitFromRows();
+      ST.source = "server"; ST.roster = r.roster || []; ST.rows = r.rows || []; fillUnits(); pickUnitFromRows();
       const src = await C.sourceOf($("f-grade").value);
       pill(src === "grade" ? `중${$("f-grade").value} 워크시트 시트 연결됨` : "예전 통합 시트 연결됨", "ok"); saveFilter();
       $("load-msg").textContent = ST.roster.length ? `${$("f-grade").value}학년 ${$("f-cls").value}반 학생 ${ST.roster.length}명 · 기록 ${ST.rows.length}줄을 불러왔어요 (${fmtD(Date.now())}).`
@@ -65,7 +67,7 @@
     const rows = C.localRecords(); const g = +$("f-grade").value, c = +$("f-cls").value;
     const mine = rows.filter(r => String(r.sid).startsWith(`${g}-${c}-`));
     ST.source = "local"; ST.rows = mine; ST.roster = [...new Set(mine.map(r => r.sid))].map(sid => ({ sid, grade: g, cls: c, num: +sid.split("-")[2], name: "" }));
-    pickUnitFromRows(); pill("이 기기 기록 (시험 모드)", "demo");
+    fillUnits(); pickUnitFromRows(); pill("이 기기 기록 (시험 모드)", "demo");
     $("load-msg").innerHTML = mine.length ? `이 기기에 저장된 ${g}학년 ${c}반 기록 ${mine.length}줄` : `이 기기에 ${g}학년 ${c}반 기록이 없어요. 워크시트를 시험 모드로 풀어 보거나 <b>예시 데이터로 보기</b>를 눌러 보세요.`;
     render();
   }
@@ -74,6 +76,10 @@
 
   /* ---------- 그리기 ---------- */
   function render(){
+    if (!DB.UNITS[unit()]) {   // 이 학년에 등록된 단원도, 불러온 기록도 없을 때
+      $("load-msg").textContent += " · 이 학년에서 볼 단원이 아직 없어요(학습 성장 기록이 연결된 워크시트를 학생이 풀면 생겨요).";
+      return;
+    }
     const A = ST.A = C.classAnalysis(ST.rows, ST.roster, unit());
     renderCycleBar(A); renderOverview(A); renderStudentList(A); renderCycleTab(A); renderMisc(A);
     if (ST.sel && A.students.find(s => s.sid === ST.sel)) renderStudent(ST.sel); else $("stdetail").innerHTML = `<div class="card empty">왼쪽에서 학생을 고르세요.</div>`;
