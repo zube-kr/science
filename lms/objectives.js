@@ -733,7 +733,7 @@
     },
 
     "ASTRO-PARALLAX": {
-      grade: 3, title: "별까지의 거리 · 별의 시차", chapter: "별과 우주",
+      grade: 3, grades: [2, 3], title: "별까지의 거리 · 별의 시차", chapter: "별과 우주",   // 중2 Ⅷ · 중3 Ⅶ 별과 우주에서 함께 씀
       activities: { "parallax-ws": { title: "별의 시차 워크시트", url: "parallax.html",
         /* 문항 → 학습 목표 연결 (kind: core 기본 · transfer 전이 · text 서술형=교사 판정) */
         items: {
