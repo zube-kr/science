@@ -226,5 +226,6 @@ TASK.forEach((tk, i) => { const c = { el: $("ar-cv"), value: () => AR.ans[i] ? A
 (function () { const g = LB.fit($("t-cv"), 150), c = g.c, W = g.w, s = 30, x0 = 60, y0 = 80; c.fillStyle = "#fff"; c.fillRect(0, 0, W, 150); c.strokeStyle = "#e6edf0"; for (let x = x0 % s; x < W; x += s) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 150); c.stroke(); } for (let y = y0 % s; y < 150; y += s) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
   arrow(c, x0, y0, x0 + 3 * s, y0, "#2f5fbf"); c.fillStyle = "#26393b"; c.font = "bold 13px Pretendard, sans-serif"; c.fillText("A", x0 - 18, y0 + 5); c.fillText("B", x0 + 40, y0 - 10); c.fillText("C", x0 + 3 * s + 8, y0 + 5); c.font = "11px Pretendard, sans-serif"; c.fillText("↑ 북 · 모눈 1칸 = 1 N", W - 130, 16); })();
 </script>
+<script src="../../../js/save-kit.js" data-grade="1"></script>
 </body>
 </html>

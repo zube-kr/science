@@ -142,5 +142,6 @@ const picked = id => () => { const b = $(id).querySelector(".picked"); return b 
 dyn("vtrend", $("vtrend"), () => ({ 빨라: "빨라졌다", 느려: "느려졌다", 같: "거의 같았다" })[trend()] || "기록 필요", v => trend() == null ? null : v === trend(), picked("vtrend"));
 ["self1", "self2"].forEach(id => WS.custom(id, { el: $(id), value: picked(id) }));
 </script>
+<script src="../../../js/save-kit.js" data-grade="1"></script>
 </body>
 </html>

@@ -273,5 +273,6 @@ if (BX) BX.onFrame = dt => { cur += (target - cur) * Math.min(1, dt * 2.5); BX.s
 else $("bx-stage").innerHTML += '<div style="color:#cfe;padding:60px 20px;text-align:center">3D를 표시할 수 없는 기기예요. 그림 4-5로 확인해 보세요.</div>';
 WS.custom("bx_seen", { el: $("bx-stage"), value: () => ["고체", "액체", "기체"][target] });
 </script>
+<script src="../../../js/save-kit.js" data-grade="1"></script>
 </body>
 </html>

@@ -145,5 +145,6 @@ function table() { $("mp-tb").innerHTML = "<tr>" + Object.keys(KG).map(k => `<th
 draw(); table(); window.addEventListener("resize", draw);
 WS.custom("map", { el: $("mp-tb"), value: () => Object.keys(KG).map(k => k + ":" + MP.stick.filter(s => s.kg === k).length).join(" "), check: () => Object.keys(KG).every(k => MP.stick.some(s => s.kg === k)), answer: "5계 모두 1개 이상 분류" });
 </script>
+<script src="../../../js/save-kit.js" data-grade="1"></script>
 </body>
 </html>
