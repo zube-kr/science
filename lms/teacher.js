@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const KEY_LS = "lms-teacher-key";
-  const ST = { source: null, roster: [], rows: [], A: null, sel: null, tab: "overview" };
+  const ST = { source: null, roster: [], rows: [], A: null, sel: null, tab: "allws" };
   // 예시 전용 보기 (lms/demo.html 에서 teacher.html?demo=1 로 열림): 서버·설정 숨기고 가상 데이터만
   const DEMO_ONLY = new URLSearchParams(location.search).has("demo");
   if (DEMO_ONLY) document.body.classList.add("demo-only");
@@ -37,7 +37,7 @@
     banner(`아직 서버(구글 시트)가 연결되지 않았어요. <b>⚙️ 처음 설정</b>을 따라 연결하면 반 전체 기록이 모여요. 지금은 <b>예시 데이터로 보기</b>로 둘러보거나, 시험 모드로 푼 워크시트 기록을 <b>이 기기 기록</b>으로 볼 수 있어요.`);
   }
   document.querySelectorAll(".tab").forEach(b => b.onclick = () => showTab(b.dataset.tab));
-  function showTab(t){ ST.tab = t; document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); for (const s of ["overview", "student", "cycle", "misc", "setup"]) $("t-" + s).classList.toggle("hidden", s !== t); }
+  function showTab(t){ ST.tab = t; document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); for (const s of ["allws", "overview", "student", "cycle", "misc", "setup"]) $("t-" + s).classList.toggle("hidden", s !== t); }
   function banner(h){ const b = $("banner"); b.innerHTML = h; b.classList.toggle("hidden", !h); }
   function pill(t, cls){ const p = $("src-pill"); p.textContent = t; p.className = "pill " + (cls || ""); }
   const unit = () => $("f-unit").value;
@@ -59,11 +59,83 @@
       $("load-msg").textContent = ST.roster.length ? `${$("f-grade").value}학년 ${$("f-cls").value}반 학생 ${ST.roster.length}명 · 기록 ${ST.rows.length}줄을 불러왔어요 (${fmtD(Date.now())}).`
         : `${$("f-grade").value}학년 ${$("f-cls").value}반 학생이 '학생' 시트에 없어요. 학년·반을 확인해 주세요.`;
       render();
+      loadAllWs(key, +$("f-grade").value, +$("f-cls").value);
     } catch (e) { $("load-msg").textContent = e.code === "key" ? "교사 비밀번호가 맞지 않아요." : "불러오지 못했어요: " + e.message; }
   };
-  $("b-demo").onclick = () => { const d = makeDemo(); ST.source = "demo"; ST.roster = d.roster; ST.rows = d.rows; $("f-grade").value = 3; $("f-cls").value = 1; fillUnits("ASTRO-PARALLAX"); pill("예시 데이터 (가상)", "demo"); $("load-msg").textContent = "가상의 3학년 1반 28명 데이터예요. 실제 학생 기록이 아니에요."; render(); };
+
+  /* ---------- 모든 워크시트 제출 현황 (학년 시트의 워크시트 탭들) ---------- */
+  const WS_HIDE = ["중간저장", "학생", "학습기록", "탐구기록", "AI조사_기록"];
+  const COLS = { cls: ["classNum", "반", "stuClass"], num: ["number", "번호", "stuNumber"], name: ["name", "이름"], score: ["score", "점수"], total: ["total", "만점"], time: ["timestamp", "제출시각", "제출 시각", "시각"] };
+  let wsToken = 0;
+  async function wsGet(base, params){
+    const u = new URL(base); u.searchParams.set("action", "dash"); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+    const r = await fetch(u.toString(), { redirect: "follow" }); const t = await r.text();
+    let j = null; try { j = JSON.parse(t); } catch (e) {}
+    if (!j) throw Object.assign(new Error("이 학년 시트의 Apps Script가 답안 보기 기능이 없는 예전 버전이에요"), { code: "old" });
+    if (!j.ok) throw Object.assign(new Error(j.error === "key" ? "교사 비밀번호가 맞지 않아요" : j.error === "setup" ? "시트의 DASHBOARD_KEY가 아직 정해지지 않았어요" : (j.error || "요청 실패")), { code: j.error });
+    return j;
+  }
+  async function loadAllWs(key, g, c){
+    const token = ++wsToken, base = (C.CFG.apiUrls || {})[g];
+    const msg = $("ws-msg");
+    if (!base){ msg.textContent = `${g}학년 시트 주소가 설정되지 않았어요.`; return; }
+    msg.textContent = "워크시트 목록을 불러오는 중…"; $("ws-mx").innerHTML = ""; $("ws-kpis").innerHTML = "";
+    try {
+      const list = (await wsGet(base, { key })).sheets.filter(s => !WS_HIDE.includes(s.name) && s.rows > 0);
+      if (!list.length){ msg.textContent = `${g}학년 시트에 아직 제출된 워크시트가 없어요.`; return; }
+      const out = []; let done = 0;
+      const queue = list.slice();
+      const worker = async () => { while (queue.length){ const s = queue.shift(); try { out.push({ name: s.name, ...(await wsGet(base, { key, sheet: s.name })) }); } catch (e) { out.push({ name: s.name, error: e.message }); } done++; if (token === wsToken) msg.textContent = `워크시트 ${list.length}개 중 ${done}개 불러오는 중…`; } };
+      await Promise.all([1, 2, 3, 4, 5].map(worker));
+      if (token !== wsToken) return;
+      ST.ws = { g, c, sheets: out.sort((a, b) => a.name.localeCompare(b.name, "ko", { numeric: true })) };
+      renderAllWs();
+      msg.textContent = `${g}학년 ${c}반 · 제출된 워크시트 ${out.length}개 (${fmtD(Date.now())} 기준) · 칸의 숫자는 마지막 제출의 점수, ✓는 점수 없이 제출`;
+    } catch (e) { if (token === wsToken) msg.textContent = "워크시트를 불러오지 못했어요: " + e.message; }
+  }
+  function wsSubs(sh, cls){
+    const H = sh.header || [], idx = k => COLS[k].map(n => H.indexOf(n)).find(i => i >= 0);
+    const ic = idx("cls"), inn = idx("num"), inm = idx("name"), isc = idx("score"), itt = idx("total"), iti = idx("time");
+    const by = {};
+    (sh.rows || []).forEach(r => {
+      const cl = String(r[ic] ?? "").trim(), nu = String(r[inn] ?? "").trim();
+      if (!nu || (cls && cl && +cl !== +cls)) return;
+      let sc = isc >= 0 ? r[isc] : "", tt = itt >= 0 ? r[itt] : "";
+      const m = /^\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*$/.exec(String(sc));
+      if (m){ sc = +m[1]; tt = +m[2]; }
+      const ts = Date.parse(r[iti]) || 0, k = +nu;
+      if (!by[k] || ts >= by[k].ts) by[k] = { ts, name: inm >= 0 ? String(r[inm] || "") : "", score: sc === "" || isNaN(+sc) ? null : +sc, total: tt === "" || isNaN(+tt) ? null : +tt };
+    });
+    return by;
+  }
+  function renderAllWs(){
+    const W = ST.ws; if (!W) return;
+    const cols = W.sheets.map(sh => ({ name: sh.name, short: sh.name.replace(/^중\s?[123]\s*/, ""), by: sh.error ? {} : wsSubs(sh, W.c), error: sh.error }));
+    const nums = new Map();
+    (ST.roster || []).filter(s => !W.c || +s.cls === +W.c).forEach(s => nums.set(+s.num, s.name || ""));
+    cols.forEach(col => Object.entries(col.by).forEach(([n, x]) => { if (!nums.has(+n)) nums.set(+n, x.name); }));
+    const students = [...nums.entries()].sort((a, b) => a[0] - b[0]);
+    const pct = x => x && x.score != null && x.total ? Math.round(x.score / x.total * 100) : null;
+    const cell = x => { if (!x) return `<td class="none">·</td>`; const p = pct(x); const t = esc(fmtD(x.ts));
+      return p == null ? `<td class="sc done" title="${t} 제출">✓</td>` : `<td class="sc ${p >= 80 ? "hi" : p >= 50 ? "mid" : "lo"}" title="${t} 제출 · ${x.score}/${x.total}">${x.score}/${x.total}</td>`; };
+    let subs = 0, ps = [];
+    const body = students.map(([n, nm]) => {
+      const mine = cols.map(c => c.by[n]); const cnt = mine.filter(Boolean).length; subs += cnt;
+      const pp = mine.map(pct).filter(v => v != null); ps.push(...pp);
+      const avg = pp.length ? Math.round(pp.reduce((a, b) => a + b, 0) / pp.length) + "%" : "-";
+      return `<tr><td class="nm">${n}번 ${esc(nm)}</td><td>${cnt}/${cols.length}</td><td>${avg}</td>${mine.map(cell).join("")}</tr>`;
+    }).join("");
+    const foot = cols.map(c => { const xs = students.map(([n]) => c.by[n]).filter(Boolean), pp = xs.map(pct).filter(v => v != null);
+      return `<td>${xs.length}명${pp.length ? "<br>" + Math.round(pp.reduce((a, b) => a + b, 0) / pp.length) + "%" : ""}</td>`; }).join("");
+    $("ws-kpis").innerHTML = `<div>워크시트<b>${cols.length}개</b></div><div>학생<b>${students.length}명</b></div><div>제출<b>${subs}건</b></div><div>평균 점수<b>${ps.length ? Math.round(ps.reduce((a, b) => a + b, 0) / ps.length) + "%" : "-"}</b></div>`;
+    $("ws-mx").innerHTML = `<table><thead><tr><th class="nm">학생</th><th>제출</th><th>평균</th>${cols.map(c => `<th title="${esc(c.name)}${c.error ? " · " + esc(c.error) : ""}"><span class="h">${esc(c.short)}</span></th>`).join("")}</tr></thead>
+      <tbody>${body || `<tr><td class="nm" colspan="${cols.length + 3}">이 반 학생이 없어요.</td></tr>`}</tbody>
+      <tfoot><tr><td class="nm">제출 학생 · 평균</td><td></td><td></td>${foot}</tr></tfoot></table>`;
+  }
+  $("b-demo").onclick = () => { const d = makeDemo(); ST.source = "demo"; ST.roster = d.roster; ST.rows = d.rows; $("f-grade").value = 3; $("f-cls").value = 1; fillUnits("ASTRO-PARALLAX"); pill("예시 데이터 (가상)", "demo"); $("load-msg").textContent = "가상의 3학년 1반 28명 데이터예요. 실제 학생 기록이 아니에요."; $("ws-msg").textContent = "예시 데이터에는 워크시트 제출 현황이 없어요. 구글 시트에서 불러오면 볼 수 있어요."; showTab("overview"); render(); };
   $("b-local").onclick = loadLocal;
   function loadLocal(){
+    $("ws-msg").textContent = "이 기기 기록 모드에서는 워크시트 제출 현황을 볼 수 없어요. 구글 시트에서 불러오면 볼 수 있어요.";
     const rows = C.localRecords(); const g = +$("f-grade").value, c = +$("f-cls").value;
     const mine = rows.filter(r => String(r.sid).startsWith(`${g}-${c}-`));
     ST.source = "local"; ST.rows = mine; ST.roster = [...new Set(mine.map(r => r.sid))].map(sid => ({ sid, grade: g, cls: c, num: +sid.split("-")[2], name: "" }));
