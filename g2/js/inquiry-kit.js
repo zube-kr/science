@@ -139,7 +139,7 @@
     var btn = b.querySelector("#iq-link-btn");
     b.querySelector("#iq-link-change").addEventListener("click", function () {
       try { localStorage.removeItem(SKEY); } catch (e) {}
-      ["ws-class", "ws-number", "ws-name"].forEach(function (id) { var e = document.getElementById(id); if (e) { e.readOnly = false; e.value = ""; } });
+      syncSubmitFields();
       b.querySelector("#iq-cls").value = ""; b.querySelector("#iq-num").value = "";
       paintLink(); b.querySelector("#iq-cls").focus();
     });
@@ -192,10 +192,17 @@
     st.className = s.name && server.lms ? "ok" : "";
   }
   function syncSubmitFields() {
-    var s = student();
-    // 개인코드로 확인된 학생이면 제출 칸도 그 학생으로 고정
-    var set = function (id, v) { var e = document.getElementById(id); if (!e || !v) return; if (s.code) { e.value = v; e.readOnly = true; } else if (!e.value) e.value = v; };
-    set("ws-class", s.cls); set("ws-number", s.num); set("ws-name", s.name);
+    var s = student(), vals = [s.cls, s.num, s.name];
+    // 개인코드로 확인된 학생이면 제출 칸(반·번호·이름)도 그 학생으로 고정하고,
+    // 서버가 있는데 아직 연결 전이면 칸을 비우고 잠가서 연결해야 제출할 수 있게 한다.
+    [["ws-class", "ws-number", "ws-name"], ["stuClass", "stuNumber", "stuName"]].forEach(function (ids) {
+      ids.forEach(function (id, i) {
+        var e = document.getElementById(id); if (!e) return;
+        if (s.code) { e.value = vals[i] || ""; e.readOnly = true; }
+        else if (URL_) { e.value = ""; e.readOnly = true; e.placeholder = "위에서 연결하면 채워져요"; }
+        else if (!e.value && vals[i]) e.value = vals[i];
+      });
+    });
   }
   function needStudent() {
     if (student().name) return true;
