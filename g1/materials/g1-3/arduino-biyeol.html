@@ -170,5 +170,6 @@ dyn("r_big", $("r-big"), () => { const d = drops(); return d ? (d.o > d.w ? "식
 dyn("r_ratio", $("r-ratio"), () => { const d = drops(); return d && d.w > 0 ? (d.o / d.w).toFixed(1) : "기록 없음"; }, v => { const d = drops(); return d && d.w > 0 ? near(WS.toNumber(v), d.o / d.w, 0.15) : null; });
 ["self1", "self2", "self3"].forEach(id => WS.custom(id, { el: $(id), value: picked(id) }));
 </script>
+<script src="../../../js/save-kit.js" data-grade="1"></script>
 </body>
 </html>

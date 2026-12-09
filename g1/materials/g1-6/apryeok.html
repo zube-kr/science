@@ -289,5 +289,6 @@ LB.loop($("bl-cv"), blDraw); blDraw(0);
 // 10 N ÷ (n × 0.02 cm²) ≤ 30 → n ≥ 16.7 → 17개
 WS.custom("bl_min", { el: $("bl-min"), value: () => $("bl-min").value, check: v => Math.round(WS.toNumber(v)) === 17, answer: "17" });
 </script>
+<script src="../../../js/save-kit.js" data-grade="1"></script>
 </body>
 </html>

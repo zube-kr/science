@@ -223,5 +223,6 @@ function phTable() { $("ph-tb").innerHTML = "<tr><th>생물</th><th>분류 결�
 phDraw(); phTable();
 PH.forEach((p, i) => WS.custom("ph" + i, { el: $("ph-tb"), value: () => PF.out[p[0]] || "", check: v => v === p[3], answer: p[0] + " → " + p[3] }));
 </script>
+<script src="../../../js/save-kit.js" data-grade="1"></script>
 </body>
 </html>

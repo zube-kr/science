@@ -169,5 +169,6 @@ AL.onChange(() => { const p = plateau(); $("r-auto").textContent = p ? `약 ${p.
 const picked = id => () => { const b = $(id).querySelector(".picked"); return b ? b.dataset.value : ""; };
 ["self1", "self2", "self3"].forEach(id => WS.custom(id, { el: $(id), value: picked(id) }));
 </script>
+<script src="../../../js/save-kit.js" data-grade="1"></script>
 </body>
 </html>

@@ -223,5 +223,6 @@ function ecTable() { $("ec-tb").innerHTML = "<tr><th>생태통로</th><th>통행
 ecTable(); LB.loop($("ec-cv"), ecDraw); ecDraw(0);
 WS.custom("ec_log", { el: $("ec-tb"), value: () => EC.rec.map(r => r.join(":")).join(" ") });
 </script>
+<script src="../../../js/save-kit.js" data-grade="1"></script>
 </body>
 </html>

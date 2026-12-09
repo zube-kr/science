@@ -147,5 +147,6 @@ dyn("r6", $("r6"), () => fit() ? "약 " + (fit() * 6 * W1).toFixed(1) : "기록 
 const picked = id => () => { const b = $(id).querySelector(".picked"); return b ? b.dataset.value : ""; };
 ["self1", "self2"].forEach(id => WS.custom(id, { el: $(id), value: picked(id) }));
 </script>
+<script src="../../../js/save-kit.js" data-grade="1"></script>
 </body>
 </html>

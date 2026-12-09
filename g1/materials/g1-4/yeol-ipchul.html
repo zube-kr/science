@@ -273,5 +273,6 @@ function ptDraw(dt) {
 LB.loop($("pt-cv"), ptDraw); ptReset();
 WS.custom("pt_run", { el: $("pt-cv"), value: () => PT.hist.length ? `${$("pt-sand").value}/${$("pt-h").value}%/최대온도차${Math.max(...PT.hist.map(x => x[1] - x[2])).toFixed(1)}` : "" });
 </script>
+<script src="../../../js/save-kit.js" data-grade="1"></script>
 </body>
 </html>
