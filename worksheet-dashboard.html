@@ -321,7 +321,8 @@ function ago(iso){
 function renderList(){
   const q = $("q").value.trim().toLowerCase();
   const hide = $("hideEmpty").checked;
-  let items = st.sheets.filter(s => (!hide || s.rows > 0) && (!q || s.name.toLowerCase().includes(q)));
+  const HIDE_TABS = ["중간저장", "학생", "학습기록"];   // 중간 저장 원자료·명단(개인코드)·학습 성장 원자료는 목록에서 뺌
+  let items = st.sheets.filter(s => !HIDE_TABS.includes(s.name) && (!hide || s.rows > 0) && (!q || s.name.toLowerCase().includes(q)));
   const t = s => { const d = new Date(s.last); return isNaN(d) ? 0 : d.getTime(); };
   if (st.sort === "recent") items.sort((a, b) => t(b) - t(a) || a.name.localeCompare(b.name, "ko"));
   else items.sort((a, b) => a.name.localeCompare(b.name, "ko", { numeric: true }));

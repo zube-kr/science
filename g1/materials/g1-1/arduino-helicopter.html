@@ -132,5 +132,6 @@ const longer = () => { const a = avg("a"), b = avg("b"); return a == null || b =
 const c = { el: $("longer"), value: picked("longer"), check: v => longer() == null ? null : v === longer() }; Object.defineProperty(c, "answer", { get: () => longer() === "b" ? "날개 10 cm" : longer() === "a" ? "날개 6 cm" : "결과 표를 채우기" }); WS.custom("longer", c);
 ["self1", "self2"].forEach(id => WS.custom(id, { el: $(id), value: picked(id) }));
 </script>
+<script src="../../../js/save-kit.js" data-grade="1"></script>
 </body>
 </html>

@@ -374,5 +374,6 @@ $("bar-k").addEventListener("change", barDraw); barDraw(); window.addEventListen
 // 두 집단 나누기
 $("grp-tb").innerHTML = "<tr><th>행성</th><th>집단</th></tr>" + PL.map((p, i) => `<tr><td>${p[0]}</td><td><span class="choice-group" data-key="grp${i}" data-answer="${p[7]}"><button type="button" class="choice-btn" data-value="지구형">질량·반지름이 작은 집단 (지구형)</button><button type="button" class="choice-btn" data-value="목성형">질량·반지름이 큰 집단 (목성형)</button></span></td></tr>`).join("");
 </script>
+<script src="../../../js/save-kit.js" data-grade="1"></script>
 </body>
 </html>

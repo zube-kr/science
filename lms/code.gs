@@ -173,7 +173,7 @@ function lmsLogRows_(filter) {
 function lmsGet_(p) {
   p = p || {};
   var act = p.action;
-  if (["ping", "login", "student", "class", "codes"].indexOf(act) < 0) return null;
+  if (["ping", "login", "student", "class", "codes", "draftLoad"].indexOf(act) < 0) return null;
   p.sid = p.stu || p.sid;   // ※ 주소 매개변수 이름 'sid'는 구글이 막아서(400 오류) 'stu'를 씀
   try {
     if (act === "ping") return lmsOut_({ ok: true, app: "science-lms", version: LMS_VERSION, grade: lmsGrade_(),
@@ -181,6 +181,12 @@ function lmsGet_(p) {
     if (act === "login") {
       var s = lmsAuth_(p.sid, p.code);
       return s ? lmsOut_({ ok: true, name: s.name }) : lmsOut_({ ok: false, code: "auth", error: "번호 또는 개인코드가 맞지 않아요" });
+    }
+    if (act === "draftLoad") {   // 중간 저장 불러오기: 학생 본인만
+      var sd = lmsAuth_(p.sid, p.code);
+      if (!sd) return lmsOut_({ ok: false, code: "auth", error: "번호 또는 개인코드가 맞지 않아요" });
+      var d = lmsDraftFind_(sd.sid, String(p.page || ""));
+      return lmsOut_(d ? { ok: true, found: true, savedAt: d.savedAt, data: d.data } : { ok: true, found: false });
     }
     if (act === "student") {
       var st = lmsAuth_(p.sid, p.code);
@@ -206,6 +212,11 @@ function lmsPost_(b) {
     var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LMS_SH_LOG);
     if (!sh) return lmsOut_({ ok: false, error: "lmsSetup 을 먼저 실행하세요" });
     var rows = [];
+    if (b.action === "log" && b.draft) {   // 중간 저장: {action:"log", sid, code, draft:{page, data}}
+      var sd = lmsAuth_(b.sid, b.code);
+      if (!sd) return lmsOut_({ ok: false, code: "auth", error: "번호 또는 개인코드가 맞지 않아요" });
+      return lmsOut_(lmsDraftSave_(sd.sid, String(b.draft.page || ""), String(b.draft.data || "")));
+    }
     if (b.action === "log") {
       var s = lmsAuth_(b.sid, b.code);
       if (!s) return lmsOut_({ ok: false, code: "auth", error: "번호 또는 개인코드가 맞지 않아요" });
@@ -231,4 +242,57 @@ function lmsPost_(b) {
   } catch (err) {
     return lmsOut_({ ok: false, error: String(err) });
   } finally { try { lock.releaseLock(); } catch (e) {} }
+}
+
+/* ===================== 중간 저장('중간저장' 탭) =====================
+ * 학생이 워크시트에서 [💾 중간 저장]을 누르면 그 순간의 답(입력 칸·선택·순서)을 학생 번호·워크시트별로
+ * 한 줄에 덮어써 둡니다. 다음 시간에 같은 워크시트를 열고 개인코드로 연결하면 이어서 할 수 있어요.
+ * 한 칸에 다 안 들어가면 오른쪽 칸으로 나눠 저장합니다.
+ */
+var LMS_SH_DRAFT = "중간저장";
+var LMS_DRAFT_CHUNK = 45000, LMS_DRAFT_MAX = 400000;
+
+function lmsDraftSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(LMS_SH_DRAFT);
+  if (!sh) {
+    sh = ss.insertSheet(LMS_SH_DRAFT);
+    sh.appendRow(["sid", "워크시트", "저장 시각", "글자 수", "data"]);
+    sh.setFrozenRows(1);
+    sh.getRange("A:A").setNumberFormat("@");
+  }
+  return sh;
+}
+function lmsDraftFind_(sid, page) {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LMS_SH_DRAFT);
+  if (!sh || sh.getLastRow() < 2) return null;
+  var v = sh.getDataRange().getValues();
+  for (var i = 1; i < v.length; i++) {
+    if (String(v[i][0]) === sid && String(v[i][1]) === page) {
+      var data = v[i].slice(4).join("");
+      var t = v[i][2];
+      return { row: i + 1, savedAt: t instanceof Date ? t.getTime() : t, data: data };
+    }
+  }
+  return null;
+}
+function lmsDraftSave_(sid, page, data) {
+  if (!page) return { ok: false, error: "워크시트 이름이 없어요" };
+  if (data.length > LMS_DRAFT_MAX) return { ok: false, error: "저장할 내용이 너무 커요" };
+  var sh = lmsDraftSheet_();
+  var parts = [];
+  for (var i = 0; i < data.length; i += LMS_DRAFT_CHUNK) parts.push(data.slice(i, i + LMS_DRAFT_CHUNK));
+  if (!parts.length) parts.push("");
+  // 학생이 쓴 글이 '=' 로 시작해도 수식이 되지 않게(JSON이라 보통 '{'로 시작)
+  parts = parts.map(function (x, k) { return k === 0 && /^[=+\-@]/.test(x) ? "'" + x : x; });
+  var now = new Date();
+  var found = lmsDraftFind_(sid, page);
+  var row = found ? found.row : sh.getLastRow() + 1;
+  var width = Math.max(sh.getLastColumn(), 4 + parts.length);
+  var vals = [sid, page, now, data.length].concat(parts);
+  while (vals.length < width) vals.push("");
+  sh.getRange(row, 1, 1, 1).setNumberFormat("@");
+  sh.getRange(row, 5, 1, width - 4).setNumberFormat("@");
+  sh.getRange(row, 1, 1, width).setValues([vals]);
+  return { ok: true, savedAt: now.getTime(), size: data.length };
 }

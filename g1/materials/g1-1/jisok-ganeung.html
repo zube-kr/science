@@ -237,5 +237,6 @@ function rate() { const n = PR.chk.flat().filter(Boolean).length; $("pr-rate").t
 prTable();
 WS.custom("promise", { el: $("pr-tb"), value: () => PR.sel.map((s, i) => s + ":" + PR.chk[i].map(x => x ? 1 : 0).join("")).join(" ") });
 </script>
+<script src="../../../js/save-kit.js" data-grade="1"></script>
 </body>
 </html>

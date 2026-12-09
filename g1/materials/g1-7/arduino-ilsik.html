@@ -142,5 +142,6 @@ const picked = id => () => { const b = $(id).querySelector(".picked"); return b 
 const c = { el: $("darkest"), value: picked("darkest"), check: v => darkest() == null ? null : v === darkest() }; Object.defineProperty(c, "answer", { get: () => darkest() || "결과 표를 2칸 이상 채우기" }); WS.custom("darkest", c);
 ["self1", "self2"].forEach(id => WS.custom(id, { el: $(id), value: picked(id) }));
 </script>
+<script src="../../../js/save-kit.js" data-grade="1"></script>
 </body>
 </html>

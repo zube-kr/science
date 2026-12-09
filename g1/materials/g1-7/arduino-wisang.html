@@ -143,5 +143,6 @@ dyn("maxpos", $("maxpos"), () => maxPos() ? POS[maxPos() - 1][1] : "기록 4개 
 dyn("diff", $("diff"), () => R(3) != null && R(7) != null ? "약 " + Math.abs(R(3) - R(7)).toFixed(0) : "③·⑦ 기록 필요", v => R(3) != null && R(7) != null ? Math.abs(WS.toNumber(v) - Math.abs(R(3) - R(7))) <= 2 : null);
 ["self1", "self2"].forEach(id => WS.custom(id, { el: $(id), value: picked(id) }));
 </script>
+<script src="../../../js/save-kit.js" data-grade="1"></script>
 </body>
 </html>

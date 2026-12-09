@@ -177,5 +177,6 @@ dyn("r_meas", $("r-meas"), () => isNaN(measured()) ? "기록 없음" : "약 " + 
 // 자기 평가는 점수 없이 기록만
 ["self1", "self2", "self3"].forEach(id => WS.custom(id, { el: $(id), value: () => { const b = $(id).querySelector(".picked"); return b ? b.dataset.value : ""; } }));
 </script>
+<script src="../../../js/save-kit.js" data-grade="1"></script>
 </body>
 </html>
