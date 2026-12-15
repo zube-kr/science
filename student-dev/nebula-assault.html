@@ -691,8 +691,9 @@ canvas {
         const isHuge = kind === "sanctuary";
         const isCharge = kind === "charge";
         const isBeam = kind === "beam";
+        const isMissile = kind === "missile";
         const isProjectile = kind === "spread" || kind === "spiral" || kind === "crossfire";
-        const duration = isHuge ? 1.65 : (isCharge ? 0.92 : (isBeam ? 0.95 : (isProjectile ? 0.19 : 0.30)));
+        const duration = isHuge ? 1.65 : (isCharge ? 0.92 : (isBeam ? 0.95 : (isMissile ? 0.26 : (isProjectile ? 0.19 : 0.30))));
 
         // 보스 전용 버스: 강한 어택과 긴 잔향을 한 덩어리로 묶는다.
         const bus = audioCtx.createGain();
@@ -702,7 +703,7 @@ canvas {
         compressor.ratio.setValueAtTime(7, now);
         compressor.attack.setValueAtTime(0.002, now);
         compressor.release.setValueAtTime(0.28, now);
-        bus.gain.setValueAtTime(isHuge ? 0.90 : 0.80, now);
+        bus.gain.setValueAtTime(isHuge ? 0.90 : (isMissile ? 0.72 : 0.80), now);
         bus.connect(compressor);
         compressor.connect(audioBus || audioCtx.destination);
 
@@ -733,7 +734,7 @@ canvas {
         shaper.oversample = "4x";
         const midFilter = audioCtx.createBiquadFilter();
         midFilter.type = "bandpass";
-        midFilter.frequency.setValueAtTime(isHuge ? 420 : (isBeam ? 980 : 620), now);
+        midFilter.frequency.setValueAtTime(isHuge ? 420 : (isBeam ? 980 : (isMissile ? 260 : 620)), now);
         midFilter.Q.setValueAtTime(0.72, now);
         shaper.connect(midFilter);
         midFilter.connect(dry);
@@ -743,15 +744,15 @@ canvas {
         const roarGain = audioCtx.createGain();
         roar.type = "sawtooth";
         roar2.type = "square";
-        const base = isHuge ? 54 : (isCharge ? 68 : (isBeam ? 118 : 82));
+        const base = isHuge ? 54 : (isCharge ? 68 : (isBeam ? 118 : (isMissile ? 92 : 82)));
         roar.frequency.setValueAtTime(base, now);
-        roar.frequency.exponentialRampToValueAtTime(isCharge ? 520 : (isHuge ? 31 : (isProjectile ? 105 : 43)), now + duration);
+        roar.frequency.exponentialRampToValueAtTime(isCharge ? 520 : (isHuge ? 31 : (isMissile ? 48 : (isProjectile ? 105 : 43))), now + duration);
         roar2.frequency.setValueAtTime(base * 1.51, now);
-        roar2.frequency.exponentialRampToValueAtTime(isCharge ? 760 : (isProjectile ? 190 : 67), now + duration * 0.82);
+        roar2.frequency.exponentialRampToValueAtTime(isCharge ? 760 : (isMissile ? 72 : (isProjectile ? 190 : 67)), now + duration * 0.82);
         roar.detune.setValueAtTime(-9, now);
         roar2.detune.setValueAtTime(13, now);
         roarGain.gain.setValueAtTime(0.0001, now);
-        roarGain.gain.linearRampToValueAtTime(isCharge ? 0.72 : (isProjectile ? 0.78 : 0.95), now + (isCharge ? 0.58 : 0.006));
+        roarGain.gain.linearRampToValueAtTime(isCharge ? 0.72 : (isMissile ? 0.68 : (isProjectile ? 0.78 : 0.95)), now + (isCharge ? 0.58 : 0.006));
         roarGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
         roar.connect(shaper);
         roar2.connect(shaper);
@@ -780,7 +781,7 @@ canvas {
         sub.stop(now + 0.5);
 
         // 금속 파열/에너지 방전 노이즈. 충전은 상승, 발사는 폭발적으로 열린다.
-        const noiseDuration = isHuge ? 1.25 : (isCharge ? 0.72 : (isProjectile ? 0.11 : 0.48));
+        const noiseDuration = isHuge ? 1.25 : (isCharge ? 0.72 : (isMissile ? 0.22 : (isProjectile ? 0.11 : 0.48)));
         const sampleCount = Math.floor(audioCtx.sampleRate * noiseDuration);
         const buffer = audioCtx.createBuffer(1, sampleCount, audioCtx.sampleRate);
         const samples = buffer.getChannelData(0);
@@ -796,11 +797,11 @@ canvas {
         const noiseGain = audioCtx.createGain();
         noise.buffer = buffer;
         noiseFilter.type = "bandpass";
-        noiseFilter.frequency.setValueAtTime(isCharge ? 360 : (isHuge ? 680 : 1450), now);
-        noiseFilter.frequency.exponentialRampToValueAtTime(isCharge ? 4200 : 420, now + noiseDuration);
+        noiseFilter.frequency.setValueAtTime(isCharge ? 360 : (isHuge ? 680 : (isMissile ? 520 : 1450)), now);
+        noiseFilter.frequency.exponentialRampToValueAtTime(isCharge ? 4200 : (isMissile ? 150 : 420), now + noiseDuration);
         noiseFilter.Q.setValueAtTime(0.55, now);
         noiseGain.gain.setValueAtTime(0.0001, now);
-        noiseGain.gain.linearRampToValueAtTime(isCharge ? 0.32 : (isHuge ? 0.95 : (isProjectile ? 0.52 : 0.76)), now + (isCharge ? 0.62 : 0.004));
+        noiseGain.gain.linearRampToValueAtTime(isCharge ? 0.32 : (isHuge ? 0.95 : (isMissile ? 0.62 : (isProjectile ? 0.52 : 0.76))), now + (isCharge ? 0.62 : 0.004));
         noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + noiseDuration);
         noise.connect(noiseFilter);
         noiseFilter.connect(noiseGain);
@@ -1008,11 +1009,17 @@ canvas {
 
 
     // 스테이지가 높아질수록 적 처치/보스 격파 점수 보상만 단계적으로 증가한다.
-    // 1~5 스테이지는 기존 점수 그대로이며, 이후 5스테이지마다 40%씩 증가한다.
-    // 스테이지 진행 조건에는 기존 기본 점수(point)를 사용해 진행 속도는 바뀌지 않는다.
+    // 스테이지 진행에 필요한 점수는 기존 기준에서 20% 낮춰 진행 속도를 높인다.
     function getStageScoreMultiplier(stageNumber = stage) {
       const tier = Math.max(0, Math.floor((Math.max(1, stageNumber) - 1) / 5));
       return 1 + tier * 0.4;
+    }
+
+    function getRequiredStageScore(stageNumber) {
+      const baseScore = stageNumber === 1
+        ? 150
+        : (stageNumber <= 4 ? 150 + stageNumber * 50 : 300 + stageNumber * 100);
+      return Math.max(1, Math.round(baseScore * 0.8));
     }
 
     // --- 게임 상태 및 변수 ---
@@ -1023,7 +1030,7 @@ canvas {
     
     let stage = 1;
     let stageProgressScore = 0;
-    let requiredScoreForNext = 150; 
+    let requiredScoreForNext = getRequiredStageScore(1); 
 
     let player;
     let keys = {};
@@ -1044,8 +1051,10 @@ canvas {
     let lightningArcs = []; 
     
     let boss = null;
+    let lastRegularBossType = null;
     let bossBullets = [];
     let bossVerticalLasers = [];
+    let hunterLasers = [];
     let bossSafeZonePattern = null;
 
     let spawnTimer = 0;
@@ -1076,7 +1085,7 @@ canvas {
       ITEM_DROP_CHANCE = 0.4;
       stage = 1;
       stageProgressScore = 0;
-      requiredScoreForNext = 150; 
+      requiredScoreForNext = getRequiredStageScore(1); 
 
       player = {
         x: canvas.width / 2,
@@ -1114,6 +1123,7 @@ canvas {
       boss = null;
       bossBullets = [];
       bossVerticalLasers = [];
+      hunterLasers = [];
       bossSafeZonePattern = null;
       spawnTimer = 0;
       lastShot = 0;
@@ -1436,6 +1446,7 @@ canvas {
       bullets.length = 0;
       bossBullets.length = 0;
       bossVerticalLasers.length = 0;
+      hunterLasers.length = 0;
       lightningArcs.length = 0;
       dashTrails.length = 0;
       explosions.length = 0;
@@ -1448,6 +1459,31 @@ canvas {
       wChargeLocked = false;
 
       const isMilestoneBoss = stage % 20 === 0;
+      // 20스테이지 공허 군주는 고정 등장. 그 외 5스테이지 보스는 가중치 추첨.
+      let regularBossType = "standard";
+      if (!isMilestoneBoss) {
+        // 모든 일반 보스의 기본 등장 가중치를 동일하게 설정한다.
+        // 직전 보스 연속 등장은 기존처럼 제외하므로 나머지 3종은 각각 1/3 확률이다.
+        const bossPool = [
+          { type: "standard", weight: 1 },
+          { type: "barrage", weight: 1 },
+          { type: "carrier", weight: 1 },
+          { type: "hunter", weight: 1 }
+        ].filter(entry => entry.type !== lastRegularBossType);
+        const totalWeight = bossPool.reduce((sum, entry) => sum + entry.weight, 0);
+        let roll = Math.random() * totalWeight;
+        for (const entry of bossPool) {
+          roll -= entry.weight;
+          if (roll <= 0) { regularBossType = entry.type; break; }
+        }
+        lastRegularBossType = regularBossType;
+      }
+      const regularBossNames = {
+        standard: "강습 전함", barrage: "포격 요새", carrier: "군단 지휘함", hunter: "성간 추적자"
+      };
+      const regularBossColors = {
+        standard: "#ff625b", barrage: "#ff9b45", carrier: "#62e0a2", hunter: "#e56cff"
+      };
       const bossSize = 100 + (stage * 2);
       
       let bossHp = stage <= 5 
@@ -1471,7 +1507,14 @@ canvas {
         maxHp: bossHp,
         speed: (2.0 + (stage * 0.08)) * difficulty.bossSpeedMultiplier,
         vx: (2.0 + (stage * 0.08)) * difficulty.bossSpeedMultiplier,
-        color: stage > 10 ? "#e74c3c" : "#9b59b6", 
+        // 보스는 화면 중앙부를 순찰하며, 벽에 붙어 왕복하는 움직임을 피한다.
+        moveChangeTimer: 80 + Math.random() * 55,
+        moveTargetX: canvas.width / 2 - bossSize / 2,
+        moveTargetVx: 0,
+        moveSpeedFactor: 1,
+        color: isMilestoneBoss ? (stage > 10 ? "#e74c3c" : "#9b59b6") : regularBossColors[regularBossType],
+        type: isMilestoneBoss ? "voidlord" : regularBossType,
+        displayName: isMilestoneBoss ? "공허 군주" : regularBossNames[regularBossType],
         point: stage * 300,
         scoreReward: Math.round(stage * 300 * getStageScoreMultiplier(stage)),
         introMode: true,
@@ -1486,6 +1529,16 @@ canvas {
         healingTimer: 0,
         repairNode: null,
         repairCoreSpawnCount: 0,
+        hunterCloneTimer: 0,
+        hunterTeleportCharge: 0,
+        hunterWarningTimer: 0,
+        hunterTeleportCycleTimer: 50,
+        hunterTeleportEffectTimer: 0,
+        hunterTeleportEffectMax: 48,
+        hunterClonePositions: [],
+        hunterClonesActive: false,
+        barrageBurstRemaining: 0,
+        barrageBurstTimer: 0,
 
         targetLaser: {
           active: false,
@@ -1502,8 +1555,9 @@ canvas {
       triggerShake(isMilestoneBoss ? 22 : 18, isMilestoneBoss ? 42 : 35);
     }
 
-    function spawnEnemy() {
-      if (boss) return;
+    function spawnEnemy(bossMinion = false, spawnOrigin = null) {
+      if (boss && !bossMinion) return;
+      if (bossMinion && (!boss || boss.type !== "carrier")) return;
 
       const size = 28 + Math.random() * 20;
       const isGreen = Math.random() < 0.5;
@@ -1542,12 +1596,21 @@ canvas {
       const speedBoost = Math.max(0, (stage - 1) * 0.25);
       const baseSpeed = stage <= 3 ? (1.5 + Math.random() * 1.5) : (2 + Math.random() * 2);
 
+      const minionX = bossMinion && spawnOrigin
+        ? Math.max(8, Math.min(canvas.width - size - 8, spawnOrigin.x + spawnOrigin.width / 2 - size / 2 + (Math.random() - 0.5) * spawnOrigin.width * 0.42))
+        : bossMinion && boss
+          ? Math.max(8, Math.min(canvas.width - size - 8, boss.x + boss.width / 2 - size / 2 + (Math.random() - 0.5) * boss.width * 0.8))
+          : Math.random() * (canvas.width - size);
       enemies.push({
-        x: Math.random() * (canvas.width - size),
-        y: -size,
+        x: minionX,
+        y: bossMinion && spawnOrigin
+          ? spawnOrigin.y + spawnOrigin.height * 0.58
+          : bossMinion && boss ? boss.y + boss.height * 0.52 : -size,
         width: size,
         height: size,
-        speed: (baseSpeed + speedBoost) * getDifficultySettings().enemySpeedMultiplier,
+        speed: bossMinion
+          ? (1.0 + Math.random() * 0.45) * getDifficultySettings().enemySpeedMultiplier
+          : (baseSpeed + speedBoost) * getDifficultySettings().enemySpeedMultiplier,
         color: palette.accent,
         hullColor: palette.hull,
         plateColor: palette.plate,
@@ -1559,13 +1622,51 @@ canvas {
         displayName: difficultyMode === "easy"
           ? `${visualTier >= 4 ? "대장 " : visualTier >= 2 ? "튼튼 " : ""}${["몽실이", "토끼콩", "방울이"][design]}`
           : "",
-        point: baseEnemyPoint,
-        scoreReward: Math.round(baseEnemyPoint * getStageScoreMultiplier(stage)),
-        // 16스테이지부터 일반 적은 기존 밸런스대로 기본 공격 2~3회에 파괴
-        hp: stage >= 16 ? (Math.random() < 0.5 ? 2 : 3) : 1,
-        maxHp: stage >= 16 ? 3 : 1,
+        point: bossMinion ? 0 : baseEnemyPoint,
+        scoreReward: bossMinion ? 0 : Math.round(baseEnemyPoint * getStageScoreMultiplier(stage)),
+        bossMinion,
+        minionShotTimer: bossMinion ? 48 + Math.random() * 42 : 0,
+        // 보스 호위기는 한 번의 공격에 파괴되도록 하여 전투가 지나치게 복잡해지지 않게 한다.
+        hp: bossMinion ? 1 : (stage >= 16 ? (Math.random() < 0.5 ? 2 : 3) : 1),
+        maxHp: bossMinion ? 1 : (stage >= 16 ? 3 : 1),
         laserHitCooldown: 0
       });
+    }
+
+    function spawnCarrierWarship() {
+      if (!boss || boss.type !== "carrier" || boss.isMilestone) return false;
+      if (enemies.some(enemy => enemy.carrierWarship)) return false;
+      const width = Math.min(124, Math.max(104, canvas.width * 0.25));
+      const height = 76;
+      // 중강습 전함은 보조 보스급 내구도를 갖도록 체력을 크게 높이고, 스테이지에 따라 추가로 증가시킨다.
+      const hp = Math.max(200, Math.round((220 + stage * 14) * getDifficultySettings().bossHpMultiplier));
+      enemies.push({
+        x: Math.max(8, Math.min(canvas.width - width - 8, boss.x + boss.width / 2 - width / 2)),
+        y: Math.max(112, boss.y + boss.height + 28),
+        width, height,
+        speed: 0,
+        color: "#62e0a2",
+        hullColor: "#102d35",
+        plateColor: "#347e70",
+        coreColor: "#d8fff0",
+        visualTier: Math.min(4, Math.max(2, Math.floor((stage - 1) / 5))),
+        design: 1,
+        bossMinion: false,
+        carrierWarship: true,
+        warshipHp: hp,
+        hp,
+        maxHp: hp,
+        warshipAge: 0,
+        warshipShotTimer: 62,
+        warshipSummonTimer: 150,
+        warshipMovePhase: Math.random() * Math.PI * 2,
+        laserHitCooldown: 0,
+        scoreReward: 0,
+        point: 0
+      });
+      addScoreText(boss.x + boss.width / 2, boss.y + boss.height + 24, "중강습 전함 출격!", "#9effd0");
+      createExplosion(boss.x + boss.width / 2, boss.y + boss.height + 18, "#62e0a2", 16);
+      return true;
     }
 
     function spawnItem(x, y, force = false) {
@@ -1722,13 +1823,20 @@ canvas {
         };
 
         if (circleCircleCollision({ x, y, radius: aoeRadius }, enemyCircle, 0)) {
+          // 중강습 전함은 광역탄 한 번에 즉시 제거되지 않는다. 다른 적처럼 실제 체력만큼 피해를 받는다.
+          if (enemy.carrierWarship) {
+            enemy.hp = Math.max(0, (enemy.hp ?? enemy.maxHp ?? 1) - damage);
+            createExplosion(enemyCircle.x, enemyCircle.y, enemy.color, 4);
+            if (enemy.hp > 0) continue;
+          }
+
           const earnedPoints = enemy.scoreReward ?? enemy.point;
           score += earnedPoints;
           if (!boss) checkStageProgress(enemy.point);
 
           createExplosion(enemyCircle.x, enemyCircle.y, enemy.color, 12);
-          addScoreText(enemyCircle.x, enemyCircle.y, `+${earnedPoints.toLocaleString("ko-KR")}`, enemy.color);
-          spawnItem(enemyCircle.x, enemyCircle.y);
+          if (earnedPoints > 0) addScoreText(enemyCircle.x, enemyCircle.y, `+${earnedPoints.toLocaleString("ko-KR")}`, enemy.color);
+          if (!enemy.bossMinion) spawnItem(enemyCircle.x, enemyCircle.y);
           enemies.splice(k, 1);
 
           if (boss) break;
@@ -1788,8 +1896,8 @@ canvas {
       score += earnedPoints;
       if (!boss) checkStageProgress(enemy.point);
       createExplosion(ex, ey, enemy.color, 6);
-      addScoreText(ex, ey, `+${earnedPoints.toLocaleString("ko-KR")}`, enemy.color);
-      spawnItem(ex, ey);
+      if (earnedPoints > 0) addScoreText(ex, ey, `+${earnedPoints.toLocaleString("ko-KR")}`, enemy.color);
+      if (!enemy.bossMinion) spawnItem(ex, ey);
       return true;
     }
 
@@ -1979,6 +2087,94 @@ canvas {
       return beams;
     }
 
+    function executeHunterTeleportAttack() {
+            // 이 함수는 executeBossAttack 바깥에서 호출되므로 난이도 설정을 자체적으로 가져온다.
+            const difficulty = getDifficultySettings();
+            // 충전 완료: 위치를 순간 이동시키고 양옆 분신과 함께 네 갈래 추격 레이저를 발사.
+            const oldX = boss.x + boss.width / 2;
+            const oldY = boss.y + boss.height / 2;
+            // 화면 가장자리로 강제 이동시키지 않고, 전장 안쪽의 넓은 구간에서 목적지를 고른다.
+            // 이전 코드는 현재 위치와 가까운 좌표가 나오면 무조건 반대편 끝(maxX 또는 24)으로
+            // 보내서 순간이동할 때마다 벽 쪽에 붙는 문제가 있었다.
+            const sideMargin = Math.max(42, Math.min(90, canvas.width * 0.12));
+            const minX = sideMargin;
+            const maxX = Math.max(minX + 1, canvas.width - boss.width - sideMargin);
+            const minTravel = Math.min(canvas.width * 0.24, (maxX - minX) * 0.42);
+            let newX = minX + Math.random() * Math.max(1, maxX - minX);
+            if (Math.abs(newX - boss.x) < minTravel) {
+              // 현재 위치에서 충분히 떨어진 반대쪽 절반을 선택하되, 끝 좌표로 고정하지 않는다.
+              const currentCenter = boss.x + boss.width / 2;
+              const split = canvas.width / 2;
+              if (currentCenter < split) {
+                const farMin = Math.max(minX, split + boss.width * 0.08);
+                newX = farMin + Math.random() * Math.max(1, maxX - farMin);
+              } else {
+                const farMax = Math.min(maxX, split - boss.width * 1.08);
+                newX = minX + Math.random() * Math.max(1, farMax - minX);
+              }
+            }
+            newX = Math.max(minX, Math.min(maxX, newX));
+            createExplosion(oldX, oldY, "#fff2ff", 12);
+            createExplosion(oldX, oldY, "#e56cff", 10);
+            boss.x = Math.max(0, Math.min(canvas.width - boss.width, newX));
+            boss.vx = (Math.random() < 0.5 ? -1 : 1) * boss.speed * 0.9;
+            boss.moveTargetVx = boss.vx;
+            boss.moveTargetX = boss.x;
+            boss.moveSpeedFactor = 0.9;
+            boss.moveChangeTimer = 35 + Math.random() * 35;
+            const newCenterX = boss.x + boss.width / 2;
+            const newCenterY = boss.y + boss.height / 2;
+            createExplosion(newCenterX, newCenterY, "#ffffff", 18);
+            createExplosion(newCenterX, newCenterY, "#fff2ff", 14);
+            createExplosion(newCenterX, newCenterY, "#e56cff", 12);
+            boss.hunterTeleportEffectTimer = 48;
+            boss.hunterTeleportEffectMax = 48;
+            const cloneOffset = Math.max(78, boss.width * 0.9);
+            const leftCloneX = Math.max(30, newCenterX - cloneOffset);
+            const rightCloneX = Math.min(canvas.width - 30, newCenterX + cloneOffset);
+            boss.hunterClonePositions = [leftCloneX, rightCloneX];
+            boss.hunterCloneTimer = 72;
+            boss.hunterClonesActive = true;
+            // 레이저 발사점은 분신 좌표가 아니라 성간 추격자 본체의 낫 날개 안쪽 발사구에 고정한다.
+            // 본체 그래픽은 boss.width / 100 비율로 확대되므로 같은 비율을 적용해 좌표를 맞춘다.
+            const hullScale = boss.width / 100;
+            const hullCenterX = boss.x + boss.width / 2;
+            const hullCenterY = boss.y + boss.height / 2;
+            const emitterLocalXs = [-58, -20, 20, 58];
+            // 같은 일제 사격에 속한 네 빔은 발사음도 한 번만 공유한다.
+            const soundGroup = { played: false };
+            const warnDuration = Math.max(2, Math.round(54 * difficulty.bossWarningMultiplier));
+            for (let emitterIndex = 0; emitterIndex < emitterLocalXs.length; emitterIndex++) {
+              const localX = emitterLocalXs[emitterIndex];
+              const sourceX = hullCenterX + localX * hullScale;
+              const sourceY = hullCenterY - 13 * hullScale;
+              // 네 발사구가 각각 다른 시점에 조준을 멈춘다. 멈춘 뒤에는 발사 직전까지
+              // 해당 레이저의 방향을 고정해 플레이어가 공격 궤적을 읽고 피할 수 있게 한다.
+              const earliestLock = Math.min(12, Math.max(1, warnDuration - 1));
+              const latestLock = Math.max(earliestLock, warnDuration - 1);
+              const lockAt = earliestLock + Math.floor(Math.random() * (latestLock - earliestLock + 1));
+              hunterLasers.push({
+                x: sourceX, y: sourceY,
+                // 발사점은 보스 본체에 묶여 있어 경고선과 발사 빔이 보스 이동을 따라간다.
+                sourceLocalX: localX,
+                sourceLocalY: -13,
+                emitterIndex,
+                angle: Math.atan2(player.y - sourceY, player.x - sourceX),
+                targetX: player.x,
+                targetY: player.y,
+                lockAt,
+                soundGroup,
+                timer: 0,
+                // 네 레이저는 같은 시점에 발사하되 조준을 멈추는 시점은 각각 다르다.
+                warnDuration,
+                fireDuration: Math.max(16, Math.round(20 * difficulty.bossFireMultiplier)),
+                color: "#e56cff"
+              });
+            }
+            addScoreText(newCenterX, newCenterY - boss.height * 0.62, "추적 레이저 조준 경고!", "#f2b8ff");
+            triggerShake(5, 8);
+    }
+
     function executeBossAttack() {
       const bx = boss.x + boss.width / 2;
       const by = boss.y + boss.height / 2;
@@ -1988,9 +2184,20 @@ canvas {
       const projectileScale = difficulty.bossProjectileCountMultiplier;
       const isSanctuaryBoss = boss.isMilestone && boss.phase === 2;
       // VOID SANCTUARY는 기존 1/6 선택보다 드물게, 약 1/10 확률로 등장한다.
-      let pattern = isSanctuaryBoss
-        ? (Math.random() < 0.10 ? 5 : Math.floor(Math.random() * 5))
-        : Math.floor(Math.random() * (boss.isMilestone ? 5 : (stage <= 4 ? 2 : 4)));
+      let pattern;
+      if (isSanctuaryBoss) {
+        pattern = Math.random() < 0.10 ? 5 : Math.floor(Math.random() * 5);
+      } else if (!boss.isMilestone && boss.type === "barrage") {
+        // 미사일 점사와 직선 레이저를 비슷한 빈도로 섞어 사용한다.
+        pattern = Math.random() < 0.55 ? 6 : 2;
+      } else if (!boss.isMilestone && boss.type === "carrier") {
+        // 군단 지휘함은 산탄 포격과 함대 증원을 한 번에 지휘한다.
+        pattern = 6;
+      } else if (!boss.isMilestone && boss.type === "hunter") {
+        pattern = 7; // 성간 추적자: 순간이동 후 분신과 동시 추격 레이저
+      } else {
+        pattern = Math.floor(Math.random() * (boss.isMilestone ? 5 : (stage <= 4 ? 2 : 4)));
+      }
       // 수리 코어가 활성/임박한 동안에는 광역 패턴을 건너뛴다.
       if (isSanctuaryBoss && pattern === 5 && (boss.repairNode || boss.healCooldown <= 90)) {
         pattern = Math.floor(Math.random() * 5);
@@ -2040,11 +2247,14 @@ canvas {
           playBossAttackSound("charge");
           const baseLaserCount = stage >= 15 ? 3 : (stage >= 10 ? 2 : 1);
           const laserCount = Math.max(1, Math.ceil(baseLaserCount * projectileScale));
+          // 같은 공격에서 동시에 떨어지는 수직 레이저는 발사음을 한 번만 공유한다.
+          const verticalLaserSoundGroup = { played: false };
           for (let c = 0; c < laserCount; c++) {
             bossVerticalLasers.push({
               x: 50 + Math.random() * (canvas.width - 100),
               width: 42,
               timer: 0,
+              soundGroup: verticalLaserSoundGroup,
               warnDuration: Math.round(Math.max(40, 65 - stage * 2) * difficulty.bossWarningMultiplier),
               fireDuration: Math.max(12, Math.round(22 * difficulty.bossFireMultiplier))
             });
@@ -2088,6 +2298,81 @@ canvas {
           break;
         }
 
+        case 6: {
+          if (!boss.isMilestone && boss.type === "barrage") {
+            // 포격 요새: 미니건처럼 짧은 간격으로 한 발씩 연속 발사한다.
+            // 각 미사일은 발사 순간 플레이어를 조준하고, 발사 후에는 직선으로만 비행한다.
+            playBossAttackSound("missile");
+            // 연사는 짧은 점사로 제한해 공격이 끊임없이 이어지는 느낌을 방지한다.
+            // 난이도에 따라 탄 수는 조금 달라지지만 최대 7발까지만 발사한다.
+            boss.barrageBurstRemaining = Math.min(7, Math.max(4, Math.ceil(6 * projectileScale)));
+            boss.barrageBurstTimer = 0;
+            addScoreText(bx, by - boss.height * 0.55, "연속 미사일 포격!", "#ffc078");
+          } else if (!boss.isMilestone && boss.type === "carrier") {
+            // 군단 지휘함은 산탄 포격과 증원 출격을 동시에 실행한다.
+            playBossAttackSound("spread");
+            const activeMinions = enemies.filter(enemy => enemy.bossMinion && !enemy.carrierWarship).length;
+            const summonCount = Math.min(2, Math.max(0, 3 - activeMinions));
+            for (let i = 0; i < summonCount; i++) spawnEnemy(true);
+            spawnCarrierWarship();
+
+            const aimAngle = Math.PI / 2; // 플레이어를 추적하지 않고 화면 아래쪽으로 고정 발사
+            const pelletCount = Math.max(5, Math.ceil(7 * projectileScale));
+            const spreadAngle = Math.PI * 0.34;
+            const startAngle = aimAngle - spreadAngle / 2;
+            const pelletSpeed = bulletSpeed * 0.82;
+            for (let i = 0; i < pelletCount; i++) {
+              const angle = pelletCount === 1 ? aimAngle : startAngle + spreadAngle * (i / (pelletCount - 1));
+              bossBullets.push({
+                x: bx, y: by + boss.height * 0.22,
+                vx: Math.cos(angle) * pelletSpeed,
+                vy: Math.sin(angle) * pelletSpeed,
+                radius: 8, color: "#79f3d0", type: "shotgun"
+              });
+            }
+            addScoreText(bx, by - boss.height * 0.55, "산탄 포격 · 함대 증원!", "#9effd0");
+          }
+          break;
+        }
+
+        case 7: {
+          if (!boss.isMilestone && boss.type === "hunter") {
+            // 짧게 에너지를 모은 뒤 섬광과 함께 순간이동하고 추격 레이저를 발사한다.
+            boss.hunterTeleportCharge = 20;
+            boss.hunterTeleportChargeMax = 20;
+            playBossAttackSound("charge");
+          }
+          break;
+        }
+
+        case 8: {
+          if (!boss.isMilestone && boss.type === "carrier") {
+            // 군단 지휘함 산탄 포격: 플레이어 방향을 중심으로 넓게 퍼지는 다발 탄환.
+            playBossAttackSound("spread");
+            const aimAngle = Math.PI / 2; // 플레이어를 추적하지 않고 화면 아래쪽으로 고정 발사
+            const basePelletCount = 7;
+            const pelletCount = Math.max(5, Math.ceil(basePelletCount * projectileScale));
+            const spreadAngle = Math.PI * 0.34;
+            const startAngle = aimAngle - spreadAngle / 2;
+            const pelletSpeed = bulletSpeed * 0.82;
+            for (let i = 0; i < pelletCount; i++) {
+              const angle = pelletCount === 1
+                ? aimAngle
+                : startAngle + spreadAngle * (i / (pelletCount - 1));
+              bossBullets.push({
+                x: bx, y: by + boss.height * 0.22,
+                vx: Math.cos(angle) * pelletSpeed,
+                vy: Math.sin(angle) * pelletSpeed,
+                radius: 8,
+                color: "#79f3d0",
+                type: "shotgun"
+              });
+            }
+            addScoreText(bx, by - boss.height * 0.55, "산탄 포격!", "#8fffe0");
+          }
+          break;
+        }
+
         case 5: {
           // 2페이지 전용: 안전 구역 한 곳을 제외한 전장을 광역 레이저로 휩쓴다.
           const safeWidth = difficulty.bossSafeWidth;
@@ -2112,9 +2397,13 @@ canvas {
         }
       }
 
-      const baseRestTimer = (boss.isMilestone && boss.phase === 2 && pattern === 5)
-        ? 165
-        : (stage <= 5 ? 80 : Math.max(45, 95 - (stage * 3)));
+      const baseRestTimer = (!boss.isMilestone && boss.type === "barrage")
+        ? (24 + Math.random() * 12) // 짧은 재정비 시간으로 미사일 점사와 레이저가 서로 겹칠 수 있다.
+        : ((!boss.isMilestone && boss.type === "hunter" && pattern === 7)
+          ? (55 + Math.random() * 25) // 추격 레이저 중심의 공격이므로 약 0.9~1.3초 간격으로 압박한다.
+          : ((boss.isMilestone && boss.phase === 2 && pattern === 5)
+            ? 165
+            : (stage <= 5 ? 80 : Math.max(45, 95 - (stage * 3)))));
       boss.restTimer = Math.round(baseRestTimer * difficulty.bossRestMultiplier);
 
       if (!bossSafeZonePattern && stage >= 10 && (boss.hp / boss.maxHp) <= 0.4 && Math.random() < (0.5 * difficulty.extraBossLaserChanceMultiplier)) {
@@ -2209,16 +2498,87 @@ canvas {
             }
           }
         } else {
+          // 보스가 벽에서만 왕복하지 않도록 화면 중앙의 넓은 구역에 순찰 목표를 둔다.
+          // 목표 지점에 도착하거나 일정 시간이 지나면 중앙부의 다른 지점을 선택한다.
+          const patrolMargin = Math.max(24, canvas.width * 0.12);
+          const patrolMinX = Math.min(patrolMargin, Math.max(0, (canvas.width - boss.width) / 2));
+          const patrolMaxX = Math.max(patrolMinX, canvas.width - boss.width - patrolMargin);
+          boss.moveChangeTimer--;
+          const reachedPatrolPoint = Number.isFinite(boss.moveTargetX) && Math.abs(boss.x - boss.moveTargetX) < 14;
+          if (!Number.isFinite(boss.moveTargetX) || boss.moveChangeTimer <= 0 || reachedPatrolPoint) {
+            const range = Math.max(0, patrolMaxX - patrolMinX);
+            let nextTargetX = patrolMinX + Math.random() * range;
+            // 너무 짧은 왕복이 반복되지 않도록 현재 위치에서 충분히 떨어진 지점을 우선한다.
+            if (range > 100 && Math.abs(nextTargetX - boss.x) < range * 0.28) {
+              const currentCenter = boss.x + boss.width / 2;
+              const screenCenter = canvas.width / 2;
+              if (currentCenter < screenCenter) {
+                nextTargetX = patrolMinX + range * (0.52 + Math.random() * 0.43);
+              } else {
+                nextTargetX = patrolMinX + range * (Math.random() * 0.43);
+              }
+            }
+            boss.moveTargetX = Math.max(patrolMinX, Math.min(patrolMaxX, nextTargetX));
+            boss.moveSpeedFactor = 0.82 + Math.random() * 0.30;
+            boss.moveChangeTimer = 105 + Math.random() * 75;
+          }
+
+          // 목표 지점 방향으로 부드럽게 가속하고, 도착 직전에는 자연스럽게 감속한다.
+          const distanceToTarget = boss.moveTargetX - boss.x;
+          const directionToTarget = Math.sign(distanceToTarget);
+          const desiredSpeed = directionToTarget * boss.speed * boss.moveSpeedFactor;
+          const brakingDistance = Math.max(28, boss.speed * 10);
+          boss.moveTargetVx = Math.abs(distanceToTarget) < brakingDistance
+            ? desiredSpeed * Math.min(1, Math.abs(distanceToTarget) / brakingDistance)
+            : desiredSpeed;
+          boss.vx += (boss.moveTargetVx - boss.vx) * 0.065;
           boss.x += boss.vx;
-          if (boss.x <= 0 || boss.x + boss.width >= canvas.width) {
-            boss.vx *= -1;
+
+          // 순찰 구역을 벗어나지 않도록 보정한다. 일반 이동 중 벽 끝까지 밀려나지 않는다.
+          if (boss.x < patrolMinX) {
+            boss.x = patrolMinX;
+            boss.vx = Math.max(0, boss.vx);
+          } else if (boss.x > patrolMaxX) {
+            boss.x = patrolMaxX;
+            boss.vx = Math.min(0, boss.vx);
           }
           
           const isLaserRunning = boss.targetLaser.active;
           const isSanctuaryRunning = !!bossSafeZonePattern;
 
-          // 광역 공격 중에는 다른 공격을 시작하지 않고 공격 쿨다운도 멈춘다.
-          if (isSanctuaryRunning) {
+          // 성간 추격자는 일반 공격 선택/쿨다운과 분리된 전용 주기로 전투 내내 순간이동한다.
+          // 경보(0.8초) -> 보라색 충전(약 0.33초) -> 순간이동 순서로 반복한다.
+          if (boss.type === "hunter" && boss.hunterTeleportEffectTimer > 0) {
+            boss.hunterTeleportEffectTimer--;
+          }
+          if (boss.type === "hunter") {
+            if (boss.hunterWarningTimer > 0) {
+              boss.hunterWarningTimer--;
+              if (boss.hunterWarningTimer <= 0) {
+                boss.hunterTeleportCharge = 20;
+                boss.hunterTeleportChargeMax = 20;
+                playBossAttackSound("charge");
+              }
+            } else if (boss.hunterTeleportCharge > 0) {
+              boss.hunterTeleportCharge--;
+              if (boss.hunterTeleportCharge <= 0) {
+                executeHunterTeleportAttack();
+                boss.hunterTeleportCycleTimer = 80;
+              }
+            } else if (boss.hunterTeleportCycleTimer > 0) {
+              boss.hunterTeleportCycleTimer--;
+            } else {
+              // 순간이동 자체에는 별도 경보를 띄우지 않는다. 곧바로 보라색 충전을 시작한다.
+              boss.hunterTeleportCharge = 20;
+              boss.hunterTeleportChargeMax = 20;
+              playBossAttackSound("charge");
+            }
+          }
+
+          // 성간 추격자는 전용 순간이동 주기를 사용하므로 일반 보스 공격 선택에서 제외한다.
+          if (boss.type === "hunter") {
+            // 전용 경보/충전/순간이동 시퀀스가 위에서 처리된다.
+          } else if (isSanctuaryRunning) {
             // 전용 패턴 종료 후 휴식 시간은 종료 처리부에서 설정한다.
           } else if (boss.restTimer > 0) {
             boss.restTimer--;
@@ -2251,6 +2611,73 @@ canvas {
             } 
             else {
               boss.targetLaser.active = false;
+            }
+          }
+        }
+
+        // 포격 요새의 미사일 연사: 매 프레임 카운터를 갱신해 일정한 간격으로 한 발씩 발사.
+        // 조준은 발사 순간에만 계산하므로 미사일 자체는 유도하지 않고 직선으로 날아간다.
+        if (boss.type === "barrage" && boss.barrageBurstRemaining > 0 && !boss.introMode) {
+          if (boss.barrageBurstTimer > 0) {
+            boss.barrageBurstTimer--;
+          } else {
+            // 양쪽 날개 끝의 발사구에서 번갈아 발사한다.
+            const launchSide = (boss.barrageBurstRemaining % 2 === 0) ? -1 : 1;
+            const launchX = boss.x + boss.width / 2 + launchSide * boss.width * 0.73;
+            const launchY = boss.y + boss.height * 0.50;
+            const aimAngle = Math.atan2(player.y - launchY, player.x - launchX);
+            const missileSpeed = (2.6 + stage * 0.15) * getDifficultySettings().bossBulletSpeedMultiplier * 1.28;
+            bossBullets.push({
+              x: launchX, y: launchY,
+              vx: Math.cos(aimAngle) * missileSpeed,
+              vy: Math.sin(aimAngle) * missileSpeed,
+              radius: 11, color: "#ff9b45", type: "missile"
+            });
+            boss.barrageBurstRemaining--;
+            boss.barrageBurstTimer = 5;
+          }
+        }
+
+        if (boss.type === "hunter" && hunterLasers.length) {
+          for (let i = hunterLasers.length - 1; i >= 0; i--) {
+            const shot = hunterLasers[i];
+            shot.timer++;
+            // 경고 중뿐 아니라 실제 발사 중에도 발사구와 빔 방향을 보스/플레이어에 맞춰 갱신한다.
+            // 따라서 성간 추격자가 이동하거나 순간적으로 위치를 바꿔도 레이저가 제자리에 남지 않는다.
+            const currentScale = boss.width / 100;
+            shot.x = boss.x + boss.width / 2 + shot.sourceLocalX * currentScale;
+            shot.y = boss.y + boss.height / 2 + shot.sourceLocalY * currentScale;
+            // 각 레이저는 자신에게 배정된 lockAt 시점까지만 플레이어를 추적한다.
+            // lockAt 이후부터 발사 종료까지 방향을 고정해 네 갈래가 각기 다른 시점에 조준을 멈춘다.
+            if (shot.timer <= shot.lockAt) {
+              shot.targetX = player.x;
+              shot.targetY = player.y;
+              shot.angle = Math.atan2(player.y - shot.y, player.x - shot.x);
+            }
+            if (shot.timer === shot.warnDuration + 1) {
+              // 네 갈래 레이저가 동시에 발사되어도 공통 발사음과 발사 순간 연출은 한 번만 실행한다.
+              if (shot.soundGroup && !shot.soundGroup.played) {
+                shot.soundGroup.played = true;
+                playBossAttackSound("beam");
+                // 네 발사구에서 짧은 에너지 파편을 터뜨려 발사 순간을 강조한다.
+                for (const emitter of hunterLasers) {
+                  createExplosion(emitter.x, emitter.y, "#fff2ff", 5);
+                  createExplosion(emitter.x, emitter.y, "#e56cff", 4);
+                }
+                triggerShake(7, 10);
+              }
+            } else if (shot.timer > shot.warnDuration + 3 && shot.timer <= shot.warnDuration + shot.fireDuration) {
+              // 빔이 화면에 선명하게 나타난 뒤 3프레임 후부터 피해 판정을 시작한다.
+              // 시각 효과와 충돌 판정을 분리하지 않고 같은 고정 방향을 사용한다.
+              const endX = shot.x + Math.cos(shot.angle) * 1500;
+              const endY = shot.y + Math.sin(shot.angle) * 1500;
+              if (lineCircleCollision(shot.x, shot.y, endX, endY, player.x, player.y, player.hitRadius + 5)) {
+                damagePlayer();
+              }
+            } else if (shot.timer <= shot.warnDuration + shot.fireDuration) {
+              // 발사 직후의 짧은 시각적 선행 구간: 빔은 보이지만 아직 피해를 주지 않는다.
+            } else {
+              hunterLasers.splice(i, 1);
             }
           }
         }
@@ -2332,7 +2759,13 @@ canvas {
         const vl = bossVerticalLasers[i];
         vl.timer++;
 
-        if (vl.timer === vl.warnDuration) playBossAttackSound("beam");
+        if (vl.timer === vl.warnDuration) {
+          // 같은 묶음의 수직 레이저가 여러 줄이어도 발사음은 한 번만 재생한다.
+          if (!vl.soundGroup || !vl.soundGroup.played) {
+            if (vl.soundGroup) vl.soundGroup.played = true;
+            playBossAttackSound("beam");
+          }
+        }
         if (vl.timer >= vl.warnDuration && vl.timer < vl.warnDuration + vl.fireDuration) {
           if (Math.abs(player.x - vl.x) < (vl.width / 2 + player.hitRadius)) {
             damagePlayer();
@@ -2349,7 +2782,33 @@ canvas {
         bb.x += bb.vx;
         bb.y += bb.vy;
 
+        // 미사일은 플레이어에게 충분히 가까워졌을 때만 폭발한다.
+        // 충돌했을 때도 즉시 폭발하며, 화면 밖으로 벗어나면 폭발 없이 제거한다.
+        const detonateMissile = (mx, my) => {
+          createExplosion(mx, my, "#ff6a24", 30);
+          createExplosion(mx, my, "#ffd36b", 18);
+          if (shockwaves.length < 10) shockwaves.push({
+            x: mx, y: my, currentRadius: 8, maxRadius: 76,
+            alpha: 0.95, color: "rgba(255,125,35,0.48)", borderColor: "#ffd36b"
+          });
+        };
+
+        if (bb.type === "missile") {
+          const distanceToPlayer = Math.hypot(player.x - bb.x, player.y - bb.y);
+          const missileProximity = player.hitRadius + 42;
+
+          if (distanceToPlayer <= missileProximity) {
+            detonateMissile(bb.x, bb.y);
+            // 근접 신관이 작동해 폭발한 거리 전체를 피해 판정에 포함한다.
+            // 기존에는 폭발 반경(+42)보다 피해 반경(+34)이 작아 가장자리 폭발은 피해를 주지 못했다.
+            if (distanceToPlayer <= missileProximity) damagePlayer();
+            bossBullets.splice(i, 1);
+            continue;
+          }
+        }
+
         if (circleCircleCollision(bb, player, player.hitRadius)) {
+           if (bb.type === "missile") detonateMissile(bb.x, bb.y);
            bossBullets.splice(i, 1);
            damagePlayer();
            continue;
@@ -2357,6 +2816,7 @@ canvas {
 
         if (bb.y > canvas.height + 30 || bb.y < -30 || bb.x < -30 || bb.x > canvas.width + 30) {
             bossBullets.splice(i, 1);
+            continue;
         }
       }
 
@@ -2523,9 +2983,9 @@ canvas {
 
                 playSound('explosion');
                 createExplosion(ex, ey, enemy.color);
-                addScoreText(ex, ey, `+${earnedPoints.toLocaleString("ko-KR")}`, enemy.color);
+                if (earnedPoints > 0) addScoreText(ex, ey, `+${earnedPoints.toLocaleString("ko-KR")}`, enemy.color);
                 triggerShake(4, 8);
-                spawnItem(ex, ey);
+                if (!enemy.bossMinion) spawnItem(ex, ey);
                 enemies.splice(j, 1);
 
                 if (difficultyMode !== "easy" && player.bulletLevel >= 15 && player.bulletLevel < 25) {
@@ -2621,9 +3081,9 @@ canvas {
               score += earnedPoints;
               if (!boss) checkStageProgress(enemy.point);
               createExplosion(enemyCenter.x, enemyCenter.y, enemy.color);
-              addScoreText(enemyCenter.x, enemyCenter.y, `+${earnedPoints.toLocaleString("ko-KR")}`, laserColor);
+              if (earnedPoints > 0) addScoreText(enemyCenter.x, enemyCenter.y, `+${earnedPoints.toLocaleString("ko-KR")}`, laserColor);
               triggerShake(12, 20);
-              if (Math.random() < 0.6) spawnItem(enemyCenter.x, enemyCenter.y);
+              if (!enemy.bossMinion && Math.random() < 0.6) spawnItem(enemyCenter.x, enemyCenter.y);
               enemies.splice(i, 1);
               if (boss) break;
             } else {
@@ -2639,8 +3099,65 @@ canvas {
         const enemy = enemies[i];
         if (!enemy) continue;
 
-        enemy.y += enemy.speed;
         if (enemy.laserHitCooldown > 0) enemy.laserHitCooldown--;
+        if (enemy.carrierWarship) {
+          enemy.warshipAge++;
+          if (boss && boss.type === "carrier") {
+            enemy.warshipMovePhase += 0.012;
+            const desiredX = boss.x + boss.width / 2 - enemy.width / 2 + Math.sin(enemy.warshipMovePhase) * canvas.width * 0.20;
+            const clampedX = Math.max(8, Math.min(canvas.width - enemy.width - 8, desiredX));
+            const desiredY = Math.max(112, Math.min(canvas.height * 0.42, boss.y + boss.height + 42));
+            enemy.x += (clampedX - enemy.x) * 0.025;
+            enemy.y += (desiredY - enemy.y) * 0.035;
+
+            enemy.warshipShotTimer--;
+            if (enemy.warshipShotTimer <= 0) {
+              enemy.warshipShotTimer = 92 + Math.random() * 22;
+              const sx = enemy.x + enemy.width / 2;
+              const sy = enemy.y + enemy.height * 0.70;
+              const aim = Math.PI / 2; // 전함은 플레이어 위치와 무관하게 아래쪽으로 포격
+              const shotSpeed = (2.8 + stage * 0.06) * getDifficultySettings().bossBulletSpeedMultiplier;
+              for (const spread of [-0.24, -0.12, 0, 0.12, 0.24]) {
+                const angle = aim + spread;
+                bossBullets.push({ x: sx, y: sy, vx: Math.cos(angle) * shotSpeed, vy: Math.sin(angle) * shotSpeed, radius: 8.5, color: "#72ffd0", type: "carrierHeavy" });
+              }
+            }
+
+            enemy.warshipSummonTimer--;
+            if (enemy.warshipSummonTimer <= 0) {
+              enemy.warshipSummonTimer = 210 + Math.random() * 45;
+              const activeMinions = enemies.filter(other => other.bossMinion && !other.carrierWarship).length;
+              const count = Math.min(2, Math.max(0, 4 - activeMinions));
+              for (let n = 0; n < count; n++) spawnEnemy(true, enemy);
+              if (count > 0) addScoreText(enemy.x + enemy.width / 2, enemy.y + enemy.height, "탄막 편대 증원!", "#a8ffe0");
+            }
+          } else {
+            // 지휘함이 격파되면 남은 전함은 전장을 이탈한다.
+            enemy.y -= 1.4;
+            if (enemy.y + enemy.height < -20) { enemies.splice(i, 1); continue; }
+          }
+        } else {
+          enemy.y += enemy.speed;
+        }
+        if (enemy.bossMinion && boss && boss.type === "carrier") {
+          enemy.minionShotTimer--;
+          if (enemy.minionShotTimer <= 0) {
+            enemy.minionShotTimer = 105 + Math.random() * 28;
+            const sx = enemy.x + enemy.width / 2;
+            const sy = enemy.y + enemy.height * 0.65;
+            const aim = Math.atan2(player.y - sy, player.x - sx);
+            const shotSpeed = (2.25 + stage * 0.055) * getDifficultySettings().bossBulletSpeedMultiplier;
+            for (const spread of [-0.18, 0, 0.18]) {
+              const angle = aim + spread;
+              bossBullets.push({
+                x: sx, y: sy,
+                vx: Math.cos(angle) * shotSpeed,
+                vy: Math.sin(angle) * shotSpeed,
+                radius: 7.5, color: "#8dffc0", type: "escort"
+              });
+            }
+          }
+        }
 
         const enemyCenter = { x: enemy.x + enemy.width/2, y: enemy.y + enemy.height/2, radius: enemy.width/2 };
         if (circleCircleCollision(enemyCenter, player, player.hitRadius)) {
@@ -2688,7 +3205,7 @@ canvas {
                 spawnBoss();
             } else {
                 stage++;
-                requiredScoreForNext = stage <= 4 ? (150 + stage * 50) : (300 + stage * 100);
+                requiredScoreForNext = getRequiredStageScore(stage);
             }
         }
     }
@@ -2717,6 +3234,7 @@ canvas {
           boss.spiralAngle = 0;
           bossBullets.length = 0;
           bossVerticalLasers.length = 0;
+          hunterLasers.length = 0;
           bossSafeZonePattern = null;
           bullets.length = 0;
           laser.active = false;
@@ -2769,14 +3287,16 @@ canvas {
         spawnItem(boss.x + boss.width/2 + 40, boss.y + boss.height/2, true);
 
         stage++;
-        requiredScoreForNext = 300 + (stage * 100);
+        requiredScoreForNext = getRequiredStageScore(stage);
         if (stage === 21) {
           // 20스테이지 보상은 화면 상단의 고정 안내 배너로 충분히 오래 알린다.
           wingmanNoticeTimer = 480; // 약 8초(60FPS 기준)
         }
+        enemies = enemies.filter(enemy => !enemy.carrierWarship && !enemy.bossMinion);
         boss = null;
         bossBullets = []; 
         bossVerticalLasers = [];
+        hunterLasers = [];
         bossSafeZonePattern = null;
         resetChargeStatus();
     }
@@ -2931,7 +3451,7 @@ canvas {
         ctx.textAlign="center"; ctx.fillStyle="#fff"; ctx.font='900 11px "Malgun Gothic", "맑은 고딕", Arial, sans-serif';
         const bossLabel = difficultyMode === "easy"
           ? (boss.isMilestone ? `하트 대장  //  ${boss.phase}단계/2  //  ${Math.ceil(boss.hp)} / ${boss.maxHp}` : `대왕 말랑이  //  ${Math.ceil(boss.hp)} / ${boss.maxHp}`)
-          : (boss.isMilestone ? `공허 군주  //  ${boss.phase}단계/2  //  ${Math.ceil(boss.hp)} / ${boss.maxHp}` : "보스  //  "+Math.ceil(boss.hp)+"  /  "+boss.maxHp);
+          : (boss.isMilestone ? `공허 군주  //  ${boss.phase}단계/2  //  ${Math.ceil(boss.hp)} / ${boss.maxHp}` : `${boss.displayName || "보스"}  //  ${Math.ceil(boss.hp)} / ${boss.maxHp}`);
         ctx.fillText(bossLabel,350,by+18);
         if (boss.isMilestone && boss.phase === 2) {
           ctx.font='900 11px "Malgun Gothic", "맑은 고딕", Arial, sans-serif';
@@ -3043,14 +3563,14 @@ canvas {
         const easyBossTitle = boss.isMilestone ? "하트 대장 등장!" : "대왕 말랑이 등장!";
         const introTitle = difficultyMode === "easy"
           ? ((boss.isMilestone && boss.phase === 2) ? "하트 대장 2단계!" : easyBossTitle)
-          : ((boss.isMilestone && boss.phase === 2) ? "공허 군주 각성" : "경고");
+          : ((boss.isMilestone && boss.phase === 2) ? "공허 군주 각성" : `${boss.displayName || "보스"} 출현`);
         ctx.fillText(introTitle,350,438);
         ctx.shadowBlur=0;
         ctx.fillStyle = difficultyMode === "easy" ? "#c85d8c" : (isVoidLord ? "#ff8d8d" : "#ffd36b");
         ctx.font='700 17px "Malgun Gothic", "맑은 고딕", Arial, sans-serif';
         const introSubtitle = difficultyMode === "easy"
           ? (boss.isMilestone ? "하트 대장과 말랑말랑 대결!" : "몽실몽실한 친구가 나타났어요")
-          : ((boss.isMilestone && boss.phase === 2) ? "공허 군주 // 진정한 모습 각성" : (boss.isMilestone ? "공허 군주 감지 · 즉시 전투 준비" : "적대 신호 감지 · 전투 준비"));
+          : ((boss.isMilestone && boss.phase === 2) ? "공허 군주 // 진정한 모습 각성" : (boss.isMilestone ? "공허 군주 감지 · 즉시 전투 준비" : (boss.displayName === "포격 요새" ? "중장거리 포격 무기 감지" : boss.displayName === "군단 지휘함" ? "다수 편대 지휘 신호 감지" : boss.displayName === "성간 추적자" ? "고속 추적 병기 접근 중" : "적대 신호 감지 · 전투 준비")));
         ctx.fillText(introSubtitle,350,475);
       }
       ctx.restore();
@@ -3257,6 +3777,81 @@ canvas {
     // 게임 시작 단계에서 미리 준비해 첫 솔라 빔 발사 순간의 캐시 생성 지연도 방지한다.
     ensureSolarBeamCache(laser.width * 2.75, 1500);
 
+    // Lv.10~24 전기 장식은 정적인 오프스크린 캔버스에 한 번만 그려 재사용한다.
+    // 레이저 폭/색상이 바뀔 때만 새 캐시를 만들며, 피해 판정과 빔 자체에는 영향을 주지 않는다.
+    const staticLaserElectricCache = new Map();
+    function getStaticLaserElectricCache(w, h, isPurple, isGolden) {
+      const key = `${w.toFixed(2)}:${h}:${isPurple ? 'purple' : 'cyan'}:${isGolden ? 'gold' : 'normal'}`;
+      if (staticLaserElectricCache.has(key)) return staticLaserElectricCache.get(key);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(8, Math.ceil(w * 3.4));
+      canvas.height = Math.max(8, Math.ceil(h));
+      const c = canvas.getContext('2d');
+      c.translate(canvas.width / 2, canvas.height);
+      const hot = isGolden ? '#fff4bd' : (isPurple ? '#f1dcff' : '#eaffff');
+      const seed = 0;
+      const rand = (n, lane) => {
+        const v = Math.sin((seed + 1) * 127.1 + n * 311.7 + lane * 74.7) * 43758.5453;
+        return v - Math.floor(v);
+      };
+
+      // 고정된 핵심 전기 아크 2가닥
+      for (let arc = 0; arc < 2; arc++) {
+        const side = arc % 2 === 0 ? -1 : 1;
+        const offset = 0.28;
+        const widthFactor = 0.72;
+        c.beginPath();
+        c.moveTo(side * w * offset, -h);
+        for (let n = 1; n <= 16; n++) {
+          const y = -h + h * n / 16;
+          const wave = Math.sin(n * 1.7 + arc) * w * 0.2;
+          const x = side * w * offset + (rand(n, arc) - 0.5) * w * widthFactor + wave;
+          c.lineTo(x, y);
+        }
+        c.strokeStyle = isGolden ? 'rgba(255,245,190,0.98)' : (isPurple ? 'rgba(221,190,255,0.98)' : 'rgba(177,255,255,0.98)');
+        c.lineWidth = Math.max(2.4, w * 0.11);
+        c.stroke();
+      }
+
+      // 고정된 얇은 전류 한 줄
+      c.beginPath();
+      for (let n = 0; n <= 12; n++) {
+        const y = -h + h * n / 12;
+        const drift = Math.sin(n * 2.1) * w * 0.22;
+        const x = drift + (rand(n, 8) - 0.5) * w * 0.22;
+        if (n === 0) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+      c.strokeStyle = isPurple ? 'rgba(205,164,255,0.8)' : 'rgba(124,255,255,0.8)';
+      c.lineWidth = 1;
+      c.stroke();
+
+      // 고정된 전기 스파크 5개
+      for (let spark = 0; spark < 5; spark++) {
+        const y = -(spark * 97) % h;
+        const side = spark % 2 ? 1 : -1;
+        const x = side * (w * (0.45 + rand(spark, 22) * 0.75));
+        const len = 5 + rand(spark, 23) * 13;
+        c.beginPath();
+        c.moveTo(x - len * 0.45, y + len * 0.35);
+        c.lineTo(x, y);
+        c.lineTo(x + len * 0.45, y - len * 0.35);
+        c.strokeStyle = hot;
+        c.globalAlpha = 0.45 + rand(spark, 24) * 0.55;
+        c.lineWidth = 1 + rand(spark, 25) * 1.4;
+        c.stroke();
+      }
+      c.globalAlpha = 1;
+
+      // 캐시가 과도하게 늘어나지 않도록 최근 항목만 보관한다.
+      staticLaserElectricCache.set(key, canvas);
+      if (staticLaserElectricCache.size > 8) {
+        const oldestKey = staticLaserElectricCache.keys().next().value;
+        staticLaserElectricCache.delete(oldestKey);
+      }
+      return canvas;
+    }
+
     function drawLaser() {
       if (!laser.active) return;
       const beams = getLaserBeams();
@@ -3455,6 +4050,13 @@ canvas {
         ctx.fillRect(-Math.max(1.2, w * 0.07), -h, Math.max(2.4, w * 0.14), h);
         ctx.globalAlpha = 1;
 
+        // Lv.10~24는 전기 효과를 정지 이미지로 캐시해 매 프레임의 난수/삼각함수/경로 생성을 없앤다.
+        // 특히 Lv.21~24의 3중 빔에서도 각 빔이 같은 캐시를 재사용해 프레임 부하를 줄인다.
+        const freezeElectricity = player.laserLevel >= 10 && player.laserLevel <= 24;
+        if (freezeElectricity) {
+          const electricCache = getStaticLaserElectricCache(w, h, isPurple, isGolden);
+          ctx.drawImage(electricCache, -electricCache.width / 2, -h);
+        } else {
         // 전기 아크: 시간 단위 시드로 패턴을 부드럽게 교체
         const seed = Math.floor(phase * 13);
         const rand = (n, lane) => {
@@ -3537,6 +4139,8 @@ canvas {
           ctx.stroke();
         }
         ctx.globalAlpha = 1;
+
+        }
 
         // 빔 시작점의 에너지 링
         const ringR = w * (1.1 + Math.sin(phase * 14) * 0.12);
@@ -3819,6 +4423,162 @@ canvas {
         }
       }
 
+      // 성간 추적자의 추적 레이저: 긴 조준 경고 후 네 갈래가 동시에 발사된다.
+      for (const shot of hunterLasers) {
+        const endX = shot.x + Math.cos(shot.angle) * 1500;
+        const endY = shot.y + Math.sin(shot.angle) * 1500;
+        const firing = shot.timer > shot.warnDuration;
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(shot.x, shot.y);
+        ctx.lineTo(endX, endY);
+        if (!firing) {
+          // 네 개의 발사구가 모두 경고 중임을 보여주는 작은 발광 표식.
+          ctx.save();
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 0.75 + Math.sin(shot.timer * 0.45 + shot.emitterIndex) * 0.2;
+          ctx.fillStyle = (Math.floor(shot.timer / 7) % 2 === 0) ? "#ffe34d" : "#ff3b36";
+          ctx.beginPath();
+          ctx.arc(shot.x, shot.y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          // 점멸하는 조준선과 각 레이저의 표적 표시로 발사 방향을 미리 알린다.
+          // 발사 전 경고: 기존의 움직이는 빨강/노랑 점선을 복원한다.
+          // 경고선 경로는 표적 표시를 그리기 전에 즉시 stroke해 누락되지 않게 한다.
+          const pulse = 0.82 + Math.sin(shot.timer * 0.5) * 0.18;
+          const warningYellow = Math.floor(shot.timer / 7) % 2 === 0;
+          ctx.globalAlpha = pulse;
+          ctx.globalCompositeOperation = "source-over";
+          ctx.setLineDash([11, 9]);
+          ctx.lineDashOffset = -shot.timer * 0.7;
+          ctx.strokeStyle = warningYellow ? "#ffe34d" : "#ff3b36";
+          ctx.lineWidth = 3.5;
+          // 앞서 조준 표식의 arc/bracket을 그리며 현재 경로가 바뀌었으므로,
+          // 점선 경고선은 반드시 별도의 새 경로를 만들어 직접 그린다.
+          // 이 경로는 각 발사구에서 조준 방향으로 화면 끝까지 이어진다.
+          ctx.shadowBlur = 0;
+          ctx.beginPath();
+          ctx.moveTo(shot.x, shot.y);
+          ctx.lineTo(endX, endY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          // 발사 직전 마지막 10프레임 동안 발사구가 한 번 더 밝아지며 에너지를 모은다.
+          const chargeStart = Math.max(1, shot.warnDuration - 9);
+          if (shot.timer >= chargeStart) {
+            const chargeProgress = (shot.timer - chargeStart + 1) / Math.max(1, shot.warnDuration - chargeStart + 1);
+            const chargeRadius = 5 + chargeProgress * 13 + Math.sin(shot.timer * 1.4) * 1.5;
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            ctx.globalAlpha = 0.45 + chargeProgress * 0.5;
+            ctx.beginPath();
+            ctx.arc(shot.x, shot.y, chargeRadius, 0, Math.PI * 2);
+            ctx.strokeStyle = warningYellow ? "#fff36a" : "#ff72df";
+            ctx.lineWidth = 2 + chargeProgress * 2;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(shot.x, shot.y, 3 + chargeProgress * 4, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+            ctx.restore();
+          }
+          // 추적 중인 레이저는 현재 플레이어 위치를 따라가는 표식을 더 강하게 표시한다.
+          // 각 발사구의 lockAt이 다르므로, 추적 중인 표식은 계속 움직이고
+          // 조준이 고정된 표식은 마지막 위치에 남아 플레이어가 상태를 구분할 수 있다.
+          const isTracking = shot.timer <= shot.lockAt;
+          const markerX = shot.targetX ?? player.x;
+          const markerY = shot.targetY ?? player.y;
+          ctx.save();
+          ctx.setLineDash([]);
+          ctx.translate(markerX, markerY);
+          ctx.strokeStyle = isTracking ? "#fff36a" : (warningYellow ? "#ffe34d" : "#ff3b36");
+          ctx.fillStyle = isTracking ? "rgba(255,245,105,0.18)" : "rgba(255,65,55,0.12)";
+          ctx.lineWidth = isTracking ? 2.8 : 2;
+          ctx.shadowBlur = 0;
+          const reticleRadius = (isTracking ? 13 : 9) + Math.sin(shot.timer * (isTracking ? 0.48 : 0.35) + shot.emitterIndex) * (isTracking ? 2.5 : 1.5);
+          ctx.beginPath();
+          ctx.arc(0, 0, reticleRadius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // 네 방향의 조준 괄호가 플레이어를 둘러싸며 추적 중임을 눈에 띄게 알린다.
+          const bracketInner = isTracking ? 19 : 13;
+          const bracketOuter = isTracking ? 27 : 18;
+          for (let a = 0; a < 4; a++) {
+            const angle = a * Math.PI / 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(angle) * bracketInner, Math.sin(angle) * bracketInner);
+            ctx.lineTo(Math.cos(angle) * bracketOuter, Math.sin(angle) * bracketOuter);
+            ctx.stroke();
+          }
+          if (isTracking && shot.emitterIndex === 0) {
+            ctx.font = "bold 12px sans-serif";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "bottom";
+            ctx.fillStyle = "#fff36a";
+            ctx.shadowBlur = 0;
+            ctx.fillText("추적 중", 18, -18);
+          }
+          ctx.restore();
+        } else {
+          // 발사 중: 붉은 외곽, 자홍색 에너지층, 백색 코어의 다중 레이어 빔.
+          // 그림자 블러 대신 투명도와 선 굵기로 표현해 프레임 부담을 억제한다.
+          ctx.globalCompositeOperation = "lighter";
+          const fireAge = Math.max(0, shot.timer - shot.warnDuration);
+          const firePulse = 0.88 + Math.sin(fireAge * 0.72 + shot.emitterIndex * 1.7) * 0.12;
+          ctx.globalAlpha = firePulse;
+
+          ctx.beginPath(); ctx.moveTo(shot.x, shot.y); ctx.lineTo(endX, endY);
+          ctx.strokeStyle = "rgba(255,35,75,0.25)"; ctx.lineWidth = 38;
+          ctx.stroke();
+
+          ctx.beginPath(); ctx.moveTo(shot.x, shot.y); ctx.lineTo(endX, endY);
+          ctx.strokeStyle = "rgba(220,65,255,0.58)"; ctx.lineWidth = 22;
+          ctx.stroke();
+
+          ctx.beginPath(); ctx.moveTo(shot.x, shot.y); ctx.lineTo(endX, endY);
+          ctx.strokeStyle = "#f04dff"; ctx.lineWidth = 11;
+          ctx.stroke();
+
+          ctx.beginPath(); ctx.moveTo(shot.x, shot.y); ctx.lineTo(endX, endY);
+          ctx.strokeStyle = "rgba(255,245,255,0.98)"; ctx.lineWidth = 4.2;
+          ctx.stroke();
+
+          // 빔 안쪽을 따라 이동하는 에너지 펄스 세 개로 정적인 직선을 피한다.
+          const beamLength = Math.hypot(endX - shot.x, endY - shot.y);
+          const dirX = (endX - shot.x) / beamLength;
+          const dirY = (endY - shot.y) / beamLength;
+          const pulseTravel = (fireAge * 18 + shot.emitterIndex * 115) % 210;
+          for (let pulseIndex = 0; pulseIndex < 3; pulseIndex++) {
+            const distance = 45 + ((pulseTravel + pulseIndex * 70) % Math.max(70, beamLength - 50));
+            const px = shot.x + dirX * distance;
+            const py = shot.y + dirY * distance;
+            ctx.beginPath();
+            ctx.arc(px, py, pulseIndex === 0 ? 4.2 : 2.8, 0, Math.PI * 2);
+            ctx.fillStyle = pulseIndex === 0 ? "rgba(255,255,255,0.98)" : "rgba(255,145,255,0.9)";
+            ctx.fill();
+          }
+
+          // 발사구에 에너지가 계속 소용돌이치는 듯한 링과 코어를 표시한다.
+          const muzzleRadius = 13 + Math.sin(fireAge * 0.9 + shot.emitterIndex) * 2.5;
+          ctx.beginPath();
+          ctx.arc(shot.x, shot.y, muzzleRadius, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(255,220,255,0.95)";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(shot.x, shot.y, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+
+          // 화면 끝에 닿는 빔의 종점에도 작은 섬광을 주되, 추가 블러는 사용하지 않는다.
+          ctx.beginPath();
+          ctx.arc(endX, endY, 7 + Math.sin(fireAge * 0.8) * 2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,190,255,0.78)";
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
       ctx.restore();
     }
 
@@ -4010,94 +4770,135 @@ canvas {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(scale, scale);
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
 
-      // 거대한 뿔과 어깨 갑주: 기존 전함형 보스와 실루엣이 겹치지 않는 수호자 형태
-      ctx.fillStyle = dark;
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(-30,-22); ctx.lineTo(-83,-66); ctx.lineTo(-70,-24);
-      ctx.lineTo(-91,7); ctx.lineTo(-53,31); ctx.lineTo(-29,23);
-      ctx.lineTo(29,23); ctx.lineTo(53,31); ctx.lineTo(91,7);
-      ctx.lineTo(70,-24); ctx.lineTo(83,-66); ctx.lineTo(30,-22);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // 공허 군주: 인간형 군주가 아닌 거대한 외계 지휘 전함
+      // 화면 아래쪽을 향해 뾰족한 선수, 좌우 장갑 날개, 후방 추진부로 구성한다.
+      const edge = phaseTwo ? "#b9fbff" : "#d6baff";
+      const metalHi = phaseTwo ? "#baf5f5" : "#a99bdc";
+      const metalMid = phaseTwo ? "#386d86" : "#514477";
+      const metalLow = phaseTwo ? "#102b48" : "#1a1538";
+      const energy = phaseTwo ? "#67f2ff" : "#ff4d9b";
+      const energySoft = phaseTwo ? "#d9ffff" : "#ffc0e0";
+      const voidBlack = phaseTwo ? "#071c32" : "#100b27";
+      const hull = ctx.createLinearGradient(-100, -75, 100, 95);
+      hull.addColorStop(0, metalHi);
+      hull.addColorStop(.30, metalMid);
+      hull.addColorStop(.72, metalLow);
+      hull.addColorStop(1, voidBlack);
+      const hullDark = ctx.createLinearGradient(0, -90, 0, 105);
+      hullDark.addColorStop(0, metalMid);
+      hullDark.addColorStop(.55, metalLow);
+      hullDark.addColorStop(1, voidBlack);
 
-      // 어깨 갑주 안쪽의 장식 판
+      // 후방의 분절형 에너지 링과 통신 안테나
+      ctx.save();
+      ctx.strokeStyle = phaseTwo ? "rgba(103,242,255,.78)" : "rgba(173,135,255,.72)";
+      ctx.lineWidth = phaseTwo ? 4 : 3;
+      ctx.beginPath(); ctx.ellipse(0, -18, 105, 67, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, -18, 119, 78, 0, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+      ctx.strokeStyle = energySoft; ctx.lineWidth = 2;
       for (const side of [-1, 1]) {
-        ctx.fillStyle = phaseTwo ? "#32617a" : "#44366f";
-        ctx.beginPath();
-        ctx.moveTo(side*38,-18); ctx.lineTo(side*70,-43);
-        ctx.lineTo(side*62,-7); ctx.lineTo(side*43,14); ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = glow; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(side*47,-4); ctx.lineTo(side*66,-22); ctx.stroke();
-      }
-
-      // 중앙의 다면체 머리 갑주
-      const shell = ctx.createLinearGradient(0,-52,0,52);
-      shell.addColorStop(0, main);
-      shell.addColorStop(.35, phaseTwo ? "#4d8292" : "#554b82");
-      shell.addColorStop(1, dark);
-      ctx.fillStyle = shell;
-      ctx.strokeStyle = phaseTwo ? "#d8ffff" : "#d7c4ff";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(0,-57); ctx.lineTo(34,-36); ctx.lineTo(43,4);
-      ctx.lineTo(27,43); ctx.lineTo(0,56); ctx.lineTo(-27,43);
-      ctx.lineTo(-43,4); ctx.lineTo(-34,-36); ctx.closePath();
-      ctx.fill(); ctx.stroke();
-
-      // 이마의 왕관형 에너지 돌기
-      ctx.fillStyle = accent;
-      ctx.beginPath();
-      ctx.moveTo(-18,-43); ctx.lineTo(-10,-70); ctx.lineTo(0,-55);
-      ctx.lineTo(10,-70); ctx.lineTo(18,-43); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(0,-42,5,0,Math.PI*2); ctx.fill();
-
-      // 눈과 얼굴 중앙의 빛나는 코어
-      ctx.fillStyle = phaseTwo ? "#06283e" : "#180f32";
-      ctx.beginPath(); ctx.ellipse(0,-5,27,19,0,0,Math.PI*2); ctx.fill();
-      ctx.fillStyle = accent;
-      ctx.beginPath(); ctx.moveTo(-20,-6); ctx.lineTo(-5,-13); ctx.lineTo(-2,-3); ctx.lineTo(-19,1); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(20,-6); ctx.lineTo(5,-13); ctx.lineTo(2,-3); ctx.lineTo(19,1); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(0,18,phaseTwo ? 15 : 12,0,Math.PI*2); ctx.fill();
-      ctx.fillStyle = accent;
-      ctx.beginPath(); ctx.arc(0,18,phaseTwo ? 10 : 8,0,Math.PI*2); ctx.fill();
-      ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(-3,14,3,0,Math.PI*2); ctx.fill();
-
-      // 아래쪽 턱 장갑과 양쪽 돌출 송곳니
-      ctx.fillStyle = phaseTwo ? "#24536a" : "#302652";
-      ctx.strokeStyle = accent; ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-26,24); ctx.lineTo(-16,48); ctx.lineTo(0,39);
-      ctx.lineTo(16,48); ctx.lineTo(26,24); ctx.lineTo(0,33); ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.moveTo(-26,18); ctx.lineTo(-19,36); ctx.lineTo(-12,23); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(26,18); ctx.lineTo(19,36); ctx.lineTo(12,23); ctx.closePath(); ctx.fill();
-
-      // 2페이지에는 왕관 링과 떠 있는 보조 칼날이 추가되어 형태가 확실히 변화
-      if (phaseTwo) {
-        ctx.strokeStyle = "rgba(117,244,255,.9)"; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.ellipse(0,0,105,68,-0.12,Math.PI*1.08,Math.PI*1.92); ctx.stroke();
-        ctx.fillStyle = "#b7faff";
-        for (const side of [-1,1]) {
-          ctx.beginPath();
-          ctx.moveTo(side*76,-42); ctx.lineTo(side*101,-67);
-          ctx.lineTo(side*94,-28); ctx.lineTo(side*78,-12); ctx.closePath(); ctx.fill();
-        }
-        ctx.fillStyle = "#e7fdff";
-        ctx.fillRect(-3,-78,6,15);
-      } else {
-        // 1페이지의 어두운 장식 링
-        ctx.strokeStyle = "rgba(255,92,156,.55)"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.ellipse(0,0,98,63,0,Math.PI*1.12,Math.PI*1.88); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(side * 45, -61); ctx.lineTo(side * 65, -91); ctx.lineTo(side * 75, -57); ctx.stroke();
       }
       ctx.restore();
 
+      // 후방 추진 엔진 3기: 함선의 방향과 크기를 명확하게 보여준다.
+      for (const ex of [-43, 0, 43]) {
+        ctx.fillStyle = voidBlack;
+        ctx.strokeStyle = edge;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(ex - 13, -47); ctx.lineTo(ex - 11, -91);
+        ctx.lineTo(ex, -105); ctx.lineTo(ex + 11, -91); ctx.lineTo(ex + 13, -47); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = phaseTwo ? "#75f4ff" : "#b58cff";
+        ctx.globalAlpha = phaseTwo ? .95 : .72;
+        ctx.beginPath(); ctx.moveTo(ex - 6, -72); ctx.lineTo(ex, -101); ctx.lineTo(ex + 6, -72); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // 좌우로 길게 뻗은 중장갑 전함 날개와 내장 무장 포대
+      for (const side of [-1, 1]) {
+        ctx.save(); ctx.scale(side, 1);
+        ctx.fillStyle = hullDark; ctx.strokeStyle = edge; ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(17, -49); ctx.lineTo(56, -70); ctx.lineTo(111, -83);
+        ctx.lineTo(101, -49); ctx.lineTo(119, -18); ctx.lineTo(94, 1);
+        ctx.lineTo(105, 37); ctx.lineTo(70, 31); ctx.lineTo(43, 61);
+        ctx.lineTo(26, 32); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // 날개를 따라 흐르는 장갑 리브
+        ctx.strokeStyle = phaseTwo ? "#75eaff" : "#a78bff"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(35, -40); ctx.lineTo(94, -67); ctx.lineTo(77, -25); ctx.lineTo(91, 20); ctx.stroke();
+        ctx.strokeStyle = energy; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(61, -34); ctx.lineTo(103, -48); ctx.stroke();
+        // 날개 끝의 포대와 포구
+        ctx.fillStyle = hull; ctx.strokeStyle = edge; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(78, -35); ctx.lineTo(104, -42); ctx.lineTo(111, -27);
+        ctx.lineTo(101, -11); ctx.lineTo(79, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = energy; ctx.fillRect(96, -29, 15, 4);
+        // 날개 안쪽의 보조 장갑판
+        ctx.fillStyle = hull; ctx.strokeStyle = edge; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(23, -39); ctx.lineTo(52, -56); ctx.lineTo(73, -35);
+        ctx.lineTo(63, -5); ctx.lineTo(37, 7); ctx.lineTo(22, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 함선 중앙의 길고 두꺼운 주 선체
+      ctx.fillStyle = hullDark; ctx.strokeStyle = edge; ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(-39, -66); ctx.lineTo(-28, -31); ctx.lineTo(-36, 18);
+      ctx.lineTo(-23, 57); ctx.lineTo(0, 105); ctx.lineTo(23, 57);
+      ctx.lineTo(36, 18); ctx.lineTo(28, -31); ctx.lineTo(39, -66);
+      ctx.lineTo(0, -82); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // 선수의 중앙 장갑 능선과 층층이 겹친 판금
+      ctx.fillStyle = hull; ctx.strokeStyle = edge; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-25, -39); ctx.lineTo(0, -58); ctx.lineTo(25, -39);
+      ctx.lineTo(18, 20); ctx.lineTo(0, 78); ctx.lineTo(-18, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = energy; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, -49); ctx.lineTo(0, 69); ctx.stroke();
+      ctx.strokeStyle = energySoft; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-5, -34); ctx.lineTo(-5, 45); ctx.moveTo(5, -34); ctx.lineTo(5, 45); ctx.stroke();
+
+      // 함교: 얼굴 대신 낮고 넓은 센서/관측 브리지
+      ctx.fillStyle = voidBlack; ctx.strokeStyle = edge; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-28, -62); ctx.lineTo(-20, -79); ctx.lineTo(20, -79);
+      ctx.lineTo(28, -62); ctx.lineTo(18, -47); ctx.lineTo(-18, -47); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = phaseTwo ? "#75f4ff" : "#ff5c9c";
+      ctx.beginPath(); ctx.moveTo(-17, -65); ctx.lineTo(0, -73); ctx.lineTo(17, -65);
+      ctx.lineTo(12, -58); ctx.lineTo(-12, -58); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = energySoft;
+      ctx.fillRect(-3, -67, 6, 4);
+
+      // 중앙 반응로: 1페이즈는 봉인된 코어, 2페이즈는 외부로 노출된 고출력 코어
+      ctx.fillStyle = voidBlack; ctx.strokeStyle = edge; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(0, -19); ctx.lineTo(24, 3); ctx.lineTo(18, 35);
+      ctx.lineTo(0, 51); ctx.lineTo(-18, 35); ctx.lineTo(-24, 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = energy; ctx.lineWidth = phaseTwo ? 4 : 2.5;
+      ctx.beginPath(); ctx.arc(0, 15, phaseTwo ? 23 : 17, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = energy;
+      ctx.beginPath(); ctx.arc(0, 15, phaseTwo ? 15 : 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = energySoft;
+      ctx.beginPath(); ctx.arc(0, 15, phaseTwo ? 7 : 4, 0, Math.PI * 2); ctx.fill();
+
+      // 2페이즈에는 선체 외판이 벌어지고 반응로와 에너지 날개가 드러난다.
+      if (phaseTwo) {
+        for (const side of [-1, 1]) {
+          ctx.save(); ctx.scale(side, 1);
+          ctx.fillStyle = "#d9ffff"; ctx.strokeStyle = "#75f4ff"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(23, -12); ctx.lineTo(48, 1); ctx.lineTo(42, 42);
+          ctx.lineTo(20, 57); ctx.lineTo(28, 25); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        ctx.strokeStyle = "rgba(103,242,255,.95)"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(0, 7, 128, 88, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+        ctx.fillStyle = "#d9ffff";
+        ctx.beginPath(); ctx.moveTo(0, 92); ctx.lineTo(8, 108); ctx.lineTo(0, 119); ctx.lineTo(-8, 108); ctx.closePath(); ctx.fill();
+      } else {
+        ctx.strokeStyle = "rgba(255,77,155,.72)"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.ellipse(0, -9, 88, 59, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+      }
       // 수리 코어: 그림자/점선/매 프레임 파티클을 제거해 저사양 환경에서도 가볍게 표시
       if (boss.repairNode && !boss.introMode) {
         const node = boss.repairNode;
@@ -4143,6 +4944,8 @@ canvas {
         ctx.fillRect(-3,-7,6,6);
         ctx.restore();
       }
+      // 보스 전함을 그리며 변경한 캔버스 좌표계/크기를 원래대로 복구
+      ctx.restore();
     }
 
     function drawWingmen() {
@@ -4301,8 +5104,60 @@ canvas {
       }
     }
 
+    // 군단 지휘함이 소환하는 중강습 전함은 일반 전투기보다 훨씬 큰 별도 실루엣으로 표시한다.
+    function drawCarrierWarship(enemy) {
+      const cx = enemy.x + enemy.width / 2;
+      const cy = enemy.y + enemy.height / 2;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      const pulse = 0.78 + Math.sin(Date.now() * 0.008) * 0.12;
+      // 후방 엔진과 넓은 장갑 날개
+      ctx.globalAlpha = 0.8;
+      ctx.fillStyle = "#62e0a2";
+      for (const side of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(side * 28, -20); ctx.lineTo(side * 48, -32); ctx.lineTo(side * 42, -48); ctx.lineTo(side * 18, -31); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#baffdf"; ctx.fillRect(side * 34 - 3, -43, 6, 16); ctx.fillStyle = "#62e0a2";
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#102d35"; ctx.strokeStyle = "#8affc8"; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, enemy.height * 0.48); ctx.lineTo(18, 22); ctx.lineTo(48, 8); ctx.lineTo(56, -14);
+      ctx.lineTo(38, -32); ctx.lineTo(20, -27); ctx.lineTo(0, -38); ctx.lineTo(-20, -27);
+      ctx.lineTo(-38, -32); ctx.lineTo(-56, -14); ctx.lineTo(-48, 8); ctx.lineTo(-18, 22); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // 중장갑 갑판과 지휘탑
+      ctx.fillStyle = "#347e70"; ctx.strokeStyle = "#baffdf"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(22, -12); ctx.lineTo(18, 18); ctx.lineTo(0, 31); ctx.lineTo(-18, 18); ctx.lineTo(-22, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#173f42"; ctx.fillRect(-13, -22, 26, 15); ctx.strokeRect(-13, -22, 26, 15);
+      ctx.fillStyle = "#eafff6"; ctx.globalAlpha = pulse; ctx.fillRect(-8, -17, 16, 4); ctx.globalAlpha = 1;
+      // 선수 주포와 양측 포대
+      ctx.fillStyle = "#0b202b"; ctx.strokeStyle = "#a9ffe0"; ctx.lineWidth = 2;
+      ctx.fillRect(-6, 21, 12, 19); ctx.strokeRect(-6, 21, 12, 19);
+      for (const side of [-1, 1]) {
+        ctx.fillRect(side * 38 - 7, -4, 14, 18); ctx.strokeRect(side * 38 - 7, -4, 14, 18);
+        ctx.fillStyle = "#c9fff0"; ctx.fillRect(side * 38 - 2, 5, 4, 13); ctx.fillStyle = "#0b202b";
+      }
+      ctx.fillStyle = "#62e0a2"; ctx.globalAlpha = pulse;
+      ctx.beginPath(); ctx.arc(0, 5, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(-2, 2, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      // 전함의 체력을 별도 막대로 표시해 일반 적과 구별한다.
+      const barW = enemy.width * 0.72;
+      const ratio = Math.max(0, enemy.hp / enemy.maxHp);
+      ctx.fillStyle = "rgba(3,18,24,.82)"; ctx.fillRect(cx - barW / 2, enemy.y - 10, barW, 5);
+      ctx.fillStyle = "#62e0a2"; ctx.fillRect(cx - barW / 2, enemy.y - 10, barW * ratio, 5);
+      ctx.strokeStyle = "rgba(200,255,230,.85)"; ctx.lineWidth = 1; ctx.strokeRect(cx - barW / 2, enemy.y - 10, barW, 5);
+    }
+
     // 일반 모드에서는 현재의 함선 디자인을 유지하고, 쉬움에서만 귀여운 낙서 적으로 교체한다.
     function drawEnemyShip(enemy) {
+      if (enemy.carrierWarship) {
+        drawCarrierWarship(enemy);
+        return;
+      }
       if (difficultyMode === "easy") {
         drawEasyEnemy(enemy);
         return;
@@ -4705,19 +5560,118 @@ canvas {
           ctx.translate(cx, cy);
           ctx.scale(s, s);
 
+          // 일반 보스는 색상 교체가 아니라 선체 구조 자체가 다른 전용 실루엣으로 렌더링한다.
+          if (boss.type === "barrage") {
+            // 포격 요새: 넓고 무거운 육각 장갑 + 독립 포탑 3기
+            const metal = ctx.createLinearGradient(0,-48,0,48);
+            metal.addColorStop(0,"#d6c5a4"); metal.addColorStop(.35,"#665b50"); metal.addColorStop(1,"#242a32");
+            ctx.fillStyle="#171d25"; ctx.strokeStyle="#e4a85e"; ctx.lineWidth=2.8;
+            ctx.beginPath(); ctx.moveTo(-25,-48); ctx.lineTo(25,-48); ctx.lineTo(68,-24); ctx.lineTo(82,8); ctx.lineTo(55,39); ctx.lineTo(-55,39); ctx.lineTo(-82,8); ctx.lineTo(-68,-24); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle=metal; ctx.strokeStyle="#b6a58b"; ctx.lineWidth=2;
+            ctx.beginPath(); ctx.moveTo(-28,-39); ctx.lineTo(28,-39); ctx.lineTo(56,-15); ctx.lineTo(43,27); ctx.lineTo(-43,27); ctx.lineTo(-56,-15); ctx.closePath(); ctx.fill(); ctx.stroke();
+            // 두꺼운 측면 장갑판
+            for (const side of [-1,1]) { ctx.fillStyle="#3a4149"; ctx.strokeStyle="#d28a4b"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(side*48,-23); ctx.lineTo(side*75,-12); ctx.lineTo(side*65,23); ctx.lineTo(side*42,15); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+            // 전면 주포와 양쪽 보조 포탑
+            for (const x of [-43,0,43]) { ctx.fillStyle="#222a33"; ctx.strokeStyle="#f0c58b"; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(x-10,-30,20,24,4); ctx.fill(); ctx.stroke(); ctx.fillStyle="#a9b1b8"; ctx.fillRect(x-3,-48,6,23); ctx.fillStyle="#ffbd69"; ctx.fillRect(x-2,-51,4,8); }
+            // 후방 열 배출구와 노출된 추진부
+            ctx.fillStyle="#090f17"; ctx.fillRect(-42,29,84,13); ctx.fillStyle="#ff873e"; ctx.fillRect(-31,32,13,8); ctx.fillRect(-6,32,12,8); ctx.fillRect(18,32,13,8);
+            ctx.fillStyle="#fff0cf"; ctx.beginPath(); ctx.arc(0,5,8,0,Math.PI*2); ctx.fill();
+          } else if (boss.type === "carrier") {
+            // 군단 지휘함: 길고 평평한 비행갑판 + 양쪽 격납고 포드 + 호위기 4기
+            const deck = ctx.createLinearGradient(0,-60,0,48);
+            deck.addColorStop(0,"#c8d5c9"); deck.addColorStop(.25,"#617e78"); deck.addColorStop(1,"#1b3438");
+            ctx.fillStyle="#14272d"; ctx.strokeStyle="#8de0b8"; ctx.lineWidth=2.5;
+            ctx.beginPath(); ctx.moveTo(0,-61); ctx.lineTo(25,-38); ctx.lineTo(31,37); ctx.lineTo(0,49); ctx.lineTo(-31,37); ctx.lineTo(-25,-38); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle=deck; ctx.beginPath(); ctx.moveTo(0,-51); ctx.lineTo(17,-31); ctx.lineTo(20,29); ctx.lineTo(0,39); ctx.lineTo(-20,29); ctx.lineTo(-17,-31); ctx.closePath(); ctx.fill();
+            // 활주로와 갑판 표시
+            ctx.strokeStyle="#d8f5df"; ctx.lineWidth=2; ctx.setLineDash([5,5]); ctx.beginPath(); ctx.moveTo(0,-38); ctx.lineTo(0,28); ctx.stroke(); ctx.setLineDash([]);
+            ctx.fillStyle="#9de5bb"; ctx.fillRect(-7,-17,14,3); ctx.fillRect(-7,8,14,3);
+            // 좌우 대형 격납고 날개
+            for (const side of [-1,1]) {
+              ctx.fillStyle="#263f43"; ctx.strokeStyle="#82d7ae"; ctx.lineWidth=2;
+              ctx.beginPath(); ctx.moveTo(side*20,-20); ctx.lineTo(side*72,-32); ctx.lineTo(side*84,-10); ctx.lineTo(side*72,23); ctx.lineTo(side*24,18); ctx.closePath(); ctx.fill(); ctx.stroke();
+              ctx.fillStyle="#0d2028"; ctx.fillRect(side*43-7,-12,14,26);
+              ctx.strokeStyle="#b5f3ce"; ctx.lineWidth=1.5; ctx.strokeRect(side*43-7,-12,14,26);
+              // 격납고 문 안쪽의 소형 전투기 실루엣
+              for (const yy of [-7,8]) { ctx.fillStyle="#d4f8e1"; ctx.beginPath(); ctx.moveTo(side*43,yy-5); ctx.lineTo(side*48,yy+3); ctx.lineTo(side*43,yy+1); ctx.lineTo(side*38,yy+3); ctx.closePath(); ctx.fill(); }
+              ctx.fillStyle="#9af0bf"; ctx.beginPath(); ctx.arc(side*73,-1,4,0,Math.PI*2); ctx.fill();
+            }
+            ctx.fillStyle="#e6fff0"; ctx.strokeStyle="#62b88e"; ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(-11,-43,22,15,4); ctx.fill(); ctx.stroke();
+            ctx.fillStyle="#62e0a2"; ctx.fillRect(-5,-39,10,4);
+            ctx.fillStyle="#8effc3"; ctx.fillRect(-4,43,8,13);
+          } else if (boss.type === "hunter") {
+            // 성간 추적자: 초승달형 낫 날개와 길게 뻗은 중앙 창, 비대칭 센서
+            const shell = ctx.createLinearGradient(0,-60,0,40);
+            shell.addColorStop(0,"#d9c8e8"); shell.addColorStop(.35,"#59446f"); shell.addColorStop(1,"#171326");
+            ctx.fillStyle=shell; ctx.strokeStyle="#c99bfa"; ctx.lineWidth=2.8;
+            ctx.beginPath(); ctx.moveTo(0,-62); ctx.lineTo(17,-27); ctx.lineTo(36,-4); ctx.lineTo(86,-39); ctx.quadraticCurveTo(76,8,43,29); ctx.lineTo(16,18); ctx.lineTo(0,43); ctx.lineTo(-16,18); ctx.lineTo(-43,29); ctx.quadraticCurveTo(-76,8,-86,-39); ctx.lineTo(-36,-4); ctx.lineTo(-17,-27); ctx.closePath(); ctx.fill(); ctx.stroke();
+            // 낫 안쪽의 빈 공간을 만들어 전함과 다른 가벼운 실루엣 강조
+            ctx.fillStyle="#090d19"; ctx.beginPath(); ctx.moveTo(-29,-4); ctx.quadraticCurveTo(-58,-2,-65,-23); ctx.lineTo(-39,8); ctx.lineTo(-17,12); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(29,-4); ctx.quadraticCurveTo(58,-2,65,-23); ctx.lineTo(39,8); ctx.lineTo(17,12); ctx.closePath(); ctx.fill();
+            // 길쭉한 창 형태의 동체와 단일 추적 렌즈
+            ctx.fillStyle="#282039"; ctx.strokeStyle="#f0d7ff"; ctx.lineWidth=2;
+            ctx.beginPath(); ctx.moveTo(0,-56); ctx.lineTo(12,-12); ctx.lineTo(7,34); ctx.lineTo(0,48); ctx.lineTo(-7,34); ctx.lineTo(-12,-12); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle="#f6eaff"; ctx.beginPath(); ctx.ellipse(0,-8,6,12,0,0,Math.PI*2); ctx.fill();
+            // 추적 센서와 뒤쪽 단일 추진 노즐
+            ctx.strokeStyle="#d8b6ff"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(9,-19); ctx.lineTo(28,-31); ctx.lineTo(40,-28); ctx.stroke();
+            ctx.fillStyle="#f5c7ff"; ctx.beginPath(); ctx.arc(40,-28,4,0,Math.PI*2); ctx.fill();
+            ctx.fillStyle="#fa8cff"; ctx.beginPath(); ctx.moveTo(-5,39); ctx.lineTo(5,39); ctx.lineTo(0,59); ctx.closePath(); ctx.fill();
+
+            // 성간 추격자의 충전/순간이동 연출은 실제 헌터 렌더링 분기에서 표시한다.
+            // 매 프레임 그라데이션을 만들지 않고 단순 원과 호만 사용해 렌더링 부담을 낮춘다.
+            if (boss.hunterTeleportCharge > 0) {
+              const chargeRatio = 1 - boss.hunterTeleportCharge / (boss.hunterTeleportChargeMax || 20);
+              const pulse = 0.55 + (Math.sin(Date.now() * 0.035) + 1) * 0.2;
+              const auraRadius = 58 + chargeRatio * 32;
+              ctx.save();
+              ctx.globalCompositeOperation = "lighter";
+              ctx.globalAlpha = pulse;
+              ctx.fillStyle = "rgba(181,65,255,0.20)";
+              ctx.beginPath(); ctx.arc(0, 0, auraRadius, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = "rgba(205,115,255,0.95)";
+              ctx.lineWidth = 5 + chargeRatio * 3;
+              ctx.beginPath(); ctx.arc(0, 0, auraRadius + 10, 0, Math.PI * 2); ctx.stroke();
+              ctx.strokeStyle = "rgba(255,235,255,0.95)";
+              ctx.lineWidth = 2.5;
+              ctx.beginPath(); ctx.arc(0, 0, 35 + chargeRatio * 18, -Date.now() * 0.012, Date.now() * 0.012 + Math.PI * 1.6); ctx.stroke();
+              ctx.fillStyle = "rgba(245,205,255,0.95)";
+              ctx.beginPath(); ctx.arc(0, 0, 8 + chargeRatio * 7, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            } else if (boss.hunterTeleportEffectTimer > 0) {
+              const progress = 1 - boss.hunterTeleportEffectTimer / (boss.hunterTeleportEffectMax || 48);
+              const radius = 42 + progress * 95;
+              ctx.save();
+              ctx.globalCompositeOperation = "lighter";
+              ctx.globalAlpha = 1 - progress;
+              ctx.strokeStyle = "rgba(255,235,255,0.9)";
+              ctx.lineWidth = 7;
+              ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.stroke();
+              ctx.strokeStyle = "rgba(205,95,255,0.9)";
+              ctx.lineWidth = 4;
+              ctx.beginPath(); ctx.arc(0, 0, radius * 0.72, 0, Math.PI * 2); ctx.stroke();
+              ctx.restore();
+            }
+          } else {
+          const palette = boss.type === "barrage"
+            ? { light: "#ffd09a", mid: "#a85b2e", dark: "#321b20", edge: "#ff9b45", core: "#fff0b5" }
+            : boss.type === "carrier"
+              ? { light: "#a5f7d0", mid: "#347e70", dark: "#102d35", edge: "#62e0a2", core: "#d8fff0" }
+              : boss.type === "hunter"
+                ? { light: "#efb5ff", mid: "#74428f", dark: "#241633", edge: "#e56cff", core: "#ffe0ff" }
+                : { light: "#d5e3ef", mid: "#607b98", dark: "#071321", edge: "#ff625b", core: "#8feaff" };
           const hull = ctx.createLinearGradient(0, -52, 0, 52);
-          hull.addColorStop(0, "#9baec5");
-          hull.addColorStop(0.22, "#435b78");
+          hull.addColorStop(0, palette.light);
+          hull.addColorStop(0.22, palette.mid);
           hull.addColorStop(0.58, "#182b43");
-          hull.addColorStop(1, "#071321");
+          hull.addColorStop(1, palette.dark);
           const armor = ctx.createLinearGradient(0, -38, 0, 42);
-          armor.addColorStop(0, "#d5e3ef");
-          armor.addColorStop(0.35, "#607b98");
-          armor.addColorStop(1, "#1a2c42");
+          armor.addColorStop(0, palette.light);
+          armor.addColorStop(0.35, palette.mid);
+          armor.addColorStop(1, palette.dark);
 
           // 좌우로 크게 펼쳐진 장갑 날개
           ctx.fillStyle = "#101e30";
-          ctx.strokeStyle = "#8ca8c4";
+          ctx.strokeStyle = palette.edge;
           ctx.lineWidth = 2.2;
           ctx.beginPath();
           ctx.moveTo(-36, -19); ctx.lineTo(-78, -34); ctx.lineTo(-69, -8);
@@ -4732,15 +5686,15 @@ canvas {
             ctx.beginPath();
             ctx.moveTo(side*39, -15); ctx.lineTo(side*70, -27);
             ctx.lineTo(side*59, -5); ctx.lineTo(side*43, 5); ctx.closePath(); ctx.fill();
-            ctx.strokeStyle = "#e34b52"; ctx.lineWidth = 2.5;
+            ctx.strokeStyle = palette.edge; ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.moveTo(side*42, 10); ctx.lineTo(side*69, 3); ctx.stroke();
             // 측면 포대
             ctx.fillStyle = "#263c55"; ctx.strokeStyle = "#a8bfd2"; ctx.lineWidth = 1.5;
             ctx.fillRect(side*52-7, -18, 14, 9); ctx.strokeRect(side*52-7, -18, 14, 9);
-            ctx.fillStyle = "#ff625b"; ctx.fillRect(side*52-2, -26, 4, 10);
+            ctx.fillStyle = palette.edge; ctx.fillRect(side*52-2, -26, 4, 10);
             // 엔진 노즐
             ctx.fillStyle = "#07111d"; ctx.fillRect(side*54-5, 20, 10, 13);
-            ctx.fillStyle = "#ff6a45"; ctx.fillRect(side*54-2, 23, 4, 10);
+            ctx.fillStyle = palette.edge; ctx.fillRect(side*54-2, 23, 4, 10);
           }
 
           // 중앙 주 선체
@@ -4762,7 +5716,7 @@ canvas {
           ctx.fillStyle = "#263d56"; ctx.strokeStyle = "#d1e0ed"; ctx.lineWidth = 1.7;
           ctx.beginPath(); ctx.moveTo(-15, -22); ctx.lineTo(-10, -39); ctx.lineTo(10, -39);
           ctx.lineTo(15, -22); ctx.lineTo(11, -8); ctx.lineTo(-11, -8); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#ff5358"; ctx.fillRect(-8, -32, 16, 4);
+          ctx.fillStyle = palette.edge; ctx.fillRect(-8, -32, 16, 4);
           ctx.fillStyle = "#8feaff"; ctx.fillRect(-6, -23, 12, 3);
 
           // 선수의 주포와 좌우 보조 포탑
@@ -4770,52 +5724,197 @@ canvas {
           ctx.fillRect(-5, -52, 10, 17); ctx.strokeRect(-5, -52, 10, 17);
           ctx.fillRect(-25, -10, 12, 8); ctx.strokeRect(-25, -10, 12, 8);
           ctx.fillRect(13, -10, 12, 8); ctx.strokeRect(13, -10, 12, 8);
-          ctx.fillStyle = "#ff665e";
+          ctx.fillStyle = palette.edge;
           ctx.fillRect(-2, -57, 4, 13); ctx.fillRect(-22, -15, 3, 9); ctx.fillRect(19, -15, 3, 9);
 
           // 중앙 에너지 코어와 장갑 테두리
-          ctx.fillStyle = "#260f1c"; ctx.strokeStyle = "#ff7770"; ctx.lineWidth = 2;
+          ctx.fillStyle = palette.dark; ctx.strokeStyle = palette.edge; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(0, 9, 11, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#ff403f"; ctx.beginPath(); ctx.arc(0, 9, 6, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = palette.edge; ctx.beginPath(); ctx.arc(0, 9, 6, 0, Math.PI*2); ctx.fill();
           ctx.fillStyle = "#fff0d8"; ctx.beginPath(); ctx.arc(-2, 6, 2.2, 0, Math.PI*2); ctx.fill();
 
           // 후방 추진기 불꽃: 파티클 대신 고정 도형으로 그려 부담 최소화
           ctx.fillStyle = "#ff713f";
           ctx.beginPath(); ctx.moveTo(-13, 39); ctx.lineTo(-7, 39); ctx.lineTo(-10, 57); ctx.closePath(); ctx.fill();
           ctx.beginPath(); ctx.moveTo(7, 39); ctx.lineTo(13, 39); ctx.lineTo(10, 57); ctx.closePath(); ctx.fill();
+          // 보스별 실루엣 장식: 추가 파티클 없이 정적 도형으로 그려 성능 부담을 억제한다.
+          if (boss.type === "barrage") {
+            ctx.fillStyle = "#321b20"; ctx.strokeStyle = "#ffb35c"; ctx.lineWidth = 2;
+            for (const side of [-1, 1]) {
+              ctx.beginPath(); ctx.moveTo(side*30,-15); ctx.lineTo(side*78,-8); ctx.lineTo(side*73,18); ctx.lineTo(side*38,13); ctx.closePath(); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = "#fff0b5"; ctx.fillRect(side*63-3,-2,6,15); ctx.fillStyle = "#321b20";
+            }
+            ctx.fillStyle = "#ff9b45"; ctx.fillRect(-4,-48,8,18);
+          } else if (boss.type === "carrier") {
+            ctx.fillStyle = "#102d35"; ctx.strokeStyle = "#62e0a2"; ctx.lineWidth = 2;
+            for (const side of [-1, 1]) {
+              ctx.beginPath(); ctx.moveTo(side*28,-5); ctx.lineTo(side*92,-26); ctx.lineTo(side*86,7); ctx.lineTo(side*35,25); ctx.closePath(); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = "#a5f7d0"; ctx.beginPath(); ctx.arc(side*66,-3,5,0,Math.PI*2); ctx.fill(); ctx.fillStyle = "#102d35";
+            }
+            ctx.fillStyle = "#62e0a2"; ctx.fillRect(-18,-43,36,5);
+          } else if (boss.type === "hunter") {
+            ctx.fillStyle = "#241633"; ctx.strokeStyle = "#e56cff"; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(-20,-18); ctx.lineTo(-96,-58); ctx.lineTo(-70,-4); ctx.lineTo(-35,20); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(20,-18); ctx.lineTo(96,-58); ctx.lineTo(70,-4); ctx.lineTo(35,20); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#ffe0ff"; ctx.beginPath(); ctx.arc(0,8,7,0,Math.PI*2); ctx.fill();
+          }
+          }
           ctx.restore();
         
+        }
+        if (boss.type === "hunter" && boss.hunterClonesActive && !boss.isMilestone && difficultyMode !== "easy") {
+          // 분신은 생성 위치에 남지 않고 보스의 현재 위치를 기준으로 좌우를 계속 따라다닌다.
+          const cloneOffset = Math.max(78, boss.width * 0.9);
+          const bossCenterX = boss.x + boss.width / 2;
+          const clonePositions = [
+            Math.max(30, bossCenterX - cloneOffset),
+            Math.min(canvas.width - 30, bossCenterX + cloneOffset)
+          ];
+          const alpha = 0.44;
+          for (const cloneX of clonePositions) {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(cloneX, boss.y + boss.height / 2);
+            ctx.scale(0.72, 0.72);
+            ctx.fillStyle = "rgba(229,108,255,0.22)";
+            ctx.strokeStyle = "#f0b5ff";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(0,-58); ctx.lineTo(15,-22); ctx.lineTo(78,-38);
+            ctx.quadraticCurveTo(66,5,38,25); ctx.lineTo(13,17);
+            ctx.lineTo(0,43); ctx.lineTo(-13,17); ctx.lineTo(-38,25);
+            ctx.quadraticCurveTo(-66,5,-78,-38); ctx.lineTo(-15,-22); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#ffe0ff";
+            ctx.beginPath(); ctx.arc(0,5,6,0,Math.PI*2); ctx.fill();
+            ctx.restore();
+          }
         }
       }
 
       for (const bb of bossBullets) {
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        const speed = Math.hypot(bb.vx || 0, bb.vy || 0) || 1;
         const angle = Math.atan2(bb.vy || 1, bb.vx || 0);
         ctx.translate(bb.x, bb.y);
         ctx.rotate(angle + Math.PI / 2);
-        ctx.shadowColor = bb.color;
-        ctx.shadowBlur = 0;
-        const tail = ctx.createLinearGradient(0, -bb.radius * 4.5, 0, bb.radius);
-        tail.addColorStop(0, 'rgba(255,255,255,0)');
-        tail.addColorStop(.55, bb.color);
-        tail.addColorStop(1, '#ffffff');
-        ctx.fillStyle = tail;
-        ctx.beginPath();
-        ctx.moveTo(0, -bb.radius * 5.5);
-        ctx.quadraticCurveTo(bb.radius * 1.15, -bb.radius, bb.radius * .72, bb.radius * .55);
-        ctx.quadraticCurveTo(0, bb.radius * 1.5, -bb.radius * .72, bb.radius * .55);
-        ctx.quadraticCurveTo(-bb.radius * 1.15, -bb.radius, 0, -bb.radius * 5.5);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(0, 0, bb.radius * .68, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.shadowBlur = 0;
-        ctx.fill();
+
+        if (bb.type === "shotgun") {
+          // 군단 지휘함 산탄: 짧고 밝은 청록색 플라즈마 펠릿과 잔광.
+          const r = bb.radius || 8;
+          const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, r * 2.4);
+          glow.addColorStop(0, "rgba(255,255,255,0.98)");
+          glow.addColorStop(0.28, "rgba(142,255,226,0.92)");
+          glow.addColorStop(0.68, "rgba(65,220,190,0.42)");
+          glow.addColorStop(1, "rgba(65,220,190,0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 0.9, r * 1.7, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#effffb";
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.48, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (bb.type === "missile") {
+          // 포격 요새 미사일: 불꽃 모양 탄환 대신 금속 동체와 탄두, 안정날개가 보이는 소형 유도탄 형태.
+          const r = bb.radius || 11;
+
+          // 짧은 배기 화염
+          const exhaust = ctx.createLinearGradient(0, r * 0.5, 0, r * 2.25);
+          exhaust.addColorStop(0, "rgba(255,245,190,0.95)");
+          exhaust.addColorStop(0.35, "rgba(255,164,65,0.8)");
+          exhaust.addColorStop(1, "rgba(255,90,30,0)");
+          ctx.fillStyle = exhaust;
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.34, r * 0.5);
+          ctx.quadraticCurveTo(0, r * 2.5, r * 0.34, r * 0.5);
+          ctx.closePath();
+          ctx.fill();
+
+          // 좌우 안정날개
+          ctx.fillStyle = "#555d68";
+          ctx.strokeStyle = "#aeb8c2";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.42, r * 0.15);
+          ctx.lineTo(-r * 1.05, r * 1.05);
+          ctx.lineTo(-r * 0.82, r * 1.18);
+          ctx.lineTo(-r * 0.28, r * 0.78);
+          ctx.closePath();
+          ctx.moveTo(r * 0.42, r * 0.15);
+          ctx.lineTo(r * 1.05, r * 1.05);
+          ctx.lineTo(r * 0.82, r * 1.18);
+          ctx.lineTo(r * 0.28, r * 0.78);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // 원통형 금속 몸체
+          const body = ctx.createLinearGradient(-r * 0.55, 0, r * 0.55, 0);
+          body.addColorStop(0, "#39434d");
+          body.addColorStop(0.28, "#aeb9c2");
+          body.addColorStop(0.52, "#e1e6e9");
+          body.addColorStop(0.76, "#89949e");
+          body.addColorStop(1, "#343d46");
+          ctx.fillStyle = body;
+          ctx.strokeStyle = "#252d35";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.43, r * 0.82);
+          ctx.lineTo(-r * 0.43, -r * 0.92);
+          ctx.quadraticCurveTo(0, -r * 1.28, r * 0.43, -r * 0.92);
+          ctx.lineTo(r * 0.43, r * 0.82);
+          ctx.quadraticCurveTo(0, r * 1.02, -r * 0.43, r * 0.82);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // 뾰족한 탄두와 식별 띠
+          ctx.fillStyle = "#c84d36";
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.42, -r * 0.72);
+          ctx.lineTo(0, -r * 1.85);
+          ctx.lineTo(r * 0.42, -r * 0.72);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#f2a18a";
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+
+          ctx.fillStyle = "#d7a64d";
+          ctx.fillRect(-r * 0.44, -r * 0.48, r * 0.88, r * 0.17);
+          ctx.fillStyle = "rgba(255,255,255,0.62)";
+          ctx.fillRect(-r * 0.2, -r * 0.28, r * 0.12, r * 0.82);
+
+          // 엔진 노즐
+          ctx.fillStyle = "#303943";
+          ctx.beginPath();
+          ctx.ellipse(0, r * 0.82, r * 0.34, r * 0.16, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // 일반 보스 탄환의 기존 외형
+          ctx.globalCompositeOperation = 'lighter';
+          const speed = Math.hypot(bb.vx || 0, bb.vy || 0) || 1;
+          ctx.shadowColor = bb.color;
+          ctx.shadowBlur = 0;
+          const tail = ctx.createLinearGradient(0, -bb.radius * 4.5, 0, bb.radius);
+          tail.addColorStop(0, 'rgba(255,255,255,0)');
+          tail.addColorStop(.55, bb.color);
+          tail.addColorStop(1, '#ffffff');
+          ctx.fillStyle = tail;
+          ctx.beginPath();
+          ctx.moveTo(0, -bb.radius * 5.5);
+          ctx.quadraticCurveTo(bb.radius * 1.15, -bb.radius, bb.radius * .72, bb.radius * .55);
+          ctx.quadraticCurveTo(0, bb.radius * 1.5, -bb.radius * .72, bb.radius * .55);
+          ctx.quadraticCurveTo(-bb.radius * 1.15, -bb.radius, 0, -bb.radius * 5.5);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, 0, bb.radius * .68, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowBlur = 0;
+          ctx.fill();
+        }
         ctx.restore();
       }
-
       for (const enemy of enemies) {
         drawEnemyShip(enemy);
       }
