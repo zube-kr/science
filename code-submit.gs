@@ -62,6 +62,15 @@ var ROSTER = {
   "3": { "1": { "1": "김상환", "2": "김서빈", "3": "김서현", "4": "방시현", "5": "신윤호", "6": "이시우", "7": "이정호", "8": "이준" } }
 };
 
+// 이름으로 그 반 명단의 번호를 찾는다(없으면 ""). 화면 번호 순서가 바뀌어도 이름이 명단에 있으면 제출된다.
+function rosterNum_(grade, cls, name) {
+  var c = ROSTER[String(grade)] && ROSTER[String(grade)][String(cls)];
+  if (!c || !name) return "";
+  var hit = "";
+  Object.keys(c).forEach(function (n) { if (c[n] === String(name).trim()) hit = n; });
+  return hit;
+}
+
 var TASK_SHEET = "과제목록";
 var LOG_SHEET = "제출기록";
 var LOG_HEADER = ["제출시각", "학년", "반", "번호", "이름", "과제", "파일명", "크기(KB)", "지각", "파일 링크", "파일ID"];
@@ -188,8 +197,8 @@ function doGet(e) {
     }
     if (p.action === "mine") {
       if (String(p.code) !== SUBMIT_CODE) return json_({ ok: false, error: "제출코드가 맞지 않아요." });
-      var mine = readLog_().filter(function (r) {
-        return r.grade === String(p.grade) && r.cls === String(p.cls) && r.num === String(p.num);
+      var mine = readLog_().filter(function (r) {   // 이름이 오면 이름으로(번호 순서가 바뀌어도 예전 기록이 이어지게)
+        return r.grade === String(p.grade) && r.cls === String(p.cls) && (p.name ? r.name === String(p.name) : r.num === String(p.num));
       }).map(function (r) { return { time: r.time, task: r.task, file: r.file, kb: r.kb, late: r.late }; });
       return json_({ ok: true, items: mine });
     }
@@ -212,7 +221,7 @@ function doGet(e) {
     if (p.action === "gallery_mine") {
       if (String(p.code) !== SUBMIT_CODE) return json_({ ok: false, error: "제출코드가 맞지 않아요." });
       return json_({ ok: true, items: galleryRows_().filter(function (r) {
-        return r.grade === String(p.grade) && r.cls === String(p.cls) && r.num === String(p.num);
+        return r.grade === String(p.grade) && r.cls === String(p.cls) && (p.name ? r.name === String(p.name) : r.num === String(p.num));
       }).map(function (r) { return galleryOut_(r, true); }) });
     }
     if (p.action === "gallery_admin") {
@@ -236,9 +245,9 @@ function doPost(e) {
     if (d.action === "gallery_delete") return galleryDelete_(d);
     if (String(d.code) !== SUBMIT_CODE) return json_({ ok: false, error: "제출코드가 맞지 않아요." });
 
-    var grade = String(d.grade), cls = String(d.cls), num = String(d.num);
-    var name = ROSTER[grade] && ROSTER[grade][cls] && ROSTER[grade][cls][num];
-    if (!name || name !== String(d.name)) return json_({ ok: false, error: "명단에 없는 학생이에요." });
+    var grade = String(d.grade), cls = String(d.cls), name = String(d.name || "").trim();
+    var num = rosterNum_(grade, cls, name);   // 번호는 명단 기준으로 다시 정한다
+    if (!num) return json_({ ok: false, error: "명단에 없는 학생이에요." });
 
     var task = null;
     readTasks_(grade, false).forEach(function (t) { if (t.title === String(d.task)) task = t; });
@@ -382,9 +391,9 @@ function galleryUpload_(d) {
   var lock = null;
   try {
     if (String(d.code) !== SUBMIT_CODE) return json_({ ok: false, error: "제출코드가 맞지 않아요." });
-    var grade = String(d.grade), cls = String(d.cls), num = String(d.num);
-    var name = ROSTER[grade] && ROSTER[grade][cls] && ROSTER[grade][cls][num];
-    if (!name || name !== String(d.name)) return json_({ ok: false, error: "명단에 없는 학생이에요." });
+    var grade = String(d.grade), cls = String(d.cls), name = String(d.name || "").trim();
+    var num = rosterNum_(grade, cls, name);   // 번호는 명단 기준으로 다시 정한다
+    if (!num) return json_({ ok: false, error: "명단에 없는 학생이에요." });
     var title = String(d.title || "").replace(/[\r\n]+/g, " ").trim().slice(0, 60);
     var desc = String(d.desc || "").trim().slice(0, 500);
     if (!title) return json_({ ok: false, error: "작품 제목을 적어 주세요." });
