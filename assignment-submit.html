@@ -170,6 +170,15 @@ const ROSTERS = {
 const GRADE = (() => { const g = new URLSearchParams(location.search).get("grade"); return ROSTERS[g] ? g : "1"; })();
 const CLS = "1";
 const ROSTER = ROSTERS[GRADE].map((name, i) => ({ num: String(i + 1), name }));
+/* 지금 배포돼 있는 과제제출방 서버(Apps Script)가 아는 번호 — 12월 1일에 화면 번호를 학교 명렬표 순서로 바꾸기 전 순서.
+   화면에는 명렬표 번호를 보여 주고, 서버에는 서버가 아는 번호로 보낸다. 그래야 "명단에 없는 학생" 오류가 나지 않고,
+   예전 제출 기록도 그대로 이어진다. (code-submit.gs를 새 버전으로 배포하면 서버가 이름으로 확인하므로 어느 번호든 괜찮다) */
+const SERVER_ROSTERS = {
+  "1": ["유민석", "이예인", "이원근"],
+  "2": ["김민지", "김수현", "김진영", "박제민", "손현정", "이재경", "전아라"],
+  "3": ["김서빈", "김서현", "김상환", "이시우", "신윤호", "이준", "이정호", "방시현"]
+};
+const serverNum = who => { const i = (SERVER_ROSTERS[GRADE] || []).indexOf(who.name); return i >= 0 ? String(i + 1) : who.num; };
 document.title = `📮 ${GRADE}학년 과제제출방`;
 document.getElementById("room-title").textContent = `${GRADE}학년 과제제출방`;
 document.getElementById("who-class").textContent = `(${GRADE}학년 ${CLS}반)`;
@@ -381,7 +390,7 @@ function toBase64(blob){
 }
 async function uploadOne(it){
   const data = await toBase64(it.blob || it.file);
-  const body = { code: st.code, grade: GRADE, cls: CLS, num: st.who.num, name: st.who.name, task: st.task.title,
+  const body = { code: st.code, grade: GRADE, cls: CLS, num: serverNum(st.who), name: st.who.name, task: st.task.title,
     fileName: it.name, mimeType: it.mime, data };
   let lastErr = null;
   for (let tries = 0; tries < 2; tries++){
@@ -419,7 +428,7 @@ async function loadMine(){
   $("mine-title").textContent = `${st.who.name} 학생의 제출 기록`;
   $("mine").innerHTML = '<li><span class="spin"></span> 불러오는 중…</li>';
   try{
-    const res = await api({ action: "mine", code: st.code, grade: GRADE, cls: CLS, num: st.who.num });
+    const res = await api({ action: "mine", code: st.code, grade: GRADE, cls: CLS, num: serverNum(st.who), name: st.who.name });
     if (!res.ok){ $("mine").innerHTML = `<li>${esc(res.error || "불러오지 못했어요.")}</li>`; return; }
     const items = (res.items || []).slice().reverse();
     $("mine").innerHTML = items.length ? items.map(r =>
@@ -460,7 +469,7 @@ async function loadStatus(){
     roster.forEach(s => {
       h += `<tr><td class="nm">${s.cls}반 ${s.num}번 ${esc(s.name)}</td>`;
       tasks.forEach(t => {
-        const rows = res.log.filter(r => r.cls === s.cls && r.num === s.num && r.task === t.title);
+        const rows = res.log.filter(r => r.cls === s.cls && r.name === s.name && r.task === t.title);   // 번호 순서가 바뀌어도 이름으로 맞춘다
         h += rows.length
           ? `<td class="yes">✅ ${rows.length}개${rows.some(r => r.late) ? ' <span class="badge late">지각</span>' : ""}` +
             rows.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener" title="${esc(r.file)} · ${esc(r.time)}">${esc(r.file)}</a>`).join("") + "</td>"

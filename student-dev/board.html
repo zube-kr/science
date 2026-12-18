@@ -474,7 +474,7 @@ async function loadMine(){
   $("mine-title").textContent = `${st.who.name} 학생이 올린 작품`;
   $("mine").innerHTML = '<li><span class="spin"></span> 불러오는 중…</li>';
   try{
-    const res = await api({ action: "gallery_mine", code, grade: st.who.grade, cls: CLS, num: st.who.num });
+    const res = await api({ action: "gallery_mine", code, grade: st.who.grade, cls: CLS, num: st.who.num, name: st.who.name });
     if (!res.ok){ $("mine").innerHTML = `<li>${esc(res.error || "불러오지 못했어요.")}</li>`; return; }
     const items = (res.items || []).slice().reverse();
     $("mine").innerHTML = items.length ? items.map(x =>
