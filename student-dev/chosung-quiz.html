@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>초성 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6edf5;--ink:#1c2745;--sub:#5a6785;--tile:#f2c14e;--tile-ink:#1c2745;--card:#fff;--line:#c9d4e3;--ok:#1f8a62;--bad:#c5472f;--btn:#1c2745;--btn-ink:#fff;--cat:#d9452b;--cat-ink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2e;--ink:#eaf0fb;--sub:#97a4c2;--tile:#e5b33e;--tile-ink:#141c33;--card:#1b2542;--line:#2e3b60;--ok:#4cc79a;--bad:#ff8a72;--btn:#eaf0fb;--btn-ink:#121a2e;--cat:#ff7a59;--cat-ink:#1a1020;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2e;--ink:#eaf0fb;--sub:#97a4c2;--tile:#e5b33e;--tile-ink:#141c33;--card:#1b2542;--line:#2e3b60;--ok:#4cc79a;--bad:#ff8a72;--btn:#eaf0fb;--btn-ink:#121a2e;--cat:#ff7a59;--cat-ink:#1a1020;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:16px}
+main{width:100%;max-width:480px}
+h1,h2,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+h1{font-size:34px;margin:6px 0}
+h2{font-size:24px;margin:0 0 16px;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px}
+.hide{display:none!important}
+.center{text-align:center}
+.clock{text-align:center;font-family:Jua,sans-serif;font-size:40px;margin:0 0 6px;font-variant-numeric:tabular-nums}
+.top{display:flex;justify-content:space-between;color:var(--sub);font-size:14px;margin-bottom:12px}
+.cat{display:block;width:max-content;max-width:100%;margin:0 auto 6px;background:var(--cat);color:var(--cat-ink);font-family:Jua,sans-serif;font-size:30px;padding:6px 24px;border-radius:999px}
+.len{text-align:center;color:var(--sub);font-size:14px;margin:0 0 14px}
+.tiles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 20px}
+.tile{width:60px;height:72px;border-radius:12px;background:var(--tile);color:var(--tile-ink);font-family:Jua,sans-serif;font-size:40px;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.tile.shown{background:transparent;border:2px dashed var(--tile);color:var(--ink);box-shadow:none}
+input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--tile);outline-offset:2px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px 16px;background:var(--btn);color:var(--btn-ink);cursor:pointer;width:100%}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.two{display:flex;gap:8px;margin-top:10px}
+.opt small{display:block;font-weight:400;opacity:.75;margin-top:2px}
+.msg{min-height:24px;text-align:center;margin:12px 0 0;font-weight:700}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.big{font-family:Jua,sans-serif;font-size:80px;text-align:center;line-height:1.1;margin:10px 0}
+ol.rk,ul.rv{list-style:none;padding:0;margin:10px 0 16px}
+.rk li,.rv li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
+.rk .n{width:28px;font-family:Jua,sans-serif;font-size:20px}.rk .nm{flex:1;font-weight:700}.rk .sc{color:var(--sub);font-size:14px}
+.rv li{justify-content:space-between}
+.note{color:var(--sub);font-size:13px;text-align:center;margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="clock hide" id="clock">00:00.0</div>
+
+<section class="card center" id="lobby">
+  <div class="tiles"><div class="tile">ㅊ</div><div class="tile">ㅅ</div><div class="tile">ㅋ</div><div class="tile">ㅈ</div></div>
+  <h1>초성 퀴즈</h1>
+  <p class="len">자음만 보고 숨은 단어를 맞혀보세요</p>
+  <div class="stack"><button id="bStart">시작하기</button><button class="ghost" id="bRank">순위표</button></div>
+</section>
+
+<section class="card hide" id="modeS">
+  <h2>모드 선택</h2>
+  <div class="stack">
+    <button class="opt" id="mNormal">일반모드<small>난이도와 문제 수를 골라요</small></button>
+    <button class="opt" id="mChal">도전모드<small>10문제 · 보통 난이도 · 시간 측정 · 순위 등록</small></button>
+    <button class="ghost" data-back="lobby">뒤로</button>
+  </div>
+</section>
+
+<section class="card hide" id="diffS">
+  <h2>난이도 선택</h2>
+  <div class="stack" id="diffBtns"></div>
+  <div class="stack" style="margin-top:10px"><button class="ghost" data-back="modeS">뒤로</button></div>
+</section>
+
+<section class="card hide" id="cntS">
+  <h2>문제 수 선택</h2>
+  <div class="stack">
+    <button data-n="10">10문제</button><button data-n="20">20문제</button><button data-n="30">30문제</button>
+    <button class="ghost" data-back="diffS">뒤로</button>
+  </div>
+</section>
+
+<section class="card center hide" id="readyS">
+  <h2>준비하세요</h2>
+  <div class="big" id="cd">5</div>
+  <p class="len">도전모드 · 10문제 · 보통 난이도</p>
+</section>
+
+<section class="card hide" id="play">
+  <div class="top"><span id="prog"></span><span id="score"></span></div>
+  <span class="cat" id="cat"></span>
+  <p class="len" id="len"></p>
+  <div class="tiles" id="tiles"></div>
+  <input id="ans" type="text" autocomplete="off" placeholder="정답을 입력하세요" aria-label="정답 입력">
+  <div class="two"><button class="ghost" id="hint">첫 글자 힌트</button><button class="ghost" id="skip">건너뛰기</button></div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</section>
+
+<section class="card center hide" id="end">
+  <h2 id="endT">게임 끝</h2>
+  <div class="big" id="final"></div>
+  <p id="grade" class="len"></p>
+  <ul class="rv" id="rv"></ul>
+  <div id="saveBox" class="hide">
+    <input id="nm" type="text" maxlength="8" placeholder="이름 (8자 이하)" aria-label="이름">
+    <div class="two"><button id="bSave">순위표에 등록</button></div>
+  </div>
+  <div class="stack" style="margin-top:10px"><button id="bAgain">다시 하기</button><button class="ghost" id="bHome">처음으로</button></div>
+</section>
+
+<section class="card hide" id="rankS">
+  <h2>도전모드 순위표</h2>
+  <ol class="rk" id="rk"></ol>
+  <p class="note" id="rkNote"></p>
+  <div class="stack" style="margin-top:12px"><button class="ghost" id="rkBack">처음으로</button></div>
+</section>
+</main>
+
+<script>
+var BANK={
+"쉬움":["과일|사과,수박,포도,딸기,귤,감,배","동물|호랑이,고양이,강아지,토끼,사자,기린,원숭이","음식|라면,김밥,피자,치킨,햄버거","탈것|자동차,버스,기차,자전거","학교|학교,선생님,교과서,연필","몸|손가락,어깨,무릎"],
+"보통":["음식|김치찌개,떡볶이,불고기,비빔밥,아이스크림,된장찌개,삼겹살,냉면","장소|도서관,놀이공원,수영장,박물관,미술관,동물원","교통|지하철,비행기,고속버스","가전|냉장고,세탁기,청소기,에어컨","자연|무지개,해바라기,단풍잎,바닷가","운동|축구,농구,배드민턴,탁구","물건|스마트폰,우산,지갑"],
+"어려움":["음식|잡채,순대국밥,설렁탕,감자탕,해물파전,칼국수,육개장","직업|소방관,변호사,건축가,수의사,외교관,경찰관","과학|광합성,중력,원자,현미경,망원경,온도계","전통|한복,가야금,태극기,막걸리,김장,윷놀이","지리|독도,한라산,백두산,제주도,낙동강,경주","악기|바이올린,트럼펫,실로폰,오카리나"],
+"최강":["사자성어|일석이조,동고동락,새옹지마,전화위복,유비무환,오리무중,설상가상,우공이산,금상첨화,각골난망,형설지공,반면교사,안분지족","순우리말|윤슬,미리내,도담도담,나비잠,그루터기,함박눈,여우비","과학|엽록체,염색체,삼투압,미토콘드리아,광합성","외래어|아이덴티티,콘텐츠,네트워크,알고리즘,인터페이스"]};
+var SUB={"쉬움":"누구나 아는 쉬운 단어","보통":"조금 생각해야 해요","어려움":"어휘력이 필요해요","최강":"최종 보스 난이도"};
+var LV={},ALL={};
+Object.keys(BANK).forEach(function(k){LV[k]=[];BANK[k].forEach(function(g){var p=g.split("|");p[1].split(",").forEach(function(w){LV[k].push([w,p[0]]);ALL[w]=1})})});
+var CH="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+function cho(c){var n=c.charCodeAt(0)-0xAC00;return n>=0&&n<11172?CH[Math.floor(n/588)]:c}
+function chos(w){return w.split("").map(cho).join("")}
+var $=function(id){return document.getElementById(id)};
+var SCREENS=["lobby","modeS","diffS","cntS","readyS","play","end","rankS"];
+function go(id){SCREENS.forEach(function(s){$(s).classList.toggle("hide",s!==id)});$("clock").classList.toggle("hide",!(chal&&(id==="play"||id==="end")))}
+function shuffle(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t}return a}
+
+var chal=false,diff="보통",N=10,q=[],i=0,pts=0,hinted=false,locked=false,log=[],t0=0,tick=null,elapsed=0,saved=false;
+
+Object.keys(LV).forEach(function(k){var b=document.createElement("button");b.className="opt";b.innerHTML="";b.appendChild(document.createTextNode(k));var s=document.createElement("small");s.textContent=SUB[k];b.appendChild(s);b.onclick=function(){diff=k;go("cntS")};$("diffBtns").appendChild(b)});
+document.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(){go(b.getAttribute("data-back"))}});
+document.querySelectorAll("[data-n]").forEach(function(b){b.onclick=function(){N=+b.getAttribute("data-n");chal=false;begin()}});
+$("bStart").onclick=function(){go("modeS")};
+$("mNormal").onclick=function(){go("diffS")};
+$("mChal").onclick=function(){chal=true;diff="보통";N=10;countdown()};
+$("bRank").onclick=openRank;$("rkBack").onclick=function(){go("lobby")};$("bHome").onclick=function(){stopClock();chal=false;go("lobby")};
+$("bAgain").onclick=function(){if(chal){countdown()}else{begin()}};
+
+function countdown(){
+  go("readyS");var n=5;$("cd").textContent=n;
+  var iv=setInterval(function(){n--;if(n<=0){clearInterval(iv);begin()}else{$("cd").textContent=n}},1000);
+}
+function begin(){
+  q=shuffle(LV[diff]).slice(0,N);i=0;pts=0;log=[];saved=false;elapsed=0;
+  $("clock").textContent="00:00.0";go("play");
+  if(chal){t0=performance.now();stopClock();tick=setInterval(function(){elapsed=performance.now()-t0;$("clock").textContent=fmt(elapsed)},100)}
+  show();
+}
+function stopClock(){if(tick){clearInterval(tick);tick=null}}
+function fmt(ms){var s=ms/1000,m=Math.floor(s/60);s=s-m*60;return (m<10?"0":"")+m+":"+(s<10?"0":"")+s.toFixed(1)}
+function show(){
+  var w=q[i][0];hinted=false;locked=false;
+  $("cat").textContent=q[i][1];
+  $("len").textContent=w.length+"글자";
+  $("prog").textContent=(chal?"도전모드":diff)+" · "+(i+1)+" / "+N;
+  $("score").textContent="점수 "+pts;
+  var t=$("tiles");t.innerHTML="";
+  for(var k=0;k<w.length;k++){var d=document.createElement("div");d.className="tile";d.textContent=cho(w[k]);t.appendChild(d)}
+  $("ans").value="";$("msg").textContent="";$("msg").className="msg";$("ans").focus();
+}
+function advance(){i++;if(i>=N)finish();else show()}
+function finish(){
+  stopClock();go("end");
+  $("final").textContent=pts+" / "+N;
+  $("endT").textContent=chal?"기록 "+fmt(elapsed):"게임 끝";
+  $("grade").textContent=pts>=N*0.9?"단어 박사예요!":pts>=N*0.6?"꽤 잘하시는데요!":pts>=N*0.3?"조금만 더 하면 돼요.":"다시 도전해보세요.";
+  var r=$("rv");r.innerHTML="";
+  log.forEach(function(e){var li=document.createElement("li");var a=document.createElement("span");a.textContent=e.w;var b=document.createElement("span");b.textContent=e.s;b.style.color=e.p?"var(--ok)":"var(--bad)";li.appendChild(a);li.appendChild(b);r.appendChild(li)});
+  $("saveBox").classList.toggle("hide",!chal);$("bSave").disabled=false;$("bSave").textContent="순위표에 등록";
+}
+function check(){
+  if(locked)return;
+  var v=$("ans").value.replace(/\s+/g,""),w=q[i][0];
+  if(!v)return;
+  if(v===w||(ALL[v]&&chos(v)===chos(w))){
+    locked=true;var m=$("msg");
+    pts+=hinted?0.5:1;log.push({w:w,s:hinted?"정답 (힌트)":"정답",p:true});
+    m.textContent="정답!";m.className="msg ok";$("score").textContent="점수 "+pts;
+    setTimeout(advance,350);
+  }
+}
+$("ans").addEventListener("input",check);
+$("ans").addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&!locked&&$("ans").value.trim()){
+    var m=$("msg");m.textContent="아쉬워요. 다시 해보세요.";m.className="msg bad";
+    $("tiles").classList.remove("shake");void $("tiles").offsetWidth;$("tiles").classList.add("shake");$("ans").select();
+  }
+});
+$("hint").onclick=function(){
+  if(hinted||locked)return;hinted=true;
+  var f=$("tiles").children[0];f.textContent=q[i][0][0];f.classList.add("shown");
+  $("msg").textContent="힌트를 쓰면 정답이 0.5점이에요.";$("msg").className="msg";$("ans").focus();
+};
+$("skip").onclick=function(){
+  if(locked)return;locked=true;
+  log.push({w:q[i][0],s:"건너뜀",p:false});
+  var m=$("msg");m.textContent="정답: "+q[i][0];m.className="msg bad";
+  setTimeout(advance,1000);
+};
+
+/* 순위표: 아화중 과학 게임 공용 랭킹 서버(구글 시트 "초성퀴즈_랭킹" 탭) + 이 기기에 남긴 기록 */
+var RANK_URL="https://script.google.com/macros/s/AKfycbx-WM_F4WFDPI8U2Qne1-8WXb_l0K-NKOo9KqdOR7rxb2izcVz57Yv3rP5BQyVofmzf/exec";
+var RANK_SHEET="초성퀴즈_랭킹";
+function localGet(){try{return JSON.parse(localStorage.getItem("chosung-rank")||"[]")}catch(e){return[]}}
+function localSet(a){try{localStorage.setItem("chosung-rank",JSON.stringify(a.slice(-100)))}catch(e){}}
+function keyOf(s,t){return Math.round(s*2)*100000000-Math.round(t)}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function fetchShared(){
+  return fetch(RANK_URL+"?worksheet="+encodeURIComponent(RANK_SHEET)).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(rows){
+    if(!Array.isArray(rows))return null;
+    return rows.map(function(r){var e={name:String(r.name||"").slice(0,8),score:Number(r.score),ms:Number(r.ms||r.total)};/* 시간(ms)은 total 칸 */e.key=keyOf(e.score,e.ms);return e})
+      .filter(function(e){return e.name&&isFinite(e.score)&&isFinite(e.ms)&&e.ms>0});
+  }).catch(function(){return null});
+}
+$("bSave").onclick=function(){
+  if(saved)return;
+  var name=$("nm").value.trim().slice(0,8)||"이름없음";
+  saved=true;$("bSave").disabled=true;$("bSave").textContent="등록했어요";
+  var e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:name,score:pts,ms:Math.round(elapsed),key:keyOf(pts,elapsed)};
+  var l=localGet();l.push(e);localSet(l);
+  fetch(RANK_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:new URLSearchParams({worksheet:RANK_SHEET,name:name,score:String(pts),total:String(Math.round(elapsed)),difficulty:"도전모드",date:todayStr()})})   // 공용 서버의 기본 칸(score·total·difficulty)에 맞춘다
+    .catch(function(){}).then(function(){setTimeout(openRank,1200)});
+};
+function openRank(){
+  go("rankS");var ol=$("rk");ol.innerHTML="";$("rkNote").textContent="불러오는 중…";
+  fetchShared().then(function(remote){
+    var seen={},all=[],sharedOk=!!remote;
+    // 같은 이름·점수·시간은 한 번만 (방금 올린 내 기록은 서버 반영 전에도 보이게 이 기기 기록과 합친다)
+    (remote||[]).concat(localGet()).forEach(function(e){var k=e&&(e.name+"|"+e.score+"|"+Math.round(e.ms));if(e&&!seen[k]){seen[k]=1;all.push(e)}});
+    all.sort(function(a,b){return b.key-a.key});all=all.slice(0,20);
+    ol.innerHTML="";
+    if(!all.length){$("rkNote").textContent="아직 기록이 없어요. 도전모드로 첫 기록을 남겨보세요.";return}
+    $("rkNote").textContent=(sharedOk?"반 전체 순위 · ":"반 전체 순위를 불러오지 못해 이 기기 기록만 보여요 · ")+"점수가 높은 순, 같으면 시간이 짧은 순이에요.";
+    all.forEach(function(e,k){var li=document.createElement("li");
+      var n=document.createElement("span");n.className="n";n.textContent=k+1;
+      var nm=document.createElement("span");nm.className="nm";nm.textContent=e.name;
+      var sc=document.createElement("span");sc.className="sc";sc.textContent=e.score+"점 · "+fmt(e.ms);
+      li.appendChild(n);li.appendChild(nm);li.appendChild(sc);ol.appendChild(li)});
+  });
+}
+go("lobby");
+</script>
+</body>
+</html>
