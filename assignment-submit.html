@@ -128,7 +128,7 @@
     </label>
     <ul class="rules">
       <li>올릴 수 있는 파일: <b>jpg · png · pdf · doc(x) · hwp(x)</b>, 코드 파일 <b>ino · py · txt · html</b></li>
-      <li>파일 1개 최대 <b>10MB</b>, 한 번에 <b>5개</b>까지</li>
+      <li>파일 1개 최대 <b>20MB</b>, 한 번에 <b>5개</b>까지</li>
       <li>큰 사진은 글씨가 잘 보이도록 알맞은 크기로 자동으로 줄여서 올라가요</li>
     </ul>
     <ul class="files" id="files"></ul>
@@ -185,7 +185,7 @@ document.getElementById("who-class").textContent = `(${GRADE}학년 ${CLS}반)`;
 if (ROSTER.length > 6) document.getElementById("who").classList.add("many");
 const ALLOWED = ["jpg","jpeg","png","pdf","doc","docx","hwp","hwpx","ino","py","txt","html","htm"];
 const CODE_EXT = ["ino","py","txt","html","htm"];
-const MAX_BYTES = 10 * 1024 * 1024, MAX_FILES = 5;
+const MAX_BYTES = 20 * 1024 * 1024, MAX_FILES = 5;   // code-submit.gs 의 MAX_BYTES 와 같게
 const IMG_MAX_SIDE = 2000, IMG_SHRINK_OVER = 1.5 * 1024 * 1024;
 const MIME = { jpg:"image/jpeg", jpeg:"image/jpeg", png:"image/png", pdf:"application/pdf",
   doc:"application/msword", docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -344,7 +344,7 @@ async function addFiles(list){
     }
     if (item.status === "ready"){
       const sz = item.blob ? item.blob.size : f.size;
-      if (sz > MAX_BYTES){ item.status = "bad"; item.note = `파일이 너무 커요 (${fmtSize(sz)}). 10MB 이하만 올릴 수 있어요.`; }
+      if (sz > MAX_BYTES){ item.status = "bad"; item.note = `파일이 너무 커요 (${fmtSize(sz)}). 20MB 이하만 올릴 수 있어요.`; }
     }
     renderFiles();
   }
