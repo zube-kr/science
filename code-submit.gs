@@ -51,7 +51,7 @@ var SUBMIT_CODE = "여기에_학생_제출코드";    // 예: "1234"
 var TEACHER_CODE = "여기에_교사_확인코드";   // 예: "987654"
 
 var ROOT_FOLDER_NAME = "아화중_과제제출";
-var MAX_BYTES = 10 * 1024 * 1024; // 파일 1개 최대 10MB
+var MAX_BYTES = 20 * 1024 * 1024; // 파일 1개 최대 20MB (웹 앱 요청 한도 50MB 안: base64로 약 27MB)
 var ALLOWED_EXT = ["jpg", "jpeg", "png", "pdf", "doc", "docx", "hwp", "hwpx", "ino", "py", "txt", "html", "htm"];
 var CODE_EXT = ["ino", "py", "txt", "html", "htm"]; // 코드 파일: 일반 텍스트로 저장
 
@@ -260,7 +260,7 @@ function doPost(e) {
     }
     var bytes = Utilities.base64Decode(String(d.data || ""));
     if (!bytes.length) return json_({ ok: false, error: "빈 파일이에요." });
-    if (bytes.length > MAX_BYTES) return json_({ ok: false, error: "파일이 10MB보다 커요." });
+    if (bytes.length > MAX_BYTES) return json_({ ok: false, error: "파일이 20MB보다 커요." });
 
     var now = new Date();
     var end = dueEnd_(task.due);
