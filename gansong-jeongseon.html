@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>간송미술관 겸재 정선 견학</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1f1d1a; --soft:#5f5a52; --paper:#f7f3ea; --card:#fffdf8; --line:#e3dccb;
+    --mo:#2f3a35; --mo2:#4a5a52; --red:#b23a2b; --gold:#b98a2f; --jade:#3d6b5c; --sky:#5b7f99;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans KR',sans-serif; line-height:1.75; font-size:15.5px; }
+  header{ position:relative; overflow:hidden; color:#f7f3ea; padding:46px 18px 34px;
+    background:linear-gradient(180deg,#2c3631 0%,#3b4a43 55%,#55665d 100%); }
+  header::before{ content:""; position:absolute; inset:auto -10% -30px -10%; height:120px; opacity:.35;
+    background:radial-gradient(ellipse at 15% 100%,#1b231f 0 30%,transparent 31%),radial-gradient(ellipse at 45% 100%,#1b231f 0 38%,transparent 39%),radial-gradient(ellipse at 80% 100%,#1b231f 0 34%,transparent 35%); }
+  header .in{ position:relative; max-width:900px; margin:0 auto; }
+  header .eb{ font-size:12.5px; letter-spacing:.14em; color:#e8d3a2; font-weight:700; }
+  header h1{ font-family:'Noto Serif KR',serif; font-size:clamp(26px,6vw,40px); margin:8px 0 6px; line-height:1.3; }
+  header h1 small{ display:block; font-size:.48em; color:#e8d3a2; font-weight:500; margin-top:6px; }
+  header p{ margin:0; color:#dfe6e1; font-size:14.5px; max-width:640px; }
+  .seal{ position:absolute; right:0; top:0; width:58px; height:58px; border:3px solid #c8493a; color:#c8493a; border-radius:6px; display:flex; align-items:center; justify-content:center; font-family:'Noto Serif KR',serif; font-weight:900; font-size:15px; line-height:1.1; text-align:center; transform:rotate(-6deg); background:rgba(255,255,255,.06); }
+  nav{ position:sticky; top:0; z-index:20; background:rgba(247,243,234,.96); border-bottom:1px solid var(--line); backdrop-filter:blur(6px); }
+  nav .in{ max-width:900px; margin:0 auto; display:flex; gap:6px; padding:8px 12px; overflow-x:auto; }
+  nav a{ flex:none; text-decoration:none; color:var(--ink); background:#fff; border:1.5px solid var(--line); border-radius:999px; padding:6px 14px; font-size:13.5px; font-weight:700; white-space:nowrap; }
+  nav a.on{ background:var(--mo); border-color:var(--mo); color:#fff; }
+  main{ max-width:900px; margin:0 auto; padding:18px 16px 70px; }
+  section{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px 22px; margin-bottom:22px; scroll-margin-top:60px; }
+  h2{ font-family:'Noto Serif KR',serif; font-size:23px; margin:0 0 6px; color:var(--mo); }
+  h2 .no{ display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:var(--red); color:#fff; font-size:15px; margin-right:8px; vertical-align:3px; font-family:'Noto Sans KR',sans-serif; }
+  h3{ font-size:17px; margin:20px 0 6px; color:var(--mo); }
+  .lead{ color:var(--soft); margin:0 0 14px; }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; }
+  .fact{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .fact b{ display:block; font-size:12.5px; color:var(--gold); letter-spacing:.04em; }
+  .fact span{ font-weight:700; }
+  .note{ font-size:12.5px; color:var(--soft); margin-top:10px; }
+  .tl{ list-style:none; padding:0; margin:10px 0 0; border-left:3px solid var(--line); }
+  .tl li{ position:relative; padding:4px 0 10px 18px; }
+  .tl li::before{ content:""; position:absolute; left:-8px; top:12px; width:13px; height:13px; border-radius:50%; background:var(--card); border:3px solid var(--jade); }
+  .tl li b{ color:var(--red); margin-right:6px; }
+  .terms{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-top:10px; }
+  .term{ border:1.5px dashed var(--line); border-radius:12px; padding:12px 14px; background:#fff; }
+  .term b{ font-family:'Noto Serif KR',serif; font-size:17px; color:var(--mo); }
+  .term svg{ display:block; width:100%; height:64px; margin:6px 0; }
+  .part{ border-top:2px solid var(--line); padding-top:6px; margin-top:22px; }
+  .part:first-of-type{ border-top:none; margin-top:6px; }
+  .part-h{ display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+  .part-h .tag{ font-size:12px; font-weight:900; color:#fff; background:var(--jade); border-radius:999px; padding:2px 10px; }
+  .part-h h3{ margin:10px 0 4px; font-family:'Noto Serif KR',serif; font-size:19px; }
+  .work{ display:grid; grid-template-columns:150px 1fr; gap:14px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin:10px 0; }
+  .work .ttl{ font-family:'Noto Serif KR',serif; font-weight:900; font-size:19px; color:var(--ink); line-height:1.35; }
+  .work .ttl small{ display:block; font-family:'Noto Sans KR',sans-serif; font-size:12.5px; font-weight:500; color:var(--soft); margin-top:4px; }
+  .badge{ display:inline-block; font-size:11.5px; font-weight:900; border-radius:6px; padding:1px 7px; margin:4px 4px 0 0; }
+  .badge.k{ background:#b23a2b; color:#fff; } .badge.b{ background:#e8d3a2; color:#5a3f0d; } .badge.o{ background:#e6ece9; color:#2f3a35; }
+  .work p{ margin:0 0 6px; }
+  .look{ background:#f4efe2; border-radius:10px; padding:8px 12px; font-size:14px; margin-top:6px; }
+  .look b{ color:var(--red); }
+  .mission{ background:#eef3f0; border:1.5px solid #c7d8cf; border-radius:12px; padding:12px 14px; margin-top:12px; }
+  .mission b{ color:var(--jade); }
+  .mission textarea{ width:100%; min-height:62px; margin-top:6px; padding:9px 11px; border:1px solid #c7d8cf; border-radius:8px; font:inherit; font-size:14.5px; background:#fff; resize:vertical; }
+  .manner{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:8px; }
+  .manner div{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:14px; }
+  /* 카드 퀴즈 */
+  .qbar{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .qbar select, .qbar button{ font:inherit; font-size:14px; font-weight:700; border-radius:10px; padding:8px 12px; border:1.5px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  .qbar button.main{ background:var(--mo); color:#fff; border-color:var(--mo); }
+  .qbar .grow{ flex:1; }
+  .prog{ height:8px; background:#ece5d3; border-radius:99px; overflow:hidden; margin-bottom:12px; }
+  .prog i{ display:block; height:100%; background:var(--gold); width:0; transition:width .3s; }
+  .stage{ perspective:1200px; }
+  .card{ position:relative; width:100%; max-width:560px; margin:0 auto; aspect-ratio:7/5; cursor:pointer; transform-style:preserve-3d; transition:transform .55s; }
+  .card.flip{ transform:rotateY(180deg); }
+  .face{ position:absolute; inset:0; backface-visibility:hidden; border-radius:18px; padding:22px 24px; display:flex; flex-direction:column; justify-content:center; box-shadow:0 10px 26px rgba(47,58,53,.18); }
+  .front{ background:linear-gradient(160deg,#fffdf6,#f3ead6); border:2px solid #d9c9a3; }
+  .front .cat{ position:absolute; top:14px; left:18px; font-size:12px; font-weight:900; color:#fff; background:var(--jade); border-radius:999px; padding:2px 10px; }
+  .front .num{ position:absolute; top:14px; right:18px; font-size:12.5px; color:var(--soft); font-weight:700; }
+  .front .q{ font-family:'Noto Serif KR',serif; font-size:clamp(18px,4.4vw,24px); font-weight:700; text-align:center; line-height:1.55; }
+  .front .tap{ position:absolute; bottom:12px; left:0; right:0; text-align:center; font-size:12px; color:var(--soft); }
+  .back{ transform:rotateY(180deg); background:linear-gradient(160deg,#2f3a35,#46574f); color:#fff; border:2px solid #1f2723; }
+  .back .a{ font-family:'Noto Serif KR',serif; font-size:clamp(20px,4.8vw,27px); font-weight:900; color:#f3d99b; text-align:center; line-height:1.4; }
+  .back .ex{ margin-top:10px; font-size:clamp(13px,3.2vw,15px); color:#e5ece8; text-align:center; line-height:1.65; }
+  .judge{ display:flex; gap:10px; justify-content:center; margin-top:16px; }
+  .judge button{ font:inherit; font-weight:900; font-size:15px; border:none; border-radius:12px; padding:11px 18px; cursor:pointer; color:#fff; }
+  .judge .yes{ background:var(--jade); } .judge .no{ background:var(--red); } .judge button:disabled{ opacity:.35; cursor:default; }
+  .done{ text-align:center; padding:20px 10px; }
+  .done .big{ font-family:'Noto Serif KR',serif; font-size:42px; font-weight:900; color:var(--red); }
+  .grid-cards{ display:none; }
+  .foot{ text-align:center; font-size:12.5px; color:var(--soft); margin-top:30px; }
+  @media (max-width:560px){
+    section{ padding:20px 14px; }
+    .work{ grid-template-columns:1fr; }
+    .seal{ width:46px; height:46px; font-size:12px; }
+  }
+  /* 인쇄: 해설서는 그대로, 카드 퀴즈는 종이 카드(앞·뒤)로 */
+  @media print{
+    nav, .qbar, .prog, .stage, .judge, #qdone, .noprint{ display:none !important; }
+    body{ background:#fff; font-size:12.5px; } header{ background:#fff; color:#000; padding:10px 0; } header p, header .eb{ color:#333; } header h1 small{ color:#555; } .seal{ display:none; }
+    section{ border:none; padding:6px 0; page-break-inside:auto; } .work{ page-break-inside:avoid; }
+    .grid-cards{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .pc{ border:1.5px dashed #888; border-radius:8px; padding:10px; min-height:120px; page-break-inside:avoid; font-size:12px; }
+    .pc .pq{ font-weight:700; font-size:13.5px; } .pc .pa{ margin-top:6px; border-top:1px dotted #aaa; padding-top:6px; }
+  }
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="seal">謙齋<br>鄭敾</div>
+  <div class="eb">각종행사운영 · 현장체험학습 · 대구간송미술관</div>
+  <h1>겸재 정선 — 조선의 눈으로 조선을 그리다<small>정선 해설서 · 관찰 미션 · 카드 퀴즈</small></h1>
+  <p>겸재 정선 탄신 350주년 특별전을 알차게 보기 위한 견학 자료예요. 가기 전에 해설서를 읽고, 전시장에서는 관찰 미션을 하고, 다녀와서는 카드 퀴즈로 확인해요.</p>
+</div></header>
+
+<nav><div class="in">
+  <a href="#before">① 가기 전에</a>
+  <a href="#who">② 정선은 누구?</a>
+  <a href="#guide">③ 전시 해설서</a>
+  <a href="#quiz">④ 카드 퀴즈</a>
+  <a href="#after">⑤ 다녀와서</a>
+</div></nav>
+
+<main>
+
+<section id="before">
+  <h2><span class="no">1</span>가기 전에 알아 두기</h2>
+  <p class="lead">대구간송미술관 특별전 「겸재 정선 — 조선의 눈으로 조선을 그리다」</p>
+  <div class="grid">
+    <div class="fact"><b>전시 기간</b><span>2026. 9. 16. ~ 12. 27.</span></div>
+    <div class="fact"><b>장소</b><span>대구간송미술관</span><br><small>대구 수성구 미술관로 70</small></div>
+    <div class="fact"><b>규모</b><span>84건 216점</span><br><small>국보 1점 · 보물 71점 포함, 정선 작품만으로는 국내 최대</small></div>
+    <div class="fact"><b>관람 시간(겨울)</b><span>10:00 ~ 18:00</span><br><small>입장 마감 17:00 · 월요일 휴관</small></div>
+  </div>
+  <h3>전시는 네 부분으로 나뉘어요</h3>
+  <div class="grid">
+    <div class="fact"><b>1부</b><span>한양과 한강</span><br><small>정선의 고향 서울과 한강 풍경</small></div>
+    <div class="fact"><b>2부</b><span>지방의 명승 · 영남 진경</span><br><small>현감으로 일하며 그린 영남 풍경</small></div>
+    <div class="fact"><b>3부</b><span>고사인물화 · 화조영모화</span><br><small>옛이야기 속 인물, 꽃·새·동물</small></div>
+    <div class="fact"><b>4부</b><span>금강산과 관동</span><br><small>국보 「금강전도」를 만나는 곳</small></div>
+  </div>
+  <h3>관람 예절</h3>
+  <div class="manner">
+    <div>🤫 작은 목소리로 이야기해요. 감상은 혼자만의 시간이 아니에요.</div>
+    <div>✋ 그림과 유리장에 손대지 않아요. 한 걸음 떨어져서 봐요.</div>
+    <div>✏️ 메모는 연필로만 해요. (볼펜·사인펜은 그림을 위험하게 할 수 있어요)</div>
+    <div>📷 사진 촬영은 현장 안내를 따라요. 플래시는 절대 쓰지 않아요.</div>
+  </div>
+  <p class="note">※ 관람 시간·휴관일·작품 교체 일정은 바뀔 수 있으니 출발 전에 대구간송미술관 누리집에서 한 번 더 확인해요.</p>
+</section>
+
+<section id="who">
+  <h2><span class="no">2</span>겸재 정선은 누구일까?</h2>
+  <p class="lead">조선 후기 영조 때의 화가 정선(鄭敾, 1676~1759). 호는 <b>겸재(謙齋)</b>, '겸손한 사람의 집'이라는 뜻이에요.</p>
+  <p>그때까지 많은 화가는 중국 그림 속 산과 물을 본떠 '머릿속 상상의 경치'를 그렸어요. 정선은 달랐어요. 금강산, 한강, 서울의 골짜기, 영남의 폭포처럼 <b>우리 땅을 직접 걸어 다니며 보고 그렸어요.</b> 이런 그림을 <b>진경산수화(眞景山水畵)</b>라고 해요. 그래서 이번 전시 제목이 "조선의 눈으로 조선을 그리다"예요.</p>
+  <ul class="tl">
+    <li><b>1676</b>한양(서울)에서 태어남 — 2026년은 탄신 350주년</li>
+    <li><b>1711</b>36세, 처음으로 금강산을 여행하고 그림을 그림</li>
+    <li><b>1721 무렵</b>경상도 하양(지금의 경산) 현감으로 일함</li>
+    <li><b>1733 무렵</b>경상도 청하(지금의 포항) 현감으로 일함 — 내연산 폭포를 그림</li>
+    <li><b>1734</b>「금강전도」에 '갑인년 겨울'이라는 글을 남김</li>
+    <li><b>1739</b>64세, 서울의 골짜기를 그린 「청풍계」</li>
+    <li><b>1740~1745</b>양천(지금의 서울 강서구) 현령. 벗 이병연과 「시화환상간」 약속 → 「경교명승첩」</li>
+    <li><b>1747</b>72세, 다시 금강산을 그린 「해악전신첩」</li>
+    <li><b>1759</b>세상을 떠남. 여든이 넘도록 붓을 놓지 않음</li>
+  </ul>
+  <h3>정선 그림을 읽는 세 가지 열쇠</h3>
+  <div class="terms">
+    <div class="term"><b>부감법(俯瞰法)</b>
+      <svg viewBox="0 0 200 64" aria-hidden="true"><circle cx="100" cy="12" r="7" fill="none" stroke="#b23a2b" stroke-width="2"/><path d="M100 20 L60 56 M100 20 L140 56" stroke="#b23a2b" stroke-dasharray="4 4" stroke-width="1.6"/><path d="M30 58 L60 40 L80 52 L100 34 L125 50 L145 38 L170 58 Z" fill="#cfd9d3" stroke="#2f3a35" stroke-width="1.5"/></svg>
+      하늘 높이 떠서 <b>위에서 내려다본 것처럼</b> 그리는 방법. 드론으로 찍은 사진과 비슷해요.</div>
+    <div class="term"><b>수직준(垂直皴)</b>
+      <svg viewBox="0 0 200 64" aria-hidden="true"><path d="M60 60 L80 8 L96 60 M100 60 L118 4 L136 60" fill="none" stroke="#2f3a35" stroke-width="2"/><path d="M74 24v34 M80 14v44 M86 24v34 M112 18v40 M118 10v48 M124 20v38 M130 34v24" stroke="#2f3a35" stroke-width="1.6"/></svg>
+      뾰족한 <b>바위산</b>을 붓으로 <b>위에서 아래로 죽죽 내려 그은 선</b>으로 그려요. 단단하고 날카로워 보여요.</div>
+    <div class="term"><b>미점(米點)</b>
+      <svg viewBox="0 0 200 64" aria-hidden="true"><path d="M40 60 Q100 6 160 60" fill="none" stroke="#3d6b5c" stroke-width="1.6"/><g fill="#3d6b5c"><ellipse cx="70" cy="44" rx="5" ry="2.5"/><ellipse cx="86" cy="34" rx="5" ry="2.5"/><ellipse cx="100" cy="28" rx="5" ry="2.5"/><ellipse cx="114" cy="34" rx="5" ry="2.5"/><ellipse cx="130" cy="44" rx="5" ry="2.5"/><ellipse cx="94" cy="44" rx="5" ry="2.5"/><ellipse cx="110" cy="46" rx="5" ry="2.5"/></g></svg>
+      둥근 <b>흙산</b>의 나무와 풀을 붓을 눕혀 찍은 <b>점</b>으로 나타내요. 부드럽고 포근해 보여요.</div>
+  </div>
+  <p class="note">정선은 날카로운 바위산(선)과 부드러운 흙산(점)을 한 그림에 함께 그려 서로 어울리게 했어요. 옛사람들은 이것을 음(陰)과 양(陽)의 조화라고 보았어요.</p>
+</section>
+
+<section id="guide">
+  <h2><span class="no">3</span>전시 해설서 · 관찰 미션</h2>
+  <p class="lead">전시 순서대로 꼭 봐야 할 작품을 골랐어요. <b>🔍 이렇게 보세요</b>를 읽고, 초록 칸의 <b>관찰 미션</b>을 전시장에서 해 보세요. 적은 내용은 이 기기에 저장돼요.</p>
+  <div id="parts"></div>
+</section>
+
+<section id="quiz">
+  <h2><span class="no">4</span>카드 퀴즈</h2>
+  <p class="lead">카드를 눌러 뒤집고, 알았으면 <b>⭕ 알았어요</b>, 헷갈렸으면 <b>🔁 다시 볼래요</b>를 눌러요. 다시 볼 카드만 모아 또 풀 수 있어요.</p>
+  <div class="qbar">
+    <select id="qcat" aria-label="주제 고르기"></select>
+    <button type="button" class="main" id="qstart">🔀 섞어서 시작</button>
+    <span class="grow"></span>
+    <button type="button" id="qprint" title="종이 카드로 인쇄">🖨 종이 카드 인쇄</button>
+  </div>
+  <div class="prog"><i id="qbar"></i></div>
+  <div class="stage" id="stage">
+    <div class="card" id="card" tabindex="0" role="button" aria-label="카드 뒤집기">
+      <div class="face front"><span class="cat" id="qc"></span><span class="num" id="qn"></span><div class="q" id="qq"></div><div class="tap">👆 눌러서 정답 보기</div></div>
+      <div class="face back"><div class="a" id="qa"></div><div class="ex" id="qe"></div></div>
+    </div>
+    <div class="judge"><button type="button" class="yes" id="qyes" disabled>⭕ 알았어요</button><button type="button" class="no" id="qno" disabled>🔁 다시 볼래요</button></div>
+  </div>
+  <div class="done" id="qdone" hidden></div>
+  <div class="grid-cards" id="printCards"></div>
+</section>
+
+<section id="after">
+  <h2><span class="no">5</span>다녀와서 — 나의 질문 만들기</h2>
+  <p class="lead">가장 마음에 남은 그림 한 점을 골라 질문을 만들어 봐요. 질문탐구한마당에서 연습한 것처럼 '우리 삶'과 이어 보세요.</p>
+  <div class="mission"><b>가장 기억에 남은 작품과 그 까닭</b><textarea data-memo="after-1" placeholder="예) 「목멱조돈」 — 해 뜨는 남산을 강 건너에서 바라본 구도가 지금 한강에서 본 서울과 닮아서"></textarea></div>
+  <div class="mission"><b>정선의 그림을 보고 생긴 나의 질문 (2개)</b><textarea data-memo="after-2" placeholder="예) 정선이 지금 우리 동네를 그린다면 무엇을 그렸을까?&#10;예) 사진기가 있는 지금도 진경산수화를 그릴 까닭이 있을까?"></textarea></div>
+  <div class="mission"><b>오늘 새로 알게 된 것 한 줄</b><textarea data-memo="after-3" placeholder="예) 바위산은 선으로, 흙산은 점으로 그린다는 것을 알게 되었다."></textarea></div>
+  <p class="note noprint"><button type="button" onclick="print()" style="font:inherit;font-weight:700;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;cursor:pointer">🖨 해설서와 내 메모 인쇄</button></p>
+</section>
+
+<p class="foot">대구간송미술관 특별전 「겸재 정선 — 조선의 눈으로 조선을 그리다」(간송미술문화재단·삼성문화재단 공동 기획) 보도 자료와 전시 안내를 바탕으로 수업용으로 정리했어요. 작품 사진은 전시장에서 직접 보세요.</p>
+</main>
+
+<script>
+/* ---------- 전시 해설서 ---------- */
+const PARTS = [
+  { tag:'1부', title:'한양과 한강', desc:'정선이 나고 자란 서울과, 양천 현령으로 일하며 매일 바라본 한강의 풍경이에요.',
+    works:[
+      { t:'경교명승첩', h:'京郊名勝帖', b:['b보물','o간송미술문화재단'], meta:'1740~1741년 무렵 · 양천 현령 시절',
+        p:'서울(경)과 그 근교(교)의 이름난 경치(명승)를 모은 화첩이에요. 정선은 양천 현령으로 가면서 오랜 벗인 시인 이병연과 "시와 그림을 바꿔 보자(시화환상간)"고 약속했어요. 이병연이 편지로 시를 보내면 정선이 그림으로 답했지요. <b>이번 전시에서 화첩에 담긴 그림 33점이 처음으로 모두 공개</b>됐어요.',
+        look:'같은 화첩 안의 그림들을 이어서 보며, 한강의 어느 곳들이 나오는지 지도처럼 떠올려 보세요.' },
+      { t:'압구정', h:'狎鷗亭', b:['o「경교명승첩」 수록'], meta:'한강 남쪽 언덕의 정자',
+        p:'조선 전기의 권력자 한명회가 한강 가에 지은 정자(별장)를 그렸어요. 지금 서울 강남구 압구정동이라는 이름이 여기서 나왔어요.',
+        look:'지금의 압구정동은 아파트와 빌딩 숲이에요. 그림 속 언덕과 강가 마을을 지금 모습과 비교해 보세요.' },
+      { t:'목멱조돈', h:'木覓朝暾', b:['o「경교명승첩」 수록'], meta:'목멱산 = 남산, 조돈 = 아침 해',
+        p:'양천 쪽에서 한강 건너 남산 위로 아침 해가 떠오르는 모습을 그렸어요. 그림 속 남산은 오늘 우리가 아는 남산과 모양이 꽤 달라 보여요.',
+        look:'<b>해</b>가 어디에 있는지 찾고, 강·산·해가 어떤 순서로 겹쳐 있는지 살펴보세요.' },
+      { t:'독서여가', h:'讀書餘暇', b:['o「경교명승첩」 수록'], meta:'책을 읽다 잠시 쉬는 여유',
+        p:'툇마루에 앉아 책을 읽다 쉬는 선비를 그렸어요. 정선이 자기 모습을 그린 <b>자화상</b>처럼 여겨지는 그림이에요.',
+        look:'선비가 무엇을 바라보고 있는지, 방 안에는 무엇이 있는지 찾아보세요.' },
+      { t:'청풍계', h:'淸風溪', b:['b보물','o간송미술문화재단'], meta:'1739년 · 정선 64세',
+        p:'서울 인왕산·백악산 아래 맑은 바람이 부는 골짜기(청풍계)에 있던 김상용의 옛집을 그렸어요. 세로가 1m를 훌쩍 넘는 큰 그림이에요.',
+        look:'짙은 먹으로 그린 바위와 나무가 집을 어떻게 감싸고 있는지 보세요.' }
+    ],
+    mission:'1부에서 <b>오늘날 서울의 어느 곳</b>인지 알 수 있는 그림을 하나 골라, 지금 모습과 달라진 점을 적어요.' },
+  { tag:'2부', title:'지방의 명승 · 영남 진경', desc:'정선은 경상도 하양(경산)과 청하(포항)에서 현감으로 일했어요. 그때 둘러본 영남의 풍경을 따로 모은 코너가 있어요. 우리 고장 대구·경북이 나와요!',
+    works:[
+      { t:'달성원조도', h:'達城遠眺圖', b:['o영남 진경'], meta:'대구를 멀리서 바라본 그림',
+        p:'경상감영이 있던 대구(달성)를 높은 곳에서 아득히 내려다본 그림이에요. <b>11월 22일까지만 전시하고 「해인사」로 바꿔 건다고 안내</b>됐으니, 12월에 가면 「해인사」를 보게 돼요.',
+        look:'(12월 관람) 「해인사」에서 절 건물들이 산속 어디에 자리 잡았는지 보세요.' },
+      { t:'내연산삼용추', h:'內延山三龍湫', b:['o영남 진경'], meta:'포항 내연산 · 청하 현감 시절',
+        p:'포항 내연산 계곡의 세 폭포(용추 = 폭포 아래 깊은 웅덩이)를 그렸어요. 청하 현감이던 정선에게 내연산은 가까운 명승이었어요.',
+        look:'폭포가 몇 단으로 떨어지는지 세어 보고, 물줄기를 어떤 선으로 그렸는지 보세요.' },
+      { t:'도산서원 · 성류굴', h:'陶山書院 · 聖留窟', b:['o영남 진경'], meta:'안동 · 울진',
+        p:'퇴계 이황을 모신 안동 도산서원, 울진의 석회 동굴 성류굴도 정선의 붓끝에 담겼어요. 과학 시간에 배운 석회 동굴이 300년 전 그림에 나와요.',
+        look:'가 본 적이 있는 곳이 있나요? 기억 속 모습과 그림을 비교해 보세요.' }
+    ],
+    mission:'2부에서 <b>대구·경북</b>을 그린 그림을 찾아 제목과 지금의 지명을 적어요. 가 본 곳이 있다면 그 경험도 함께!' },
+  { tag:'3부', title:'고사인물화 · 화조영모화', desc:'산수화만 그린 게 아니에요. 옛이야기 속 인물과 꽃·새·동물 그림에서도 정선의 솜씨를 볼 수 있어요.',
+    works:[
+      { t:'여산초당', h:'廬山草堂', b:['b보물'], meta:'고사인물화',
+        p:'중국의 옛이야기나 시 속 인물과 장면을 그린 그림을 고사인물화라고 해요. 정선은 중국 이야기를 그리면서도 조선의 분위기를 담았다고 평가받아요.',
+        look:'인물이 그림 전체에서 얼마나 작게 그려졌는지, 자연과 사람의 크기를 비교해 보세요.' },
+      { t:'추일한묘', h:'秋日閑猫', b:['o「화훼영모화첩」 수록'], meta:'가을날 한가로운 고양이',
+        p:'꽃(화훼)과 새·짐승(영모)을 그린 화첩에 들어 있는 그림이에요. 정선은 전통적인 틀을 따르면서도 직접 보고 그린(사생) 생생함을 살렸어요.',
+        look:'고양이의 눈과 털, 자세를 자세히 보세요. 무엇을 바라보고 있을까요?' }
+    ],
+    mission:'3부에서 <b>동물이나 식물</b>이 나오는 그림을 하나 골라, 진짜처럼 보이게 그린 부분을 적어요. (과학 시간의 관찰 기록처럼!)' },
+  { tag:'4부', title:'금강산과 관동', desc:'정선을 대표하는 금강산 그림이 모인 곳이에요. 36세의 첫 여행부터 72세의 다시 그리기까지, 평생 금강산을 그렸어요.',
+    works:[
+      { t:'금강전도', h:'金剛全圖', b:['k국보','o삼성문화재단'], meta:'1734년 무렵 · 이번 전시의 유일한 국보',
+        p:'금강산 1만 2천 봉우리를 <b>하늘에서 내려다본 것처럼(부감법)</b> 한 장에 담았어요. 봉우리들을 <b>원(동그라미) 모양</b>으로 모아, 뾰족한 바위산은 수직으로 그은 선으로, 둥근 흙산은 점으로 그렸어요. 그림 위에 \'갑인년 겨울\'이라는 글이 있어 1734년 작품으로 알려졌는데, 70대에 그렸다는 연구도 있어요.',
+        look:'<b>선으로 그린 바위산</b>과 <b>점으로 그린 흙산</b>이 각각 그림의 어느 쪽에 많은지 찾아보세요.' },
+      { t:'풍악내산총람', h:'楓嶽內山總覽', b:['b보물','o간송미술문화재단'], meta:'1740년대 · 가을 금강산(풍악)',
+        p:'가을 금강산을 \'풍악\'이라고 불러요. 금강산 안쪽(내금강)의 명소를 한 폭에 모두(총람) 담은 그림이에요. 전시장에서 「금강전도」와 나란히 비교해 볼 수 있어요.',
+        look:'「금강전도」와 비교해서 <b>색깔</b>과 <b>시점</b>이 어떻게 다른지 보세요.' },
+      { t:'해악전신첩', h:'海嶽傳神帖', b:['b보물','o간송미술문화재단'], meta:'1747년 · 정선 72세',
+        p:'30여 년 전에 그렸던 금강산과 관동의 명승을 72세에 다시 그린 화첩이에요. 정선의 그림 21면과 벗 이병연의 시, 김창흡의 글이 함께 들어 있어요. 이번에 <b>전체 그림이 처음 공개</b>됐어요.',
+        look:'그림 옆에 적힌 글(시)을 찾고, 그림과 글이 어떻게 짝을 이루는지 보세요.' }
+    ],
+    mission:'4부에서 「금강전도」와 「풍악내산총람」 가운데 더 마음에 드는 그림을 골라, <b>까닭 두 가지</b>를 적어요.' }
+];
+const BADGE = s => `<span class="badge ${s[0]}">${s.slice(1)}</span>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+document.getElementById('parts').innerHTML = PARTS.map((P, i) => `<div class="part">
+  <div class="part-h"><span class="tag">${P.tag}</span><h3>${P.title}</h3></div>
+  <p class="lead" style="margin-bottom:6px">${P.desc}</p>
+  ${P.works.map(w => `<div class="work"><div class="ttl">「${w.t}」<small>${w.h}<br>${w.meta}</small>${w.b.map(BADGE).join('')}</div>
+    <div><p>${w.p}</p><div class="look">🔍 <b>이렇게 보세요</b> — ${w.look}</div></div></div>`).join('')}
+  <div class="mission">🧭 <b>관찰 미션 ${i + 1}</b> — ${P.mission}<textarea data-memo="part-${i + 1}" placeholder="전시장에서 연필로 메모한 뒤 여기에 옮겨 적어도 좋아요."></textarea></div>
+</div>`).join('');
+
+/* 메모는 이 기기에만 저장 */
+document.querySelectorAll('[data-memo]').forEach(t => {
+  const k = 'gansong-memo:' + t.dataset.memo;
+  try{ t.value = localStorage.getItem(k) || ''; }catch(e){}
+  t.addEventListener('input', () => { try{ localStorage.setItem(k, t.value); }catch(e){} });
+});
+
+/* ---------- 카드 퀴즈 ---------- */
+const QUIZ = [
+  ['정선과 진경산수','겸재 정선이 태어난 해는? 그래서 2026년은 탄신 몇 주년일까?','1676년 · 350주년','이번 특별전은 정선 탄신 350주년을 기념해 열렸어요.'],
+  ['정선과 진경산수','우리 땅의 실제 경치를 직접 보고 그린 산수화를 무엇이라고 할까?','진경산수화(眞景山水畵)','중국 그림을 본떠 상상의 경치를 그린 \'관념산수화\'와 달리, 조선의 산천을 직접 보고 그렸어요.'],
+  ['정선과 진경산수','정선의 호 \'겸재(謙齋)\'는 어떤 뜻일까?','겸손한 사람의 집','겸(謙)은 겸손하다, 재(齋)는 집·방이라는 뜻이에요.'],
+  ['정선과 진경산수','하늘에서 내려다본 것처럼 그리는 방법은?','부감법(俯瞰法)','「금강전도」는 금강산 1만 2천 봉을 마치 드론으로 찍은 듯 내려다보며 그렸어요.'],
+  ['정선과 진경산수','정선은 뾰족한 바위산을 어떻게 그렸을까?','위에서 아래로 그은 선(수직준)','바위산은 수직의 선, 둥근 흙산은 점(미점)으로 그려 서로 어울리게 했어요.'],
+  ['정선과 진경산수','둥근 흙산의 나무와 풀을 붓으로 찍어 나타낸 점을 무엇이라고 할까?','미점(米點)','중국 송나라 화가 미불(米芾)이 즐겨 쓴 점이라서 붙은 이름이에요. 붓을 옆으로 뉘어 찍어 부드러운 흙산을 표현해요.'],
+  ['전시 알기','이번 특별전에는 정선의 작품이 모두 몇 점 나왔을까?','84건 216점','국보 1점, 보물 71점을 포함해 정선 작품만으로는 국내 최대 규모예요.'],
+  ['전시 알기','이번 전시의 네 부분을 순서대로 말해 보자.','한양·한강 → 지방 명승(영남) → 고사인물·화조영모 → 금강산·관동','정선이 살았던 서울에서 시작해 금강산으로 끝나요.'],
+  ['전시 알기','간송미술관을 세운, 일제강점기에 우리 문화유산을 지킨 수집가는?','간송 전형필','재산을 들여 해외로 흩어질 뻔한 우리 그림과 책, 도자기를 지켜 냈어요.'],
+  ['한양과 한강','정선이 벗 이병연과 "시와 그림을 바꿔 보자"고 한 약속은?','시화환상간(詩畵換相看)','이병연이 시를 보내면 정선이 그림으로 답했어요. 이 그림들이 「경교명승첩」이 돼요.'],
+  ['한양과 한강','서울과 그 근교의 이름난 경치를 그린 정선의 화첩은?','「경교명승첩」(보물)','양천 현령 시절(1740~1745)에 그렸고, 이번에 그림 33점이 처음으로 모두 공개됐어요.'],
+  ['한양과 한강','「압구정」은 누구의 정자를 그린 그림일까?','한명회','조선 전기의 권력자 한명회가 한강 가에 지은 정자예요. 지금의 압구정동 이름이 여기서 왔어요.'],
+  ['한양과 한강','「목멱조돈」에서 \'목멱\'과 \'조돈\'의 뜻은?','목멱 = 남산, 조돈 = 아침 해','한강 건너 남산 위로 떠오르는 아침 해를 그렸어요.'],
+  ['한양과 한강','툇마루에서 책을 읽다 쉬는 선비를 그린, 정선의 자화상 같은 그림은?','「독서여가」','\'책 읽다 생긴 여유\'라는 뜻이에요. 「경교명승첩」에 들어 있어요.'],
+  ['한양과 한강','64세의 정선이 서울 골짜기에 있던 김상용의 옛집을 그린 보물은?','「청풍계」(1739년)','\'맑은 바람이 부는 골짜기\'라는 뜻이에요. 세로가 1m를 넘는 큰 그림이에요.'],
+  ['영남 진경','정선이 현감으로 일한 경상도의 두 고을은? (지금 지명으로)','하양(경산) · 청하(포항)','이번 전시에는 이 시절에 그린 영남 풍경을 모은 \'영남 진경\' 코너가 있어요.'],
+  ['영남 진경','포항 내연산 계곡의 세 폭포를 그린 그림은?','「내연산삼용추」','용추는 폭포 아래 깊은 웅덩이를 말해요. 청하 현감 시절 가까이 있던 명승이에요.'],
+  ['영남 진경','대구(달성)를 높은 곳에서 아득히 내려다본 정선의 그림은?','「달성원조도」','11월 22일까지 전시한 뒤 합천 「해인사」 그림으로 바꿔 건다고 안내됐어요.'],
+  ['영남 진경','정선이 그린 석회 동굴 \'성류굴\'은 어느 지역에 있을까?','경북 울진','과학 시간에 배운 석회 동굴이 300년 전 그림에도 나와요.'],
+  ['인물·꽃·동물','중국의 옛이야기나 시 속 인물을 그린 그림을 무엇이라고 할까?','고사인물화','정선은 중국 이야기를 그리면서도 조선의 분위기를 담았어요. 대표작은 「여산초당」(보물)이에요.'],
+  ['인물·꽃·동물','꽃과 새, 짐승을 그린 그림을 무엇이라고 할까?','화조영모화','\'화훼영모화첩\'에 든 「추일한묘」(가을날 한가로운 고양이)가 대표작이에요.'],
+  ['금강산과 관동','이번 전시에 나온 단 하나의 국보는?','「금강전도」','금강산 1만 2천 봉을 원 모양으로 모아 한 장에 담았어요. 삼성문화재단 소장이에요.'],
+  ['금강산과 관동','가을 금강산을 부르는 이름은? (힌트: 「○○내산총람」)','풍악(楓嶽)','봄은 금강, 여름은 봉래, 가을은 풍악, 겨울은 개골이라고 불렀어요.'],
+  ['금강산과 관동','정선이 처음 금강산을 여행한 나이와, 다시 그려 「해악전신첩」을 만든 나이는?','36세(1711) · 72세(1747)','30여 년이 지나 같은 곳을 다시 그렸어요. 「해악전신첩」 전체가 이번에 처음 공개됐어요.'],
+  ['금강산과 관동','「해악전신첩」에 정선의 그림과 함께 실린 것은?','벗 이병연의 시와 김창흡의 글','그림 21면과 시·글이 짝을 이루어, 그림과 문학이 함께하는 화첩이에요.']
+];
+const CATS = ['전체', ...new Set(QUIZ.map(q => q[0]))];
+const $ = id => document.getElementById(id);
+$('qcat').innerHTML = CATS.map(c => `<option>${c}</option>`).join('');
+let deck = [], pos = 0, retry = [], known = 0, total = 0;
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function start(cards){
+  deck = shuffle(cards); pos = 0; retry = []; known = 0; total = deck.length;
+  $('stage').hidden = false; $('qdone').hidden = true; show();
+}
+function show(){
+  const c = deck[pos]; $('card').classList.remove('flip');
+  $('qc').textContent = c[0]; $('qn').textContent = `${pos + 1} / ${deck.length}`;
+  $('qq').textContent = c[1]; $('qa').textContent = c[2]; $('qe').textContent = c[3];
+  $('qyes').disabled = $('qno').disabled = true;
+  $('qbar').style.width = (pos / deck.length * 100) + '%';
+}
+function flip(){ $('card').classList.toggle('flip'); $('qyes').disabled = $('qno').disabled = false; }
+$('card').addEventListener('click', flip);
+$('card').addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); flip(); } });
+function judge(ok){
+  if(ok) known++; else retry.push(deck[pos]);
+  pos++;
+  if(pos < deck.length) show(); else done();
+}
+$('qyes').addEventListener('click', () => judge(true));
+$('qno').addEventListener('click', () => judge(false));
+function done(){
+  $('qbar').style.width = '100%'; $('stage').hidden = true; $('qdone').hidden = false;
+  const msg = retry.length === 0 ? '모두 알았어요! 정선 박사 인정 🎉' : known >= total * 0.7 ? '잘했어요! 헷갈린 카드만 한 번 더 볼까요?' : '전시 해설서를 다시 읽고 도전해 봐요.';
+  $('qdone').innerHTML = `<div class="big">${known} / ${total}</div><p>${msg}</p>
+    ${retry.length ? `<p style="font-size:14px;color:var(--soft)">다시 볼 카드: ${retry.map(c => esc(c[2])).join(' · ')}</p>` : ''}
+    <div class="judge">${retry.length ? '<button type="button" class="no" id="qretry">🔁 다시 볼 카드만</button>' : ''}<button type="button" class="yes" id="qagain">🔀 처음부터</button></div>`;
+  const r = $('qretry'); if(r){ const again = retry.slice(); r.onclick = () => start(again); }
+  $('qagain').onclick = () => startCat();
+}
+function startCat(){ const c = $('qcat').value; start(c === '전체' ? QUIZ : QUIZ.filter(q => q[0] === c)); }
+$('qstart').addEventListener('click', startCat);
+$('qcat').addEventListener('change', startCat);
+$('qprint').addEventListener('click', () => print());
+// 인쇄용 종이 카드 (앞: 문제, 아래: 정답)
+$('printCards').innerHTML = QUIZ.map((q, i) => `<div class="pc"><div class="pq">Q${i + 1}. ${esc(q[1])}</div><div class="pa">A. <b>${esc(q[2])}</b><br>${esc(q[3])}</div></div>`).join('');
+startCat();
+
+/* 위 메뉴에 지금 읽는 부분 표시 */
+const links = [...document.querySelectorAll('nav a')];
+const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin:'-40% 0px -55% 0px' });
+document.querySelectorAll('section').forEach(s => io.observe(s));
+</script>
+</body>
+</html>
