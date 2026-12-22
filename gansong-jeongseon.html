@@ -89,6 +89,17 @@
   .done{ text-align:center; padding:20px 10px; }
   .done .big{ font-family:'Noto Serif KR',serif; font-size:42px; font-weight:900; color:var(--red); }
   .grid-cards{ display:none; }
+  /* 학생 정보 · 선생님께 보내기 */
+  .who{ background:#fff; border:1.5px solid #d9c9a3; border-radius:14px; padding:12px 14px; margin-bottom:14px; }
+  .who b{ color:var(--mo); }
+  .who .row{ display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin-top:6px; }
+  .who label{ display:flex; flex-direction:column; gap:3px; font-size:12px; font-weight:700; color:var(--soft); }
+  .who input, .who select{ font:inherit; font-size:15px; padding:8px 10px; border:1.5px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); width:78px; }
+  .who input.nm{ width:120px; }
+  .who.ok{ border-color:#9fc4b2; background:#f3f8f5; }
+  .sent{ margin-top:8px; font-size:13px; font-weight:700; color:var(--soft); }
+  .sent.ok{ color:var(--jade); } .sent.err{ color:var(--red); }
+  .sendbtn{ font:inherit; font-weight:800; font-size:14px; border:none; border-radius:10px; padding:9px 16px; background:var(--jade); color:#fff; cursor:pointer; }
   .foot{ text-align:center; font-size:12.5px; color:var(--soft); margin-top:30px; }
   @media (max-width:560px){
     section{ padding:20px 14px; }
@@ -189,6 +200,16 @@
 <section id="quiz">
   <h2><span class="no">4</span>카드 퀴즈</h2>
   <p class="lead">카드를 눌러 뒤집고, 알았으면 <b>⭕ 알았어요</b>, 헷갈렸으면 <b>🔁 다시 볼래요</b>를 눌러요. 다시 볼 카드만 모아 또 풀 수 있어요.</p>
+  <div class="who" id="whoBox">
+    <b>👋 먼저 이름을 알려 주세요</b> <small style="color:var(--soft)">— '전체' 카드를 끝까지 풀면 결과가 선생님께 전달돼요.</small>
+    <div class="row">
+      <label>학년<select id="wg"><option value="">선택</option><option>1</option><option>2</option><option>3</option></select></label>
+      <label>반<input id="wc" inputmode="numeric" maxlength="2" value="1"></label>
+      <label>번호<input id="wn" inputmode="numeric" maxlength="2"></label>
+      <label>이름<input id="wnm" class="nm" maxlength="5" placeholder="이름 3글자"></label>
+    </div>
+    <div class="sent" id="whoMsg"></div>
+  </div>
   <div class="qbar">
     <select id="qcat" aria-label="주제 고르기"></select>
     <button type="button" class="main" id="qstart">🔀 섞어서 시작</button>
@@ -204,6 +225,7 @@
     <div class="judge"><button type="button" class="yes" id="qyes" disabled="">⭕ 알았어요</button><button type="button" class="no" id="qno" disabled="">🔁 다시 볼래요</button></div>
   </div>
   <div class="done" id="qdone" hidden=""></div>
+  <div class="sent" id="sent" style="text-align:center"></div>
   <div class="grid-cards" id="printCards"></div>
 </section>
 
@@ -214,6 +236,8 @@
   <div class="mission"><b>정선의 그림을 보고 생긴 나의 질문 (2개)</b><textarea data-memo="after-2" placeholder="예) 정선이 지금 우리 동네를 그린다면 무엇을 그렸을까?
 예) 사진기가 있는 지금도 진경산수화를 그릴 까닭이 있을까?"></textarea></div>
   <div class="mission"><b>오늘 새로 알게 된 것 한 줄</b><textarea data-memo="after-3" placeholder="예) 1,000원짜리 지폐 뒷면의 그림이 정선의 화첩에 들어 있다는 것을 알게 되었다."></textarea></div>
+  <p class="noprint" style="margin-top:12px"><button type="button" class="sendbtn" id="sendMemo">📮 관찰 미션·다녀와서 메모를 선생님께 보내기</button></p>
+  <div class="sent noprint" id="sent2"></div>
   <p class="note noprint"><button type="button" onclick="print()" style="font:inherit;font-weight:700;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;cursor:pointer">🖨 해설서와 내 메모 인쇄</button></p>
 </section>
 
@@ -353,7 +377,9 @@ const $ = id => document.getElementById(id);
 $('qcat').innerHTML = CATS.map(c => `<option>${c}</option>`).join('');
 let deck = [], pos = 0, retry = [], known = 0, total = 0;
 const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-function start(cards){
+let fullDeck = false, sentOnce = false;
+function start(cards, full){
+  fullDeck = !!full;
   deck = shuffle(cards); pos = 0; retry = []; known = 0; total = deck.length;
   $('stage').hidden = false; $('qdone').hidden = true; show();
 }
@@ -381,9 +407,65 @@ function done(){
     ${retry.length ? `<p style="font-size:14px;color:var(--soft)">다시 볼 카드: ${retry.map(c => esc(c[2])).join(' · ')}</p>` : ''}
     <div class="judge">${retry.length ? '<button type="button" class="no" id="qretry">🔁 다시 볼 카드만</button>' : ''}<button type="button" class="yes" id="qagain">🔀 처음부터</button></div>`;
   const r = $('qretry'); if(r){ const again = retry.slice(); r.onclick = () => start(again); }
+  if(fullDeck){   // '전체' 카드를 끝까지 풀었을 때만 결과를 보낸다 (다시 볼 카드만 풀 때는 안 보냄)
+    const per = {}; QUIZ.forEach((q, i) => { per['Q' + String(i + 1).padStart(2, '0')] = retry.includes(q) ? 'X' : 'O'; });
+    lastResult = { right:known, total, per };
+    if(readWho(true)) sendToTeacher({ '보낸 곳':'카드 퀴즈' }, $('sent'));
+    else { $('sent').className = 'sent err'; $('sent').textContent = '위에 학년·반·번호·이름을 적고 [🔀 처음부터]로 다시 풀면 결과가 선생님께 전달돼요.'; }
+  }
   $('qagain').onclick = () => startCat();
 }
-function startCat(){ const c = $('qcat').value; start(c === '전체' ? QUIZ : QUIZ.filter(q => q[0] === c)); }
+/* ---------- 학생 정보 · 선생님께 보내기 (현장체험학습 안전퀴즈와 같은 학년별 답안 시트) ---------- */
+const SHEETS = {
+  1: "https://script.google.com/macros/s/AKfycbw5vnU4-PzBtzfB4SiJWCI9PMH8DWvBjYdp4NuDylHKhwrKwBR-zx9FlJU6p8-nNAZu/exec",
+  2: "https://script.google.com/macros/s/AKfycbwSwS4qcP-m9l-iTmlXxVM9t3qbay9yeuJ92pKvAMG-kUvxqINIzx3fDG3_Fr6s7gaX/exec",
+  3: "https://script.google.com/macros/s/AKfycbzwRey-af1BoWs7MKBSDzUsB5aM6zMV04YnDZiTCLasXkCFnGG17kZ_KVmnUx-uMxY1ZA/exec"
+};
+const TAB = "간송미술관 겸재 정선 퀴즈";
+const WHO_KEY = "gansong-who";
+(function(){   // 지난번에 적은 이름(이 페이지 또는 안전퀴즈)을 채워 둔다
+  let w = null;
+  try{ w = JSON.parse(localStorage.getItem(WHO_KEY) || localStorage.getItem("trip-quiz-who") || "null"); }catch(e){}
+  if(w){ $('wg').value = w.g || ''; $('wc').value = w.c || '1'; $('wn').value = w.n || ''; $('wnm').value = w.nm || ''; }
+  ['wg', 'wc', 'wn', 'wnm'].forEach(id => $(id).addEventListener('input', () => { readWho(true); }));
+  ['wg'].forEach(id => $(id).addEventListener('change', () => { readWho(true); }));
+  readWho(true);
+})();
+function readWho(quiet){
+  const g = $('wg').value, c = $('wc').value.trim(), n = $('wn').value.trim(), nm = $('wnm').value.trim();
+  const ok = g && /^\d{1,2}$/.test(c) && /^\d{1,2}$/.test(n) && /^[가-힣]{2,5}$/.test(nm);
+  $('whoBox').classList.toggle('ok', !!ok);
+  if(ok){ const w = { g, c, n, nm }; try{ localStorage.setItem(WHO_KEY, JSON.stringify(w)); }catch(e){} $('whoMsg').textContent = `✅ ${g}학년 ${c}반 ${n}번 ${nm}`; $('whoMsg').className = 'sent ok'; return w; }
+  if(!quiet){ $('whoMsg').textContent = '학년, 반, 번호, 이름(한글)을 모두 적어 주세요.'; $('whoMsg').className = 'sent err'; }
+  else { $('whoMsg').textContent = ''; }
+  return null;
+}
+const MEMO_NAMES = { 'part-1':'미션1(한양과 한강)', 'part-2':'미션2(영남 진경)', 'part-3':'미션3(인물·꽃·동물)', 'part-4':'미션4(금강산과 관동)', 'after-1':'기억에 남은 작품', 'after-2':'나의 질문', 'after-3':'새로 알게 된 것' };
+function memos(){ const o = {}; document.querySelectorAll('[data-memo]').forEach(t => { if(MEMO_NAMES[t.dataset.memo]) o[MEMO_NAMES[t.dataset.memo]] = t.value.trim(); }); return o; }
+let lastResult = null;   // { right, total, per:{Q01:'O'|'X'} }
+// 중1·중2 시트는 폼 형식, 중3 시트는 JSON 형식으로 받아요 (안전퀴즈와 같음)
+async function sendToTeacher(extra, box){
+  const who = readWho(false);
+  if(!who){ box.textContent = '맨 위 카드 퀴즈의 이름 칸을 먼저 채워 주세요.'; box.className = 'sent err'; $('whoBox').scrollIntoView({ behavior:'smooth', block:'center' }); return false; }
+  const url = SHEETS[who.g]; if(!url) return false;
+  box.className = 'sent'; box.textContent = '선생님께 보내는 중…';
+  const body = Object.assign({}, lastResult ? lastResult.per : {}, extra || {}, memos());
+  try{
+    if(who.g === '3'){
+      await fetch(url, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ form:TAB, stuClass:who.c, stuNumber:who.n, name:who.nm }, lastResult ? { '점수': lastResult.right + '/' + lastResult.total } : {}, body)) });
+    } else {
+      const fd = new URLSearchParams(Object.assign({ worksheet:TAB, grade:who.g, classNum:who.c, number:who.n, name:who.nm },
+        lastResult ? { score:String(lastResult.right), total:String(lastResult.total) } : {}, body));
+      await fetch(url, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8' }, body:fd });
+    }
+    box.className = 'sent ok'; box.textContent = `✅ ${who.nm} 학생, 선생님께 보냈어요.`;
+    return true;
+  }catch(e){ box.className = 'sent err'; box.textContent = '보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; return false; }
+}
+$('sendMemo').addEventListener('click', () => sendToTeacher({ '보낸 곳':'다녀와서 메모' }, $('sent2')));
+
+function startCat(){ const c = $('qcat').value; $('sent').textContent = ''; start(c === '전체' ? QUIZ : QUIZ.filter(q => q[0] === c), c === '전체'); }
 $('qstart').addEventListener('click', startCat);
 $('qcat').addEventListener('change', startCat);
 $('qprint').addEventListener('click', () => print());
