@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>현장체험학습 안전 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#1d2433; --soft:#5d677a; --line:#e1e6ef;
+    --brand:#ef6c2f; --brand2:#ffb347; --navy:#1f2a55;
+    --ok:#1f8a54; --ok-bg:#e4f6ec; --bad:#c2412d; --bad-bg:#fdebe7; --pick:#fff3e8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR','Pretendard',system-ui,sans-serif;line-height:1.55}
+  button,input,select{font-family:inherit}
+  .hero{background:linear-gradient(135deg,var(--navy),#3a3f8f 55%,var(--brand));color:#fff;padding:28px 18px 34px}
+  .hero .in{max-width:820px;margin:0 auto}
+  .hero small{display:inline-block;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px;font-weight:700;font-size:12.5px;letter-spacing:.03em}
+  .hero h1{margin:10px 0 6px;font-size:clamp(24px,4.6vw,34px);font-weight:900;line-height:1.25}
+  .hero p{margin:0;color:#e3e6f7;font-size:14.5px}
+  .route{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .route span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:4px 10px;font-size:12.5px;font-weight:700}
+  main{max-width:820px;margin:16px auto 0;padding:0 14px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 20px rgba(31,42,85,.06);margin-bottom:14px}
+  .who h2{margin:0 0 4px;font-size:17px}
+  .who p{margin:0 0 12px;color:var(--soft);font-size:13.5px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+  .row label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--soft)}
+  .row input,.row select{font-size:15px;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:84px}
+  .row input.nm{width:130px}
+  .btn{border:none;border-radius:12px;padding:11px 18px;font-size:15px;font-weight:800;cursor:pointer;background:var(--brand);color:#fff}
+  .btn.ghost{background:#eef1f7;color:var(--ink)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .msg{min-height:20px;margin-top:8px;font-size:13px;font-weight:700;color:var(--bad)}
+  .bar{position:sticky;top:0;z-index:5;background:rgba(244,246,251,.92);backdrop-filter:blur(6px);padding:10px 0 8px;margin-bottom:6px}
+  .prog{height:10px;background:#e2e7f1;border-radius:999px;overflow:hidden}
+  .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .35s}
+  .bar .meta{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--soft);margin-top:5px}
+  .q{scroll-margin-top:70px}
+  .q .tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--brand);background:var(--pick);border-radius:999px;padding:3px 10px}
+  .q h3{margin:10px 0 12px;font-size:17px;line-height:1.5}
+  .q h3 .n{color:var(--soft);margin-right:4px}
+  .opts{display:grid;gap:8px}
+  .opts.ox{grid-template-columns:1fr 1fr}
+  .opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px;font-size:15px;cursor:pointer;color:var(--ink);transition:background .15s,border-color .15s}
+  .opt:hover{border-color:#f3b48f;background:#fffaf5}
+  .opt b{flex:none;width:24px;height:24px;border-radius:7px;background:#eef1f7;display:grid;place-items:center;font-size:13px}
+  .opts.ox .opt{justify-content:center;font-size:26px;font-weight:900;padding:14px}
+  .opt.right{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.right b{background:var(--ok);color:#fff}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.wrong b{background:var(--bad);color:#fff}
+  .opt:disabled{cursor:default}
+  .exp{display:none;margin-top:12px;border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.6}
+  .exp.show{display:block}
+  .exp.ok{background:var(--ok-bg);color:#14532d}
+  .exp.no{background:var(--bad-bg);color:#7f1d1d}
+  .exp strong{display:block;margin-bottom:2px}
+  .result{text-align:center}
+  .result .big{font-size:52px;font-weight:900;color:var(--brand);line-height:1.1}
+  .result .badge{font-size:42px}
+  .result p{color:var(--soft);margin:6px 0 14px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 14px}
+  .chips a{font-size:12.5px;font-weight:800;text-decoration:none;border-radius:999px;padding:4px 10px;background:var(--bad-bg);color:var(--bad)}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .sent{margin-top:10px;font-size:13px;font-weight:700;color:var(--soft)}
+  .sent.ok{color:var(--ok)}
+  .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:6px}
+  .tip{background:#f8f9fc;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px}
+  .tip b{display:block;font-size:14px;margin-bottom:2px}
+  .hidden{display:none !important}
+  footer{text-align:center;color:var(--soft);font-size:12px;margin-top:20px}
+  @media (max-width:520px){ .opts.ox{grid-template-columns:1fr 1fr} .q h3{font-size:16px} }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="in">
+    <small>2026 진로연계 문화·예술 현장체험학습 · 12. 23.(수) ~ 24.(목)</small>
+    <h1>🚌 출발 전 안전 퀴즈</h1>
+    <p>대구 · 부산 1박 2일, 모두 안전하게 다녀오기! 문제를 풀면 바로 정답과 이유가 나와요. 모르는 건 이번에 꼭 알아 두세요.</p>
+    <div class="route"><span>🪵 목공방</span><span>🏨 호텔 견학</span><span>🖼️ 간송미술관</span><span>🎭 뮤지컬</span><span>🛏️ 숙소</span><span>🚃 해변열차</span><span>🗼 엑스더스카이</span><span>🏀 프로농구</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="card who" id="who">
+    <h2>👋 먼저 이름을 알려 주세요</h2>
+    <p>다 풀면 점수가 선생님께 전달돼요.</p>
+    <div class="row">
+      <label>학년<select id="g"><option value="">선택</option><option>1</option><option>2</option><option>3</option></select></label>
+      <label>반<input id="c" inputmode="numeric" maxlength="2" value="1"></label>
+      <label>번호<input id="n" inputmode="numeric" maxlength="2"></label>
+      <label>이름<input id="nm" class="nm" maxlength="5" placeholder="이름 3글자"></label>
+      <button class="btn" id="start" type="button">퀴즈 시작 ▶</button>
+    </div>
+    <div class="msg" id="whoMsg"></div>
+  </section>
+
+  <div id="quiz" class="hidden">
+    <div class="bar"><div class="prog"><i id="progBar"></i></div><div class="meta"><span id="progTxt">0 / 0</span><span id="scoreTxt">맞힌 문제 0</span></div></div>
+    <div id="qs"></div>
+  </div>
+
+  <section class="card result hidden" id="result">
+    <div class="badge" id="rBadge">🏅</div>
+    <div class="big" id="rScore">0점</div>
+    <p id="rText"></p>
+    <div id="rWrong"></div>
+    <div class="acts">
+      <button class="btn" id="retryWrong" type="button">틀린 문제만 다시 풀기</button>
+      <button class="btn ghost" id="retryAll" type="button">처음부터 다시</button>
+    </div>
+    <div class="sent" id="sent"></div>
+  </section>
+
+  <section class="card" id="remember">
+    <h2 style="margin:0 0 8px;font-size:17px">📌 꼭 기억해요</h2>
+    <div class="tips">
+      <div class="tip"><b>🚌 버스</b>출발부터 완전히 멈출 때까지 안전벨트, 자리에서 일어나지 않기</div>
+      <div class="tip"><b>🙋 무슨 일이 생기면</b>다친 친구·아픈 몸·길 잃음 → 바로 인솔 선생님께</div>
+      <div class="tip"><b>🧭 집결</b>입장·퇴장 때마다 집결 장소와 시간 확인, 인원 점검에 꼭 대답</div>
+      <div class="tip"><b>🛏️ 숙소</b>무단 외출 금지, 장난 금지, 비상구 위치 먼저 확인</div>
+      <div class="tip"><b>🧣 겨울 바닷가</b>패딩·목도리·장갑, 물 자주 마시기</div>
+      <div class="tip"><b>🌙 귀가</b>2일차 밤 늦게 도착 → 보호자 픽업, 혼자 가지 않기</div>
+    </div>
+  </section>
+  <footer>아화중학교 · 2026 진로연계 문화·예술 현장체험학습 사전 안전교육</footer>
+</main>
+
+<script>
+/* ── 문제: 현장체험학습 계획서의 사전 안전교육·응급 조치 내용을 바탕으로 ── */
+const QUIZ = [
+  { tag: "🚌 전세버스", q: "버스가 출발한 뒤, 안전벨트는 언제까지 매고 있어야 할까요?",
+    opts: ["고속도로에 올라갈 때까지만", "출발부터 도착해서 버스가 완전히 멈출 때까지", "졸릴 때는 풀어도 된다", "선생님이 볼 때만"], a: 1,
+    why: "출발부터 도착까지 모든 좌석에서 안전벨트를 매요. 차가 완전히 멈추기 전에는 자리에서 일어나지 않아요." },
+  { tag: "🚌 전세버스", q: "달리는 버스에서 친구에게 물건을 주려고 잠깐 일어나 통로로 가도 괜찮다.", ox: true, a: 1,
+    why: "운행 중에는 자리를 떠나지 않아요. 급정거하면 통로에 서 있는 사람이 가장 크게 다쳐요." },
+  { tag: "🚌 전세버스", q: "창문을 열 수 있는 자리에 앉았어요. 올바른 행동은?",
+    opts: ["창밖으로 손이나 머리를 내밀지 않는다", "쓰레기는 창밖으로 버린다", "답답하면 창문을 열고 몸을 기댄다", "창문 장난으로 친구를 놀라게 한다"], a: 0,
+    why: "창문 밖으로 손·머리를 내밀거나 쓰레기를 던지면 안 돼요. 창문을 열고 장난치지 않아요." },
+  { tag: "🔥 버스 비상", q: "버스에 불이 났는데 문으로 나갈 수 없어요. 비상 탈출 망치(형광색)는 유리창의 어디를 깨야 할까요?",
+    opts: ["유리창 한가운데", "유리창의 모서리", "운전석 앞 유리", "아무 데나 세게"], a: 1,
+    why: "강화유리는 모서리를 치면 잘 깨져요. 비상 망치는 비상시에만 쓰고, 평소에는 만지거나 장난치지 않아요." },
+  { tag: "🧯 소화기", q: "소화기 사용 순서로 알맞은 것은?",
+    opts: ["손잡이 누르기 → 안전핀 뽑기 → 호스 겨누기", "안전핀 뽑기 → 바람을 등지고 호스를 불 쪽으로 → 손잡이를 꽉 쥐고 빗자루 쓸 듯 뿌리기", "호스 겨누기 → 손잡이 누르기 → 안전핀 뽑기", "바람을 마주 보고 불꽃 위쪽에 뿌리기"], a: 1,
+    why: "① 안전핀을 뽑고 ② 바람을 등진 채 호스를 불 쪽으로 향한 뒤 ③ 손잡이를 꽉 쥐고 빗자루로 쓸 듯 골고루 뿌려요." },
+  { tag: "🅿️ 휴게소", q: "휴게소에서 내렸을 때 가장 안전한 행동은?",
+    opts: ["주차장을 가로질러 뛰어간다", "좌우를 살피고 보행로로 걷고, 버스 출발 시간을 확인한다", "친구와 따로 다니다 출발할 때 알아서 온다", "버스 바로 뒤에 서서 기다린다"], a: 1,
+    why: "휴게소 주차장에는 움직이는 차·후진하는 차가 많아요. 뛰지 말고 보행로로, 출발 시간은 꼭 기억해요." },
+  { tag: "🤢 멀미", q: "멀미가 잘 나는 친구에게 도움이 되는 방법이 아닌 것은?",
+    opts: ["버스 앞쪽 자리에 앉는다", "창문을 열어 환기한다", "창밖 먼 곳을 보거나 눈을 감고 쉰다", "버스 맨 뒷자리에서 휴대폰 화면을 계속 본다"], a: 3,
+    why: "뒷자리는 흔들림이 커서 멀미가 더 심해요. 앞자리, 환기, 먼 곳 보기가 좋아요. 붙이는 멀미약은 타기 4시간 전에 붙여요." },
+  { tag: "🚃 해변열차", q: "블루라인파크 해변열차를 탈 때 알맞은 행동을 모두 고른 것은?\n㉠ 단체로 함께 타고 내린다 ㉡ 열차가 완전히 멈춘 뒤 타고 내린다 ㉢ 사진 찍으려고 혼자 늦게 탄다",
+    opts: ["㉠", "㉠, ㉡", "㉡, ㉢", "㉠, ㉡, ㉢"], a: 1,
+    why: "해변열차는 단체로 타고 내려요. 열차가 멈춘 뒤 차례대로! 혼자 늦게 타면 일행을 놓칠 수 있어요." },
+  { tag: "🗼 엑스더스카이", q: "높은 전망대 엘리베이터에서 귀가 먹먹해졌어요. 그 까닭과 대처로 알맞은 것은?",
+    opts: ["높이 올라갈수록 기압이 낮아져서 → 침을 삼키거나 하품을 한다", "높이 올라갈수록 기압이 높아져서 → 귀를 세게 문지른다", "엘리베이터가 시끄러워서 → 귀를 막는다", "산소가 많아져서 → 숨을 참는다"], a: 0,
+    why: "높이 올라가면 바깥 기압이 낮아져 고막 안팎의 압력 차이가 생겨요. 침을 삼키거나 하품하면 압력이 맞춰져요. (과학 미션과도 연결!)" },
+  { tag: "🪵 목공방", q: "목공방에서 조각칼·공구를 쓸 때 옳은 것은?",
+    opts: ["칼날이 내 몸 쪽을 향하게 당긴다", "강사님 설명을 듣고, 칼날은 몸 바깥쪽으로, 다른 손은 칼날 앞에 두지 않는다", "공구를 들고 친구에게 장난친다", "빨리 끝내려고 공구를 던져서 건넨다"], a: 1,
+    why: "공구는 설명을 들은 뒤 사용해요. 칼날 방향은 몸 바깥쪽, 손은 칼날이 가는 길 앞에 두지 않아요. 건넬 때는 손잡이 쪽으로!" },
+  { tag: "🏨 호텔 견학", q: "호텔 견학 중 지켜야 할 것으로 알맞지 않은 것은?",
+    opts: ["다른 손님이 있으니 정숙하게 2열로 이동한다", "주방·객실 같은 업무 공간은 안내자 허락 없이 들어가지 않는다", "허락된 곳에서만 사진을 찍고 다른 손님이 찍히지 않게 한다", "궁금한 물건은 먼저 만져 보고 나중에 물어본다"], a: 3,
+    why: "호텔은 일반 손님도 쓰는 공간이에요. 업무 공간과 물건은 허락 없이 만지거나 들어가지 않아요." },
+  { tag: "🎭 공연·경기장", q: "공연장·농구 경기장처럼 사람이 많은 곳에 들어가고 나올 때 가장 중요한 것은?",
+    opts: ["좋은 자리를 먼저 차지하려고 뛴다", "집결 장소를 확인하고, 학급별 인원 점검 뒤 함께 이동한다", "끝나면 각자 버스로 간다", "출구 근처 계단에 앉아 있는다"], a: 1,
+    why: "다중이용시설에서는 입장·퇴장 때 인원 점검 후 함께 움직여요. 비상구 위치도 미리 봐 두면 좋아요." },
+  { tag: "🧭 길을 잃었을 때", q: "견학 중 일행을 놓쳐 혼자가 되었어요. 먼저 해야 할 일은?",
+    opts: ["일행을 찾으러 여기저기 뛰어다닌다", "마지막으로 함께 있던 곳 근처에서 기다리며 인솔 선생님께 바로 연락한다", "혼자 다음 장소로 먼저 간다", "모르는 사람 차를 타고 이동한다"], a: 1,
+    why: "움직일수록 찾기 어려워져요. 마지막 장소 근처의 안전한 곳에서 기다리며 선생님께 바로 연락해요. 휴대폰은 충전해 두세요!" },
+  { tag: "🛏️ 숙소", q: "숙소에서 지켜야 할 규칙으로 옳은 것은?",
+    opts: ["점호가 끝나면 편의점에 다녀와도 된다", "무단 외출 금지, 시설을 망가뜨리지 않고 복도에서 조용히", "다른 방에 몰래 놀러 간다", "베란다 난간에 올라가 사진을 찍는다"], a: 1,
+    why: "숙소 밖으로 무단 외출하지 않아요. 시설 파손 금지, 공공장소 소음 주의! 위험한 곳(베란다·난간)에는 가지 않아요." },
+  { tag: "🔥 숙소 화재", q: "숙소에서 화재 경보가 울렸어요. 알맞은 대피 방법은?",
+    opts: ["짐을 다 챙긴 뒤 엘리베이터로 내려간다", "젖은 수건으로 코와 입을 막고 낮은 자세로 계단을 이용해 대피한다", "방문을 잠그고 침대 밑에 숨는다", "연기를 확인하려고 복도에 서 있는다"], a: 1,
+    why: "연기는 위로 차오르니 낮은 자세로, 젖은 수건으로 코·입을 막고 계단으로 대피해요. 아래층으로 갈 수 없으면 옥상으로! 들어가면 비상구 위치부터 확인해요." },
+  { tag: "🩸 코피", q: "친구가 코피가 나요. 올바른 응급처치는?",
+    opts: ["고개를 뒤로 젖히고 목덜미를 두드린다", "고개를 앞으로 숙이고 콧방울을 엄지·검지로 잡아 10분 이상 누른다", "휴지를 코 깊숙이 넣고 눕는다", "물을 많이 마시게 한다"], a: 1,
+    why: "고개를 뒤로 젖히면 피가 목으로 넘어가요. 앞으로 숙이고 콧방울을 10분 이상 눌러요. 콧등에 냉찜질도 도움이 돼요." },
+  { tag: "♨️ 화상", q: "뜨거운 음식에 손을 데었어요. 가장 먼저 할 일은?",
+    opts: ["된장이나 치약을 바른다", "흐르는 찬물에 20분 이상 식힌다", "물집을 터뜨린다", "얼음을 맨살에 오래 댄다"], a: 1,
+    why: "찬물에 20분 이상 열기를 식혀요. 물집은 터뜨리지 않고, 된장·치약 등은 2차 감염 위험이 있어 절대 안 돼요." },
+  { tag: "🦶 발목 삠", q: "걷다가 발목을 삐었어요. 응급처치 RICE의 순서로 알맞은 것은?",
+    opts: ["안정 → 냉찜질 → 압박 → 다친 부위 높이 올리기", "주무르기 → 뜨거운 찜질 → 계속 걷기", "냉찜질 → 많이 걷기 → 압박", "높이 올리기 → 뛰어 보기 → 주무르기"], a: 0,
+    why: "R(Rest 안정) · I(Ice 냉찜질) · C(Compression 압박) · E(Elevation 거상). 붓고 많이 아프면 병원에 가요." },
+  { tag: "🧊 겨울 추위", q: "추운 바닷가에서 동상이 의심될 때 하면 안 되는 것은?",
+    opts: ["따뜻한 곳으로 옮긴다", "꽉 끼는 반지·장갑을 벗긴다", "언 부위를 세게 문지르거나 난로에 바로 댄다", "보호자·선생님께 알리고 병원으로 간다"], a: 2,
+    why: "동상 부위를 문지르거나 마사지하면 안 되고, 난로 등에 바로 대면 화상을 입어요. 따뜻한 곳으로 옮기고 병원으로!" },
+  { tag: "❤️ 심폐소생술", q: "쓰러진 사람이 반응이 없고 숨을 제대로 쉬지 않아요. 가슴 압박 방법으로 옳은 것은?",
+    opts: ["가슴 중앙을 약 5cm 깊이로, 1분에 100~120회 빠르고 세게", "배꼽 부위를 천천히 1분에 30회", "가슴을 살짝 10번만 누른다", "다리를 주무른다"], a: 0,
+    why: "먼저 \"119에 신고해 주세요! AED 가져다 주세요!\"라고 한 사람을 정해 부탁하고, 가슴 중앙을 약 5cm 깊이로 분당 100~120회 30번씩 눌러요." },
+  { tag: "⚡ AED", q: "자동심장충격기(AED) 패드를 붙이는 위치는?",
+    opts: ["양쪽 어깨 위", "오른쪽 쇄골 아래와 왼쪽 가슴 아래 옆구리", "배꼽 위아래", "등 한가운데"], a: 1,
+    why: "두 패드 사이에 심장이 오도록 오른쪽 쇄골 아래, 왼쪽 가슴 아래(옆구리)에 붙여요. 분석·충격 때는 모두 환자에게서 떨어져요." },
+  { tag: "🙋 보고", q: "친구가 다쳤거나 몸이 아파 보일 때 가장 먼저 할 일은?",
+    opts: ["괜찮아질 때까지 지켜본다", "즉시 인솔 담당 선생님께 알린다", "SNS에 먼저 올린다", "집에 가서 말한다"], a: 1,
+    why: "작은 부상이라도 바로 선생님께! 선생님이 응급처치와 병원, 보호자 연락을 판단해요. 중대한 경우 119에 신고해요." },
+  { tag: "🍽️ 식사", q: "식사 후 여러 친구가 동시에 배가 아프고 토해요. 알맞은 행동은?",
+    opts: ["참고 일정을 계속한다", "선생님께 바로 알리고, 물을 조금씩 마셔 탈수를 막는다", "남은 음식을 더 먹어 본다", "약을 친구끼리 나눠 먹는다"], a: 1,
+    why: "식중독이 의심되면 바로 선생님께 알려요. 같은 음식을 먹은 친구도 확인하고, 수분을 보충해요. 약은 마음대로 나눠 먹지 않아요." },
+  { tag: "🎒 준비물", q: "이번 체험학습 준비물로 꼭 챙길 것이 아닌 것은?",
+    opts: ["개인 복용 약·상비약", "패딩·목도리·장갑 등 방한용품, 편한 운동화", "휴대폰과 충전기", "라이터·불꽃놀이 같은 화기"], a: 3,
+    why: "화재를 일으킬 수 있는 물건은 가져가지 않아요. 상비약, 방한용품, 충전한 휴대폰은 꼭 챙겨요." },
+  { tag: "🌙 귀가", q: "2일차는 밤 늦게(22시 40분쯤) 학교에 도착해요. 올바른 귀가 방법은?",
+    opts: ["어두우니 친구와 걸어서 간다", "미리 안내받은 대로 보호자 픽업, 보호자가 올 때까지 선생님과 함께 기다린다", "버스에서 내리자마자 혼자 집으로 간다", "모르는 차를 얻어 탄다"], a: 1,
+    why: "늦은 시간이라 보호자가 데리러 와요. 보호자가 오기 전까지 선생님과 함께 학교에서 기다려요." }
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const OX = ["O", "X"];
+let order = [], answers = {}, who = null, round = 1;
+
+/* 학년별 답안 시트(워크시트 답안 대시보드에서 볼 수 있음) */
+const SHEETS = {
+  1: "https://script.google.com/macros/s/AKfycbw5vnU4-PzBtzfB4SiJWCI9PMH8DWvBjYdp4NuDylHKhwrKwBR-zx9FlJU6p8-nNAZu/exec",
+  2: "https://script.google.com/macros/s/AKfycbwSwS4qcP-m9l-iTmlXxVM9t3qbay9yeuJ92pKvAMG-kUvxqINIzx3fDG3_Fr6s7gaX/exec",
+  3: "https://script.google.com/macros/s/AKfycbzwRey-af1BoWs7MKBSDzUsB5aM6zMV04YnDZiTCLasXkCFnGG17kZ_KVmnUx-uMxY1ZA/exec"
+};
+const TAB = "현장체험학습 안전퀴즈";
+
+try { const s = JSON.parse(localStorage.getItem("trip-quiz-who") || "null"); if (s) { $("g").value = s.g; $("c").value = s.c; $("n").value = s.n; $("nm").value = s.nm; } } catch (e) {}
+
+$("start").onclick = () => {
+  const g = $("g").value, c = $("c").value.trim(), n = $("n").value.trim(), nm = $("nm").value.trim();
+  if (!g || !c || !n || !nm) { $("whoMsg").textContent = "학년, 반, 번호, 이름을 모두 적어 주세요."; return; }
+  if (!/^[가-힣]{2,5}$/.test(nm)) { $("whoMsg").textContent = "이름은 한글로 적어 주세요."; return; }
+  who = { g, c, n, nm };
+  try { localStorage.setItem("trip-quiz-who", JSON.stringify(who)); } catch (e) {}
+  $("who").classList.add("hidden");
+  begin(QUIZ.map((_, i) => i));
+};
+
+function begin(list) {
+  order = list; answers = {};
+  $("result").classList.add("hidden"); $("quiz").classList.remove("hidden");
+  $("qs").innerHTML = order.map((qi, k) => {
+    const Q = QUIZ[qi];
+    const opts = Q.ox
+      ? `<div class="opts ox">${OX.map((t, j) => `<button type="button" class="opt" data-q="${qi}" data-o="${j}">${t}</button>`).join("")}</div>`
+      : `<div class="opts">${Q.opts.map((t, j) => `<button type="button" class="opt" data-q="${qi}" data-o="${j}"><b>${j + 1}</b><span>${esc(t)}</span></button>`).join("")}</div>`;
+    return `<section class="card q" id="q${qi}"><span class="tag">${Q.tag}</span>
+      <h3><span class="n">Q${k + 1}.</span>${esc(Q.q).replace(/\n/g, "<br>")}</h3>${opts}<div class="exp" id="e${qi}"></div></section>`;
+  }).join("");
+  paint();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("qs").addEventListener("click", e => {
+  const b = e.target.closest(".opt"); if (!b || b.disabled) return;
+  const qi = +b.dataset.q, o = +b.dataset.o, Q = QUIZ[qi], ok = o === Q.a;
+  answers[qi] = { o, ok };
+  const box = $("q" + qi);
+  box.querySelectorAll(".opt").forEach(x => { x.disabled = true; const j = +x.dataset.o; if (j === Q.a) x.classList.add("right"); else if (j === o) x.classList.add("wrong"); });
+  const ex = $("e" + qi);
+  ex.className = "exp show " + (ok ? "ok" : "no");
+  ex.innerHTML = `<strong>${ok ? "⭕ 정답이에요!" : "❌ 아쉬워요. 정답은 " + (Q.ox ? OX[Q.a] : (Q.a + 1) + "번") + "이에요."}</strong>${esc(Q.why)}`;
+  paint();
+  const k = order.indexOf(qi);
+  if (Object.keys(answers).length === order.length) setTimeout(finish, 700);
+  else {
+    const next = order.slice(k + 1).concat(order.slice(0, k)).find(i => !(i in answers));
+    if (next != null) setTimeout(() => $("q" + next).scrollIntoView({ behavior: "smooth", block: "start" }), 900);
+  }
+});
+
+function paint() {
+  const done = Object.keys(answers).length, right = Object.values(answers).filter(x => x.ok).length;
+  $("progBar").style.width = (order.length ? done / order.length * 100 : 0) + "%";
+  $("progTxt").textContent = `${done} / ${order.length} 문제`;
+  $("scoreTxt").textContent = `맞힌 문제 ${right}`;
+}
+
+let firstScore = null;
+function finish() {
+  const right = order.filter(i => answers[i] && answers[i].ok).length;
+  const wrong = order.filter(i => answers[i] && !answers[i].ok);
+  const score = Math.round(right / order.length * 100);
+  $("result").classList.remove("hidden");
+  $("rScore").textContent = round === 1 ? `${score}점` : `${right} / ${order.length}`;
+  $("rBadge").textContent = score === 100 ? "🏆" : score >= 80 ? "🥇" : score >= 60 ? "🙂" : "📚";
+  $("rText").textContent = round === 1
+    ? `${who.nm} 학생, ${QUIZ.length}문제 중 ${right}문제를 맞혔어요. ` + (wrong.length ? "틀린 문제는 다시 풀어 보며 꼭 기억해요!" : "완벽해요! 안전하게 잘 다녀와요 😊")
+    : (wrong.length ? `다시 푼 문제 중 ${right}개를 맞혔어요. 아직 틀린 문제를 한 번 더 확인해요.` : "틀렸던 문제를 모두 맞혔어요! 이제 안전 박사 👏");
+  $("rWrong").innerHTML = wrong.length ? `<div class="chips">${wrong.map(i => `<a href="#q${i}">Q${order.indexOf(i) + 1} ${esc(QUIZ[i].tag)}</a>`).join("")}</div>` : "";
+  $("retryWrong").classList.toggle("hidden", !wrong.length);
+  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (round === 1) { firstScore = { right, total: order.length, wrong }; submit(); }
+}
+
+$("retryWrong").onclick = () => { round++; begin(order.filter(i => answers[i] && !answers[i].ok)); };
+$("retryAll").onclick = () => { round++; begin(QUIZ.map((_, i) => i)); };
+
+/* 결과 보내기: 중1·중2 시트는 폼 형식, 중3 시트는 JSON 형식으로 받아요 */
+async function submit() {
+  const s = $("sent"), url = SHEETS[who.g];
+  if (!url) return;
+  s.className = "sent"; s.textContent = "선생님께 결과를 보내는 중…";
+  const per = {}; QUIZ.forEach((Q, i) => { per["Q" + String(i + 1).padStart(2, "0")] = answers[i] ? (answers[i].ok ? "O" : "X") : ""; });
+  try {
+    if (who.g === "3") {
+      await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ form: TAB, stuClass: who.c, stuNumber: who.n, name: who.nm, "점수": firstScore.right + "/" + firstScore.total, ...per }) });
+    } else {
+      const fd = new URLSearchParams({ worksheet: TAB, grade: who.g, classNum: who.c, number: who.n, name: who.nm, score: String(firstScore.right), total: String(firstScore.total), ...per });
+      await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" }, body: fd });
+    }
+    s.className = "sent ok"; s.textContent = "✅ 결과를 선생님께 보냈어요.";
+  } catch (e) { s.textContent = "결과를 보내지 못했어요. 인터넷 연결을 확인해 주세요."; }
+}
+</script>
+</body>
+</html>
