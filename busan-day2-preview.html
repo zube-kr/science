@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>부산 체험학습 프리뷰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+  :root{ --ink:#14233a; --soft:#56657d; --paper:#f3f8fc; --card:#fff; --line:#d8e4ef; --sea:#1373b8; --sea2:#0a4d82; --sky:#7cc4f0; --sand:#f4d9a6; --red:#e2553b; --gold:#f1a823; --mint:#18a587; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:'Noto Sans KR',sans-serif; line-height:1.75; font-size:15.5px; }
+  header{ position:relative; overflow:hidden; color:#fff; background:linear-gradient(180deg,#5db7ee 0%,#1f86c9 55%,#0a4d82 100%); padding:40px 18px 70px; }
+  header .in{ position:relative; z-index:2; max-width:940px; margin:0 auto; }
+  header .eb{ display:inline-block; font-size:12.5px; font-weight:800; background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.4); border-radius:999px; padding:3px 12px; }
+  header h1{ font-family:'Black Han Sans','Noto Sans KR',sans-serif; font-weight:400; font-size:clamp(34px,8vw,58px); line-height:1.15; margin:12px 0 6px; text-shadow:0 3px 14px rgba(0,0,0,.25); }
+  header p{ margin:0; max-width:640px; color:#e8f5ff; }
+  header svg.wave{ position:absolute; left:0; right:0; bottom:-2px; width:100%; height:70px; z-index:1; }
+  .sun{ position:absolute; right:8%; top:26px; width:84px; height:84px; border-radius:50%; background:radial-gradient(circle,#fff7c8,#ffd45a 60%,#f6b73c); box-shadow:0 0 50px 14px rgba(255,214,90,.5); z-index:1; }
+  nav{ position:sticky; top:0; z-index:20; background:rgba(243,248,252,.95); border-bottom:1px solid var(--line); backdrop-filter:blur(8px); }
+  nav .in{ max-width:940px; margin:0 auto; display:flex; gap:6px; padding:8px 12px; overflow-x:auto; }
+  nav a{ flex:none; text-decoration:none; color:var(--ink); background:#fff; border:1.5px solid var(--line); border-radius:999px; padding:6px 13px; font-size:13.5px; font-weight:700; white-space:nowrap; }
+  nav a.on{ background:var(--sea); border-color:var(--sea); color:#fff; }
+  main{ max-width:940px; margin:0 auto; padding:20px 16px 70px; }
+  section{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:24px 22px; margin-bottom:22px; scroll-margin-top:62px; }
+  .sec-h{ display:flex; gap:14px; align-items:center; margin-bottom:8px; }
+  .sec-h svg{ flex:none; width:76px; height:76px; }
+  .sec-h .tm{ font-size:12.5px; font-weight:900; color:var(--sea); letter-spacing:.04em; }
+  h2{ font-family:'Black Han Sans','Noto Sans KR',sans-serif; font-weight:400; font-size:28px; margin:0; line-height:1.25; }
+  h3{ font-size:17px; margin:18px 0 6px; color:var(--sea2); }
+  .lead{ color:var(--soft); margin:6px 0 12px; }
+  .facts{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; margin:10px 0; }
+  .fact{ background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .fact b{ display:block; font-size:12px; color:var(--sea); } .fact span{ font-weight:900; font-size:17px; } .fact small{ display:block; color:var(--soft); font-size:12.5px; }
+  .tip{ background:#fff8e6; border:1px solid #f6dca0; border-radius:12px; padding:11px 14px; margin-top:10px; font-size:14.5px; }
+  .tip b{ color:#a2600a; }
+  .sci{ background:#e8f7f2; border:1px solid #b8e4d6; border-radius:12px; padding:11px 14px; margin-top:10px; font-size:14.5px; }
+  .sci b{ color:var(--mint); }
+  .look{ background:#eef5ff; border:1px solid #cfe1f6; border-radius:12px; padding:11px 14px; margin-top:10px; font-size:14.5px; }
+  .look b{ color:var(--sea2); }
+  .route{ display:flex; align-items:center; gap:0; overflow-x:auto; padding:10px 2px 4px; }
+  .route .st{ flex:none; text-align:center; width:92px; position:relative; font-size:13px; font-weight:700; }
+  .route .st i{ display:block; width:18px; height:18px; margin:0 auto 4px; border-radius:50%; background:#fff; border:4px solid var(--sea); }
+  .route .st.hl i{ background:var(--gold); border-color:var(--red); }
+  .route .st small{ display:block; color:var(--soft); font-weight:500; font-size:11.5px; }
+  .route .ln{ flex:none; width:24px; height:4px; background:var(--sea); margin-top:-30px; }
+  table.sch{ width:100%; border-collapse:collapse; font-size:14px; }
+  table.sch td{ border-bottom:1px solid var(--line); padding:7px 8px; vertical-align:top; }
+  table.sch td.t{ white-space:nowrap; font-weight:800; color:var(--sea2); width:118px; }
+  table.sch tr.hl td{ background:#fff8e6; }
+  .compare{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+  .compare div{ background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center; font-size:13.5px; }
+  .compare svg{ display:block; margin:0 auto 4px; width:100%; height:44px; }
+  .compare div.me{ border-color:var(--gold); background:#fff8e6; }
+  .bar{ display:flex; align-items:flex-end; gap:10px; height:200px; padding:8px 4px 0; border-bottom:2px solid var(--ink); margin-top:8px; }
+  .bar div{ flex:1; background:linear-gradient(180deg,#7cc4f0,#1373b8); border-radius:6px 6px 0 0; position:relative; min-width:0; }
+  .bar div.me{ background:linear-gradient(180deg,#ffd45a,#e2553b); }
+  .bar div span{ position:absolute; top:-22px; left:0; right:0; text-align:center; font-size:12px; font-weight:900; }
+  .bar-l{ display:flex; gap:10px; padding:4px 4px 0; } .bar-l div{ flex:1; text-align:center; font-size:11.5px; color:var(--soft); font-weight:700; line-height:1.35; }
+  .quiz .q{ background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:11px 14px; margin-bottom:8px; }
+  .quiz .q p{ margin:0 0 8px; font-weight:700; }
+  .quiz button{ font:inherit; font-weight:900; font-size:15px; width:56px; padding:5px 0; margin-right:6px; border-radius:10px; border:1.5px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  .quiz button.right{ background:var(--mint); border-color:var(--mint); color:#fff; } .quiz button.wrong{ background:var(--red); border-color:var(--red); color:#fff; }
+  .quiz .ex{ display:none; margin-top:6px; font-size:13.5px; color:var(--soft); } .quiz .ex.show{ display:block; }
+  .src{ font-size:12px; color:var(--soft); } .src a{ color:var(--sea); }
+  @media (max-width:600px){ section{ padding:20px 14px; } .sec-h svg{ width:58px; height:58px; } .compare{ grid-template-columns:1fr; } table.sch td.t{ width:96px; } .sun{ width:56px; height:56px; } }
+  @media print{ nav{ display:none; } header{ background:#1f86c9; -webkit-print-color-adjust:exact; print-color-adjust:exact; } section{ page-break-inside:avoid; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="sun"></div>
+  <div class="in">
+    <span class="eb">2026 진로연계 문화·예술 현장체험학습 · 2일차 12. 24.(목)</span>
+    <h1>오늘은 부산! 🌊<br>미리 보고 더 깊이 보기</h1>
+    <p>폐선된 철길이 바다 열차가 된 이야기, 바닷바람에 말린 국수, 하늘 위 전망대, 그리고 금융 도시 부산의 심장까지. 출발 전에 5분만 읽고 가면 같은 풍경이 다르게 보여요.</p>
+  </div>
+  <svg class="wave" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 35 Q150 0 300 30 T600 30 T900 30 T1200 30 V70 H0Z" fill="#f3f8fc"/><path d="M0 48 Q150 20 300 44 T600 44 T900 44 T1200 44 V70 H0Z" fill="#f3f8fc" opacity=".6"/></svg>
+</header>
+
+<nav><div class="in">
+  <a href="#today">🗓 오늘 일정</a>
+  <a href="#blueline">🚃 블루라인파크</a>
+  <a href="#noodle">🍜 구포국수</a>
+  <a href="#sky">🏙 엑스더스카이</a>
+  <a href="#bifc">📈 국제금융센터</a>
+  <a href="#quiz">⭕ 미니 퀴즈</a>
+</div></nav>
+
+<main>
+
+<section id="today">
+  <div class="sec-h"><div><div class="tm">12. 24.(목) · 대구 → 부산</div><h2>오늘의 일정</h2></div></div>
+  <table class="sch">
+    <tr><td class="t">07:00~08:00</td><td>조식, 체크아웃 (빌리언웨스턴 호텔)</td></tr>
+    <tr><td class="t">08:00~10:00</td><td>이동 · 대구 → 부산 송정 (약 1시간 30분)</td></tr>
+    <tr class="hl"><td class="t">10:00~11:00</td><td>🚃 <b>해운대 블루라인파크 해변열차</b> · 송정정거장 → 미포정거장 (청사포 하차 산책, 탑승 약 25분)</td></tr>
+    <tr class="hl"><td class="t">11:00~12:00</td><td>🍜 <b>점심 · 구포촌국수 미포점</b> (해운대 엘시티 인근)</td></tr>
+    <tr class="hl"><td class="t">12:00~13:00</td><td>🏙 <b>부산 엑스더스카이</b> · 국내 2번째로 높은 전망대</td></tr>
+    <tr><td class="t">13:00~13:50</td><td>이동 · 전포동 국제금융센터</td></tr>
+    <tr class="hl"><td class="t">14:00~16:00</td><td>📈 <b>국제금융센터 증권박물관</b> · 단체 해설, 금융 교육</td></tr>
+    <tr><td class="t">16:00~18:00</td><td>이동, 저녁 식사 · 동래구 사직동 (1953 형제돼지국밥)</td></tr>
+    <tr><td class="t">18:30~21:00</td><td>🏀 프로농구 부산 KCC 홈경기 관람 · 사직실내체육관 (단체석)</td></tr>
+    <tr><td class="t">21:10~22:40</td><td>귀교 및 귀가 지도 (학부모 픽업)</td></tr>
+  </table>
+  <p class="src">※ 기관 및 체험 프로그램 사정으로 일정은 조정될 수 있어요.</p>
+</section>
+
+<section id="blueline">
+  <div class="sec-h">
+    <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="#e3f2fd"/><path d="M0 58 Q20 50 40 58 T80 58 V80 H0Z" fill="#1373b8"/><rect x="14" y="30" width="52" height="22" rx="6" fill="#e2553b"/><rect x="18" y="34" width="10" height="8" rx="2" fill="#cfeaff"/><rect x="31" y="34" width="10" height="8" rx="2" fill="#cfeaff"/><rect x="44" y="34" width="10" height="8" rx="2" fill="#cfeaff"/><rect x="57" y="34" width="6" height="8" rx="2" fill="#cfeaff"/><circle cx="24" cy="54" r="3.5" fill="#333"/><circle cx="56" cy="54" r="3.5" fill="#333"/></svg>
+    <div><div class="tm">10:00~11:00 · 송정 → 미포</div><h2>해운대 블루라인파크 해변열차</h2></div>
+  </div>
+  <p class="lead">바다 바로 옆을 달리던 <b>옛 기찻길</b>이 관광 열차와 산책길로 다시 태어난 곳이에요.</p>
+  <h3>🛤 유래: 85년 달린 동해남부선 옛 철길</h3>
+  <p>이 철길은 일제강점기인 <b>1935년</b>에 놓인 <b>동해남부선</b>의 일부예요. 부산과 울산·포항을 잇는 기차가 해운대 바닷가 절벽 바로 위를 오갔지요. 그런데 철도를 두 줄(복선)로 바꾸면서 <b>2013년 12월</b>, 기찻길이 산속 터널로 옮겨 가고 바닷가 옛 철길은 <b>폐선</b>이 되었어요.</p>
+  <p>버려질 뻔한 철길을 국가철도공단과 부산시가 함께 살려 냈어요. 미포에서 송정까지 <b>4.8km</b> 옛 철길에 바다를 바라보는 <b>해변열차</b>, 높은 곳을 달리는 <b>스카이캡슐</b>, 그리고 걸을 수 있는 <b>산책로</b>를 만들어 <b>2020년 10월</b>에 문을 열었어요.</p>
+  <h3>🚉 오늘 타는 길 (송정 → 미포)</h3>
+  <div class="route">
+    <div class="st hl"><i></i>송정<small>출발</small></div><span class="ln"></span>
+    <div class="st"><i></i>구덕포</div><span class="ln"></span>
+    <div class="st"><i></i>다릿돌전망대</div><span class="ln"></span>
+    <div class="st hl"><i></i>청사포<small>내려서 산책</small></div><span class="ln"></span>
+    <div class="st"><i></i>달맞이터널</div><span class="ln"></span>
+    <div class="st hl"><i></i>미포<small>도착</small></div>
+  </div>
+  <div class="look"><b>🔍 이렇게 보세요</b>
+    <br>· <b>창가 좌석은 모두 바다 쪽</b>을 보고 있어요. 철길이 바다와 얼마나 가까운지 느껴 보세요. 예전 기차 승객들도 이 풍경을 보았어요.
+    <br>· <b>청사포</b>에서는 포구 너머에 나란히 선 <b>빨간 등대와 하얀 등대(쌍둥이 등대)</b>를 찾아보세요.
+    <br>· <b>다릿돌전망대</b>는 청사포의 수호신으로 전해지는 <b>푸른 용</b>을 본떠 만들었어요. 바다 위로 길게 뻗은 모양을 보세요.</div>
+  <div class="tip"><b>💡 청사포 이름 이야기</b> — 원래는 '푸른 뱀(靑蛇)의 포구'였는데, 훗날 '푸른 모래(靑沙)의 포구'로 한자를 바꾸어 썼다고 전해져요. 바다에 나간 남편을 기다리던 아내의 전설도 함께 내려와요.</div>
+  <div class="sci"><b>🔬 생각해 보기 — 도시 재생</b> · 쓰지 않게 된 시설을 부수지 않고 새 쓰임으로 바꾸는 것을 <b>도시 재생</b>이라고 해요. 서울의 경의선 숲길, 뉴욕의 하이라인 공원도 옛 철길을 공원으로 바꾼 예예요. 우리 동네에 새 쓰임을 줄 수 있는 곳은 어디일까요?</div>
+</section>
+
+<section id="noodle">
+  <div class="sec-h">
+    <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="#fff3dc"/><path d="M14 40 H66 Q64 62 40 64 Q16 62 14 40Z" fill="#f6f0e4" stroke="#c98a3c" stroke-width="2"/><path d="M18 42 H62" stroke="#d9a35c" stroke-width="3"/><path d="M26 44 Q30 52 26 58 M34 44 Q38 52 34 60 M42 44 Q46 52 42 60 M50 44 Q54 52 50 58" stroke="#f2e2b8" stroke-width="3" fill="none"/><path d="M48 18 L36 44 M56 20 L42 44" stroke="#8a5a22" stroke-width="3" stroke-linecap="round"/></svg>
+    <div><div class="tm">11:00~12:00 · 점심 · 구포촌국수 미포점</div><h2>구포국수: 중면과 멸치 육수</h2></div>
+  </div>
+  <p class="lead">오늘 점심 국수 한 그릇에도 부산의 역사가 들어 있어요. '구포국수'는 부산 미래유산으로 선정된 부산의 향토 음식이에요.</p>
+  <h3>🌾 유래: 낙동강 나루 '구포'의 국수</h3>
+  <p><b>구포</b>(부산 북구)는 조선 시대부터 <b>낙동강의 큰 나루</b>여서 곡식이 모이는 곳이었어요. 1905년 경부선 구포역이 생기며 밀이 들어왔고, 일제강점기에 <b>제분 공장</b>이 들어서면서 국수 공장도 생겨났어요. 한국전쟁 때 부산으로 몰려든 <b>피란민</b>들이 값싸고 배부른 국수로 끼니를 이었고, 1980년대까지 구포에는 국수 공장이 수십 곳이나 있었어요. '구포국수'라는 이름 자체가 하나의 상표처럼 쓰였지요.</p>
+  <p>구포국수는 <b>바닷바람에 말린 국수</b>로 유명해요. 낙동강 하굿둑이 생기기 전에는 구포까지 바닷물이 드나들어 <b>소금기 머금은 바람</b>이 불었고, 마당과 옥상 건조대에 국수를 널어 햇볕과 바람에 며칠씩 말렸어요. 그래서 면이 쫄깃하고 간간하다고 전해져요.</p>
+  <h3>🍜 중면이 뭐예요?</h3>
+  <div class="compare">
+    <div><svg viewBox="0 0 120 44" aria-hidden="true"><g stroke="#d9a35c" stroke-width="2"><path d="M10 10 H110 M10 18 H110 M10 26 H110 M10 34 H110"/></g></svg><b>소면</b><br>가장 가는 국수<br><small>잔치국수·비빔국수</small></div>
+    <div class="me"><svg viewBox="0 0 120 44" aria-hidden="true"><g stroke="#d9a35c" stroke-width="4.5"><path d="M10 10 H110 M10 22 H110 M10 34 H110"/></g></svg><b>중면 ← 오늘!</b><br>소면보다 굵은 국수<br><small>국물이 잘 배고 씹는 맛이 좋음</small></div>
+    <div><svg viewBox="0 0 120 44" aria-hidden="true"><g stroke="#d9a35c" stroke-width="9"><path d="M10 12 H110 M10 32 H110"/></g></svg><b>칼국수·우동</b><br>훨씬 굵거나 납작한 면<br><small>반죽을 칼로 썰거나 뽑음</small></div>
+  </div>
+  <p style="margin-top:10px">중면은 소면보다 굵어서 뜨거운 국물에 오래 있어도 덜 붇고, 후루룩 씹히는 맛이 좋아요. 그 위에 <b>멸치로 우린 맑은 육수</b>를 붓고 부추, 단무지, 김 같은 간단한 고명을 얹는 것이 부산식 국수의 모습이에요.</p>
+  <div class="sci"><b>🔬 과학 쏙 — 멸치 육수는 왜 감칠맛이 날까?</b> · 멸치에는 <b>이노신산</b>이라는 감칠맛 성분이 많아요. 여기에 다시마의 <b>글루탐산</b>이 만나면 감칠맛이 몇 배로 강해지는데, 이것을 <b>맛의 상승 작용</b>이라고 해요. 부산 기장은 멸치가 많이 잡히기로 유명한 곳이라 멸치 육수가 부산 국수의 기본이 되었어요.</div>
+  <div class="look"><b>🔍 먹으면서 보세요</b> — 국물 색이 맑은지 진한지, 면이 얼마나 굵은지 소면과 비교해 보세요. 국물에서 어떤 맛(짠맛·감칠맛·단맛)이 나나요?</div>
+</section>
+
+<section id="sky">
+  <div class="sec-h">
+    <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="#e3f2fd"/><path d="M30 76 L34 14 L40 6 L46 14 L50 76Z" fill="#5a7da3"/><path d="M36 18 H44 M35 28 H45 M35 38 H45 M34 48 H46 M34 58 H46 M33 68 H47" stroke="#cfeaff" stroke-width="2"/><path d="M10 76 L16 50 L22 76Z M56 76 L62 46 L70 76Z" fill="#8fb3d6"/><circle cx="40" cy="12" r="3" fill="#ffd45a"/></svg>
+    <div><div class="tm">12:00~13:00 · 해운대 달맞이길</div><h2>부산 엑스더스카이 (BUSAN X the SKY)</h2></div>
+  </div>
+  <p class="lead">해운대 해변 바로 앞에 선 초고층 건물 <b>엘시티(LCT) 랜드마크 타워</b> 꼭대기의 전망대예요.</p>
+  <div class="facts">
+    <div class="fact"><b>건물 높이</b><span>411.6m</span><small>지상 101층 · 국내 2번째로 높은 건물</small></div>
+    <div class="fact"><b>전망대 위치</b><span>98~100층</span><small>국내 2번째로 높은 전망대</small></div>
+    <div class="fact"><b>문을 연 날</b><span>2020년 7월</span><small>해운대 해변 바로 앞</small></div>
+  </div>
+  <h3>📏 얼마나 높을까? (건물 높이 비교)</h3>
+  <div class="bar" aria-label="건물 높이 비교 그래프">
+    <div style="height:11%"><span>약 60m</span></div>
+    <div style="height:36%"><span>202m</span></div>
+    <div style="height:52%"><span>289m</span></div>
+    <div class="me" style="height:74%"><span>411.6m</span></div>
+    <div style="height:100%"><span>555m</span></div>
+  </div>
+  <div class="bar-l"><div>아파트 20층쯤</div><div>대구 83타워</div><div>부산국제금융센터<br>(오후에 가요)</div><div><b>엘시티</b></div><div>서울 롯데월드타워<br>(국내 1위)</div></div>
+  <p class="src">※ 막대 길이는 높이에 비례해요. 아파트 높이는 어림값이에요.</p>
+  <h3>✨ 전망대에서 꼭 해 볼 것</h3>
+  <p>· <b>100층 '쇼킹 브릿지'</b>: 바닥이 투명한 유리로 된 길이에요. 발아래로 400m 가까운 허공이 보여요. 무서우면 가장자리로 천천히!<br>
+     · <b>99층</b>: 바다를 내려다보는 카페가 있어 '세계에서 가장 높은 곳의 스타벅스'로 알려졌어요.<br>
+     · 해운대 해수욕장, 동백섬, <b>광안대교</b>, 마린시티를 찾아보세요. 오전에 탄 <b>블루라인파크 철길</b>과 <b>미포·청사포</b>도 내려다보여요!</p>
+  <div class="sci"><b>🔬 과학 쏙 — 귀가 먹먹해지는 이유</b> · 높이 올라갈수록 공기가 누르는 힘(<b>기압</b>)이 낮아져요. 엘리베이터가 빠르게 올라가면 귀 안쪽과 바깥의 기압 차이 때문에 고막이 밀려 귀가 먹먹해져요. 침을 삼키거나 하품을 하면 귀 안의 관이 열려 압력이 맞춰져요. 높은 곳에서 멀리 보이는 것은 지구가 둥글어 <b>높을수록 보이는 수평선이 멀어지기</b> 때문이에요.</div>
+  <div class="look"><b>🔍 이렇게 보세요</b> — 바닷가를 따라 건물들이 어떻게 늘어서 있는지, 산과 바다 사이 좁은 땅에 도시가 어떻게 자리 잡았는지 살펴보세요. 부산은 산이 많아 도시가 바닷가와 산비탈을 따라 길게 발달했어요.</div>
+</section>
+
+<section id="bifc">
+  <div class="sec-h">
+    <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="#e6f7f1"/><rect x="28" y="12" width="24" height="64" rx="2" fill="#3a6c8f"/><path d="M32 18 V72 M40 18 V72 M48 18 V72" stroke="#9fd0ef" stroke-width="2"/><path d="M8 60 L20 48 L30 54 L44 34 L56 40 L72 20" stroke="#e2553b" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M66 20 H72 V26" stroke="#e2553b" stroke-width="4" fill="none"/></svg>
+    <div><div class="tm">14:00~16:00 · 부산 남구 문현동</div><h2>부산국제금융센터(BIFC)와 증권박물관</h2></div>
+  </div>
+  <p class="lead">부산이 <b>금융 도시</b>라는 것, 알고 있었나요? 우리나라 주식 시장을 운영하는 <b>한국거래소의 본사</b>가 바로 부산에 있어요.</p>
+  <h3>🏢 부산국제금융센터 (BIFC)</h3>
+  <div class="facts">
+    <div class="fact"><b>높이</b><span>289m</span><small>지상 63층 · 지하 4층</small></div>
+    <div class="fact"><b>문을 연 해</b><span>2014년</span><small>2013년 완공, 2014년 개장</small></div>
+    <div class="fact"><b>들어선 곳</b><span>문현금융단지</span><small>부산 남구 문현동</small></div>
+  </div>
+  <p><b>유래</b> · 정부는 2009년 서울과 함께 <b>부산을 '금융중심지'</b>로 정했어요. 부산은 바다를 끼고 있어 <b>해양·선박 금융</b>과 <b>파생 상품</b> 분야의 중심지로 키우기로 했지요. 그래서 문현동에 금융 기관을 한데 모은 BIFC를 세웠고, <b>한국거래소</b>, <b>한국예탁결제원</b>, 한국자산관리공사, 한국주택금융공사 같은 금융 공공기관들이 서울에서 옮겨 왔어요.</p>
+  <h3>🏛 증권박물관 (부산)</h3>
+  <p><b>한국예탁결제원</b>이 BIFC에 세워 <b>2019년 12월</b> 문을 연 박물관이에요. 예탁결제원은 2004년 경기도 일산에 <b>세계에서 두 번째로</b> 증권박물관을 열었는데, 부산 증권박물관은 그보다 약 <b>3배 큰 규모</b>이고 <b>9,000여 점</b>의 자료를 가지고 있어요.</p>
+  <p>'<b>증권</b>'은 주식이나 채권처럼 <b>재산에 대한 권리를 적은 종이(증서)</b>예요. 주식의 역사는 세계 최초의 주식회사로 꼽히는 <b>네덜란드 동인도회사(1602)</b>에서 시작돼요. 박물관에서는 옛 증권 실물과 함께, 종이 증권이 오늘날 전자 증권으로 바뀌기까지 <b>증권의 탄생과 변화</b>를 살펴볼 수 있어요. 오늘은 <b>단체 해설과 금융 교육</b>을 함께 들어요.</p>
+  <div class="sci"><b>💡 미리 알고 가면 좋은 말</b>
+    <br>· <b>주식</b>: 회사의 주인이 될 수 있는 권리를 잘게 나눈 것. 주식을 가진 사람을 <b>주주</b>라고 해요.
+    <br>· <b>채권</b>: 나라나 회사가 돈을 빌리면서 "언제까지 이자를 붙여 갚겠다"고 써 준 증서예요.
+    <br>· <b>거래소</b>: 주식을 사고파는 시장. 우리나라는 <b>한국거래소(본사 부산)</b>가 운영해요.
+    <br>· <b>예탁결제원</b>: 사람들이 산 주식·채권을 안전하게 맡아 두고, 사고판 결과를 정리(결제)해 주는 곳이에요.</div>
+  <div class="look"><b>🔍 이렇게 보세요</b> — 옛날 종이 주권(주식 증서)에 무엇이 적혀 있는지, 모양과 그림이 왜 지폐처럼 화려한지 살펴보세요. (힌트: 위조를 막기 위해서예요!) 해설을 들으며 궁금한 점을 하나씩 질문해 보세요.</div>
+</section>
+
+<section id="quiz" class="quiz">
+  <div class="sec-h"><div><div class="tm">출발 전 3분</div><h2>미니 퀴즈 ⭕❌</h2></div></div>
+  <div id="quizList"></div>
+</section>
+
+<section>
+  <h2 style="font-size:20px">참고한 자료</h2>
+  <ul class="src">
+    <li><a href="https://www.etoday.co.kr/news/view/1947570" target="_blank" rel="noopener">이투데이 — '해운대 블루라인 파크' 개통, 옛 철길 해안관광벨트로</a></li>
+    <li><a href="https://paxetv.com/news/articleView.html?idxno=101644" target="_blank" rel="noopener">팍스경제TV — 국가철도공단, '해운대 블루라인 파크' 개통</a></li>
+    <li><a href="https://www.busan.go.kr/futureheritage/meetfuture01/1652317" target="_blank" rel="noopener">부산미래유산 — 구포지역의 역사를 반영한 향토음식(구포국수)</a></li>
+    <li><a href="https://www.kookje.co.kr/news2011/asp/newsbody.asp?code=2500&key=20100309.22024205543" target="_blank" rel="noopener">국제신문 — 부산의 맛 &lt;11&gt; 구포국수</a></li>
+    <li><a href="https://ko.wikipedia.org/wiki/%EB%B6%80%EC%82%B0_%EC%97%91%EC%8A%A4%EB%8D%94%EC%8A%A4%EC%B9%B4%EC%9D%B4" target="_blank" rel="noopener">위키백과 — 부산 엑스더스카이</a></li>
+    <li><a href="https://ko.wikipedia.org/wiki/%EB%B6%80%EC%82%B0%EA%B5%AD%EC%A0%9C%EA%B8%88%EC%9C%B5%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">위키백과 — 부산국제금융센터</a></li>
+    <li><a href="https://www.hankookilbo.com/news/article/201912040877375733" target="_blank" rel="noopener">한국일보 — '부산증권박물관' 문 열다</a></li>
+    <li><a href="https://www.etoday.co.kr/news/view/1830221" target="_blank" rel="noopener">이투데이 — 한국예탁결제원, 부산증권박물관 개관</a></li>
+  </ul>
+</section>
+
+</main>
+<script>
+const QUIZ = [
+  ['블루라인파크 해변열차는 원래 기차가 다니던 옛 철길 위를 달린다.', 'O', '1935년에 놓인 동해남부선 철길이 2013년 폐선된 뒤, 2020년 관광 열차와 산책길로 다시 태어났어요.'],
+  ['해변열차가 다니는 구간은 미포에서 송정까지 약 48km이다.', 'X', '약 4.8km예요. 그래서 탑승 시간이 25분쯤으로 짧아요.'],
+  ['구포는 낙동강의 큰 나루여서 곡식과 국수 공장이 모인 곳이다.', 'O', '구포역이 생기고 제분 공장이 들어서며 국수 공장이 많아졌고, 피란민들의 끼니가 되었어요.'],
+  ['중면은 소면보다 가는 국수이다.', 'X', '중면은 소면보다 굵어요. 국물이 잘 배고 씹는 맛이 좋아요.'],
+  ['멸치의 이노신산과 다시마의 글루탐산이 만나면 감칠맛이 더 강해진다.', 'O', '이것을 맛의 상승 작용이라고 해요.'],
+  ['부산 엑스더스카이는 우리나라에서 가장 높은 전망대이다.', 'X', '서울 롯데월드타워의 서울스카이 다음, 국내 2번째로 높은 전망대예요.'],
+  ['높이 올라가면 기압이 낮아져 귀가 먹먹해질 수 있다.', 'O', '귀 안과 밖의 기압 차이 때문이에요. 침을 삼키면 나아져요.'],
+  ['우리나라 주식 시장을 운영하는 한국거래소의 본사는 부산에 있다.', 'O', '부산국제금융센터(BIFC)에 있어요. 부산은 2009년 금융중심지로 지정되었어요.']
+];
+document.getElementById('quizList').innerHTML = QUIZ.map(([q, a, ex], i) =>
+  `<div class="q" data-a="${a}"><p>Q${i + 1}. ${q}</p><button type="button">O</button><button type="button">X</button><div class="ex">${ex}</div></div>`).join('');
+document.getElementById('quizList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const q = b.closest('.q'); if(q.dataset.done) return; q.dataset.done = 1;
+  const ok = b.textContent === q.dataset.a;
+  b.classList.add(ok ? 'right' : 'wrong');
+  if(!ok) [...q.querySelectorAll('button')].find(x => x.textContent === q.dataset.a).classList.add('right');
+  const ex = q.querySelector('.ex'); ex.classList.add('show'); ex.textContent = (ok ? '⭕ 정답! ' : '❌ 아쉬워요. ') + ex.textContent;
+});
+const links = [...document.querySelectorAll('nav a')];
+const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin:'-40% 0px -55% 0px' });
+document.querySelectorAll('section[id]').forEach(s => io.observe(s));
+</script>
+</body>
+</html>
