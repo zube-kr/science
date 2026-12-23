@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>뮤지컬 캣츠 관람 프리뷰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#0d0f1a; --deep:#151a2e; --ink:#eef0f7; --soft:#b5bbd1; --gold:#f5c542; --amber:#ffb020; --line:#2a3150; --card:#1a2036; --pink:#ff6fae; --mint:#6ee7c5;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:radial-gradient(ellipse at 50% -10%,#232a4d 0%,var(--night) 55%) fixed, var(--night); color:var(--ink); font-family:'Noto Sans KR',sans-serif; line-height:1.75; font-size:15.5px; }
+  a{ color:var(--gold); }
+  .hero{ position:relative; min-height:440px; display:flex; align-items:flex-end; overflow:hidden; }
+  .hero .bg{ position:absolute; inset:0; background-size:cover; background-position:center 30%; filter:saturate(1.1); }
+  .hero::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(13,15,26,.15) 0%,rgba(13,15,26,.55) 45%,var(--night) 100%); }
+  .hero .moon{ position:absolute; right:7%; top:36px; width:96px; height:96px; border-radius:50%; background:radial-gradient(circle at 38% 38%,#fff8d8,#f5d77a 60%,#e0b64a); box-shadow:0 0 60px 18px rgba(245,215,122,.35); z-index:1; }
+  .hero .in{ position:relative; z-index:2; max-width:960px; width:100%; margin:0 auto; padding:30px 18px 26px; }
+  .eb{ display:inline-block; font-size:12.5px; font-weight:800; letter-spacing:.06em; color:#1a1300; background:var(--gold); border-radius:999px; padding:3px 12px; }
+  .hero h1{ font-family:'Black Han Sans','Noto Sans KR',sans-serif; font-weight:400; font-size:clamp(40px,10vw,76px); line-height:1.05; margin:12px 0 6px; letter-spacing:.02em; text-shadow:0 4px 24px rgba(0,0,0,.6); }
+  .hero h1 span{ color:var(--gold); }
+  .hero p{ margin:0; max-width:640px; color:#dfe3f2; text-shadow:0 2px 10px rgba(0,0,0,.6); }
+  .eyes{ display:inline-flex; gap:10px; vertical-align:middle; margin-left:8px; }
+  .eyes i{ width:30px; height:16px; background:var(--gold); border-radius:50%; position:relative; box-shadow:0 0 16px rgba(245,197,66,.8); animation:blink 6s infinite; }
+  .eyes i::after{ content:""; position:absolute; left:50%; top:1px; bottom:1px; width:5px; margin-left:-2.5px; background:#0d0f1a; border-radius:50%; }
+  @keyframes blink{ 0%,92%,100%{ transform:scaleY(1); } 95%{ transform:scaleY(.1); } }
+  nav{ position:sticky; top:0; z-index:20; background:rgba(13,15,26,.92); border-bottom:1px solid var(--line); backdrop-filter:blur(8px); }
+  nav .in{ max-width:960px; margin:0 auto; display:flex; gap:6px; padding:8px 12px; overflow-x:auto; }
+  nav a{ flex:none; text-decoration:none; color:var(--ink); border:1.5px solid var(--line); border-radius:999px; padding:6px 13px; font-size:13.5px; font-weight:700; white-space:nowrap; }
+  nav a.on{ background:var(--gold); border-color:var(--gold); color:#1a1300; }
+  main{ max-width:960px; margin:0 auto; padding:20px 16px 70px; }
+  section{ margin-bottom:34px; scroll-margin-top:64px; }
+  h2{ font-family:'Black Han Sans','Noto Sans KR',sans-serif; font-weight:400; font-size:30px; margin:0 0 4px; letter-spacing:.02em; }
+  h2 small{ font-family:'Noto Sans KR',sans-serif; font-size:13px; color:var(--soft); font-weight:500; margin-left:8px; }
+  h3{ font-size:18px; margin:18px 0 6px; color:var(--gold); }
+  .lead{ color:var(--soft); margin:0 0 14px; }
+  .box{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 18px; }
+  .facts{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+  .fact{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
+  .fact b{ display:block; font-size:12px; color:var(--gold); letter-spacing:.05em; }
+  .fact span{ font-weight:800; font-size:16px; }
+  .fact small{ display:block; color:var(--soft); }
+  figure{ margin:0; }
+  .ph{ position:relative; border-radius:14px; overflow:hidden; background:#000; border:1px solid var(--line); }
+  .ph img{ display:block; width:100%; height:100%; object-fit:cover; }
+  .ph figcaption{ position:absolute; left:0; right:0; bottom:0; padding:22px 12px 8px; font-size:12.5px; color:#fff; background:linear-gradient(180deg,transparent,rgba(0,0,0,.75)); }
+  .gallery{ display:grid; grid-template-columns:repeat(6,1fr); gap:8px; }
+  .gallery .ph{ aspect-ratio:4/3; }
+  .gallery .w3{ grid-column:span 3; } .gallery .w2{ grid-column:span 2; } .gallery .w4{ grid-column:span 4; }
+  .gallery .tall{ aspect-ratio:3/4; }
+  .tl{ list-style:none; padding:0; margin:0; position:relative; }
+  .tl::before{ content:""; position:absolute; left:58px; top:6px; bottom:6px; width:2px; background:linear-gradient(var(--gold),var(--pink)); }
+  .tl li{ display:grid; grid-template-columns:58px 1fr; gap:18px; padding:8px 0; }
+  .tl .y{ font-family:'Black Han Sans',sans-serif; color:var(--gold); font-size:19px; text-align:right; }
+  .tl .t{ position:relative; }
+  .tl .t::before{ content:""; position:absolute; left:-24px; top:8px; width:12px; height:12px; border-radius:50%; background:var(--night); border:3px solid var(--gold); }
+  .tl b{ color:#fff; }
+  .story{ display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; counter-reset:st; }
+  .story .box{ position:relative; padding-top:22px; }
+  .story .box::before{ counter-increment:st; content:counter(st); position:absolute; top:-14px; left:16px; width:30px; height:30px; border-radius:50%; background:var(--gold); color:#1a1300; font-weight:900; display:flex; align-items:center; justify-content:center; }
+  .story .box b{ color:var(--gold); }
+  .act{ display:inline-block; font-size:11.5px; font-weight:900; color:#1a1300; background:var(--mint); border-radius:6px; padding:0 7px; margin-right:6px; }
+  .cats{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
+  .cat{ background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+  .cat .pic{ aspect-ratio:1/1; background:linear-gradient(160deg,#2b3157,#151a2e); display:flex; align-items:center; justify-content:center; font-size:64px; position:relative; }
+  .cat .pic img{ width:100%; height:100%; object-fit:cover; object-position:center 20%; }
+  .cat .pic .tag{ position:absolute; left:10px; top:10px; font-size:11px; font-weight:900; background:rgba(0,0,0,.6); color:var(--gold); border-radius:6px; padding:1px 7px; }
+  .cat .body{ padding:12px 14px 14px; }
+  .cat h4{ margin:0; font-size:17px; } .cat h4 small{ display:block; font-size:12px; color:var(--soft); font-weight:500; }
+  .cat p{ margin:6px 0 0; font-size:14px; color:#d7dbea; }
+  .cat .actor{ margin-top:8px; font-size:12.5px; color:var(--gold); font-weight:700; }
+  .songs{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:8px; }
+  .song{ display:flex; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .song .n{ flex:none; width:28px; height:28px; border-radius:8px; background:#2b3157; color:var(--gold); font-weight:900; display:flex; align-items:center; justify-content:center; font-size:13px; }
+  .song b{ display:block; } .song small{ color:var(--soft); }
+  .song.star{ border-color:var(--gold); box-shadow:0 0 0 1px var(--gold) inset; }
+  .sci{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+  .sci .box b{ color:var(--mint); }
+  .manner{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; }
+  .manner div{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:11px 13px; font-size:14px; }
+  .quiz .q{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:8px; }
+  .quiz .q p{ margin:0 0 8px; font-weight:700; }
+  .quiz button{ font:inherit; font-weight:900; font-size:15px; width:56px; padding:6px 0; margin-right:6px; border-radius:10px; border:1.5px solid var(--line); background:#0f1324; color:var(--ink); cursor:pointer; }
+  .quiz button.right{ background:#1e7a5c; border-color:#1e7a5c; } .quiz button.wrong{ background:#8a2c3b; border-color:#8a2c3b; }
+  .quiz .ex{ display:none; margin-top:8px; font-size:13.5px; color:#d7dbea; } .quiz .ex.show{ display:block; }
+  .credits{ font-size:12px; color:var(--soft); }
+  .credits li{ margin-bottom:3px; }
+  .note{ font-size:12.5px; color:var(--soft); }
+  @media (max-width:640px){
+    .gallery{ grid-template-columns:repeat(2,1fr); }
+    .gallery .w3, .gallery .w2, .gallery .w4{ grid-column:span 2; }
+    .tl::before{ left:44px; } .tl li{ grid-template-columns:44px 1fr; gap:16px; } .tl .y{ font-size:16px; }
+    .hero{ min-height:380px; } .hero .moon{ width:64px; height:64px; top:22px; }
+    .cat{ flex-direction:row; } .cat .pic{ width:104px; flex:none; aspect-ratio:auto; min-height:120px; font-size:42px; } .cat .pic .tag{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="bg" id="heroBg"></div>
+  <div class="moon"></div>
+  <div class="in">
+    <span class="eb">2026 진로연계 문화·예술 현장체험학습 · 대구 계명아트센터</span>
+    <h1>뮤지컬 <span>CATS</span><span class="eyes" aria-hidden="true"><i></i><i></i></span></h1>
+    <p>달빛 아래 쓰레기장, 1년에 단 한 번 열리는 <b>젤리클 고양이들의 무도회</b>. 공연을 보기 전에 캣츠의 역사와 줄거리, 고양이들, 꼭 들어야 할 노래를 미리 만나 보세요.</p>
+  </div>
+</header>
+
+<nav><div class="in">
+  <a href="#info">🎟 공연 정보</a>
+  <a href="#history">📜 역사</a>
+  <a href="#story">🌙 줄거리</a>
+  <a href="#cats">🐈 고양이들</a>
+  <a href="#songs">🎵 넘버</a>
+  <a href="#science">🔬 과학 쏙</a>
+  <a href="#manner">🤫 관람 예절</a>
+  <a href="#quiz">⭕ 미니 퀴즈</a>
+</div></nav>
+
+<main>
+
+<section id="info">
+  <h2>공연 정보<small>Musical CATS · International Tour</small></h2>
+  <p class="lead">3년 만에 다시 찾아온 오리지널 내한 공연이에요. 대구가 이번 한국 투어의 첫 도시예요!</p>
+  <div class="facts">
+    <div class="fact"><b>공연장</b><span>계명아트센터</span><small>대구 달서구 · 계명대학교 성서캠퍼스</small></div>
+    <div class="fact"><b>대구 공연 기간</b><span>2026. 12. 18. ~ 2027. 1. 3.</span><small>이후 부산 · 세종 · 서울 등으로 이어져요</small></div>
+    <div class="fact"><b>공연 시간</b><span>약 160분</span><small>인터미션(쉬는 시간) 20분 포함</small></div>
+    <div class="fact"><b>언어</b><span>영어 공연</span><small>한국어 자막이 함께 나와요</small></div>
+    <div class="fact"><b>관람 연령</b><span>8세 이상</span><small>한국 뮤지컬 최초 누적 관객 200만 명</small></div>
+    <div class="fact"><b>출연</b><span>인터내셔널 투어 팀</span><small>배우와 스윙 29명</small></div>
+  </div>
+  <div class="gallery" style="margin-top:14px">
+    <figure class="ph w4" data-img="company"><figcaption>공연이 끝난 뒤 무대에 선 캣츠 배우들(이탈리아 트리에스테, 2008)</figcaption></figure>
+    <figure class="ph w2 tall" data-img="broadway"><figcaption>뉴욕 브로드웨이 닐 사이먼 극장(2016)</figcaption></figure>
+  </div>
+</section>
+
+<section id="history">
+  <h2>캣츠의 역사<small>시집에서 세계 4대 뮤지컬까지</small></h2>
+  <p class="lead">고양이를 사랑한 시인의 시집에서 시작해, 세계에서 가장 오래 사랑받는 뮤지컬이 되었어요.</p>
+  <div class="box">
+    <ul class="tl">
+      <li><span class="y">1939</span><div class="t">영국 시인 <b>T. S. 엘리엇</b>이 대자녀들에게 들려주던 고양이 시를 모아 시집 『지혜로운 고양이가 되기 위한 지침서(Old Possum's Book of Practical Cats)』를 펴냈어요. 엘리엇은 1948년 노벨 문학상을 받은 시인이에요.</div></li>
+      <li><span class="y">1981</span><div class="t">작곡가 <b>앤드루 로이드 웨버</b>(『오페라의 유령』의 작곡가)가 이 시들에 곡을 붙여 <b>런던 웨스트엔드 뉴 런던 극장</b>에서 초연했어요. 연출은 트레버 넌, 안무는 질리언 린. 대사 없이 노래와 춤으로만 이어지는 새로운 뮤지컬이었어요.</div></li>
+      <li><span class="y">1982</span><div class="t"><b>뉴욕 브로드웨이</b> 윈터 가든 극장에서 개막했어요. 이듬해 토니상 작품상 등 7개 상을 받았고, 18년 동안 공연하며 당시 브로드웨이 최장기 공연 기록을 세웠어요.</div></li>
+      <li><span class="y">2002</span><div class="t">런던 공연이 21년 만에 막을 내렸어요. 그사이 캣츠는 세계 30여 개 나라, 여러 언어로 공연되며 <b>세계 4대 뮤지컬</b>(캣츠·오페라의 유령·레 미제라블·미스 사이공)으로 불리게 되었어요.</div></li>
+      <li><span class="y">2016</span><div class="t">브로드웨이 닐 사이먼 극장에서 다시 무대에 올랐어요.</div></li>
+      <li><span class="y">2026</span><div class="t">남아프리카공화국에서 출발해 인도 뭄바이, 홍콩, 싱가포르를 거친 <b>인터내셔널 투어</b>가 3년 만에 한국에 와요. 첫 도시는 바로 <b>대구</b>!</div></li>
+    </ul>
+  </div>
+  <div class="gallery" style="margin-top:12px">
+    <figure class="ph w2" data-img="hannover"><figcaption>독일 하노버 공연</figcaption></figure>
+    <figure class="ph w2" data-img="singapore"><figcaption>싱가포르 에스플러네이드 극장(2009)</figcaption></figure>
+    <figure class="ph w2" data-img="tent"><figcaption>오스트리아 빈의 캣츠 전용 천막 극장(2012)</figcaption></figure>
+    <figure class="ph w3" data-img="uk"><figcaption>영국 투어, 맨체스터 오페라 하우스(2013)</figcaption></figure>
+    <figure class="ph w3" data-img="ticket"><figcaption>1989년 독일 함부르크 공연 입장권</figcaption></figure>
+    <figure class="ph w3" data-img="india"><figcaption>인도 벵갈루루 공연</figcaption></figure>
+    <figure class="ph w3" data-img="russia"><figcaption>러시아어로 공연한 캣츠(2005)</figcaption></figure>
+  </div>
+</section>
+
+<section id="story">
+  <h2>줄거리<small>대사 없이 노래와 춤으로만!</small></h2>
+  <p class="lead">캣츠에는 긴 대사가 없어요. 고양이들이 차례로 나와 노래와 춤으로 자기를 소개하는 쇼 같은 뮤지컬이에요. 큰 흐름만 알고 가면 훨씬 재미있어요.</p>
+  <div class="story">
+    <div class="box"><span class="act">1막</span><b>젤리클 무도회의 밤</b><br>보름달이 뜬 밤, 도시의 쓰레기장에 <b>젤리클 고양이</b>들이 모여요. 1년에 한 번 열리는 '젤리클 무도회'에서 지도자 올드 듀터러노미가 <b>단 한 마리의 고양이</b>를 골라, 하늘 위 '헤비사이드 레이어'로 올려 보내 새 삶을 얻게 해 주거든요.</div>
+    <div class="box"><span class="act">1막</span><b>고양이들의 자기소개</b><br>누가 뽑힐까요? 낮잠꾸러기 아줌마 고양이, 제멋대로인 록스타 고양이, 뚱뚱한 신사 고양이, 장난꾸러기 도둑 콤비… 고양이들이 저마다 노래로 자기 이야기를 들려줘요.</div>
+    <div class="box"><span class="act">1막</span><b>외톨이 그리자벨라</b><br>한때 화려했지만 이제는 늙고 초라해진 고양이 <b>그리자벨라</b>가 나타나요. 다른 고양이들은 그녀를 피하고 따돌려요. 그리자벨라는 홀로 쓸쓸히 노래를 부르다 떠나요.</div>
+    <div class="box"><span class="act">2막</span><b>악당 맥캐버티의 습격</b><br>무도회가 무르익을 무렵, 범죄의 천재 <b>맥캐버티</b>가 올드 듀터러노미를 납치해요! 고양이들은 마법사 고양이 <b>미스터 미스토펠리스</b>의 마법으로 지도자를 되찾아요.</div>
+    <div class="box"><span class="act">2막</span><b>메모리</b><br>마지막으로 그리자벨라가 돌아와 지난날의 행복을 그리워하며 <b>「메모리(Memory)」</b>를 불러요. 어린 고양이가 먼저 다가가 손을 내밀고, 모두가 그녀를 받아들여요.</div>
+    <div class="box"><span class="act">2막</span><b>헤비사이드 레이어로</b><br>올드 듀터러노미가 고른 고양이는 바로 그리자벨라! 그녀는 하늘로 올라가 새 삶을 얻어요. 마지막 곡 「고양이에게 말을 거는 법」으로 무대는 막을 내려요.</div>
+  </div>
+  <p class="note" style="margin-top:10px">💡 '젤리클(Jellicle)'은 엘리엇이 만든 말로, "dear little cats(귀여운 작은 고양이들)"를 빠르게 말한 데서 왔다는 이야기가 있어요.</p>
+</section>
+
+<section id="cats">
+  <h2>등장 고양이<small>이 고양이들을 찾아보세요!</small></h2>
+  <p class="lead">고양이마다 털 무늬와 분장, 춤 스타일이 달라요. 노란 글씨는 이번 내한 공연에서 그 역을 맡은 배우예요(공연 날에 따라 바뀔 수 있어요).</p>
+  <div class="cats" id="catGrid"></div>
+</section>
+
+<section id="songs">
+  <h2>꼭 들어 볼 넘버<small>미리 들어 가면 두 배로 재미있어요</small></h2>
+  <p class="lead">뮤지컬에서 노래 한 곡 한 곡을 '넘버'라고 불러요. ★ 표시는 꼭 기억할 노래예요.</p>
+  <div class="songs" id="songList"></div>
+</section>
+
+<section id="science">
+  <h2>과학 쏙<small>캣츠 속 숨은 과학</small></h2>
+  <div class="sci">
+    <div class="box"><b>🌌 헤비사이드 레이어는 진짜 있다?</b><br>고양이가 올라가는 '헤비사이드 레이어'는 실제 지구 대기의 층 이름이에요. 지상 약 90~150km 높이의 <b>전리층</b>(E층)을 과학자 올리버 헤비사이드의 이름을 따 이렇게 불러요. 이 층은 라디오 전파를 반사해 멀리까지 보내 줘요. 엘리엇은 이 과학 용어를 '고양이들의 하늘나라'로 재치 있게 바꿔 썼어요.</div>
+    <div class="box"><b>👀 고양이 눈은 왜 어둠 속에서 빛날까?</b><br>고양이 눈 뒤쪽에는 빛을 한 번 더 반사하는 <b>휘판(타페툼)</b>이라는 거울 같은 층이 있어요. 들어온 빛을 다시 시세포로 보내 어두운 곳에서도 잘 봐요. 무대 조명이 비칠 때 배우들의 노란 눈 분장이 반짝이는 것도 이 특징을 흉내 낸 거예요.</div>
+    <div class="box"><b>🗑 왜 쓰레기장이 이렇게 클까?</b><br>캣츠의 무대는 쓰레기장이지만, 타이어·깡통·상자가 실제보다 훨씬 크게 만들어져 있어요. <b>고양이의 눈높이</b>에서 본 세상을 보여 주려는 거예요. 관객도 고양이 크기가 되어 무대를 보는 셈이에요.</div>
+    <div class="box"><b>🎤 29명의 목소리가 어떻게 들릴까?</b><br>배우들은 머리카락이나 분장 속에 아주 작은 <b>무선 마이크</b>를 숨기고 있어요. 소리(공기의 진동)를 전기 신호로 바꿔 극장 곳곳의 스피커로 보내요. 마이크가 어디 숨어 있는지 찾아보세요!</div>
+  </div>
+</section>
+
+<section id="manner">
+  <h2>관람 예절과 관람 팁</h2>
+  <div class="manner">
+    <div>📵 공연이 시작되면 휴대폰은 <b>전원을 끄거나 무음</b>. 화면 불빛도 다른 관객과 배우에게 방해돼요.</div>
+    <div>📷 공연 중 <b>사진·영상 촬영과 녹음은 금지</b>. 커튼콜 촬영이 되는지는 공연장 안내를 따라요.</div>
+    <div>🐈 고양이 배우들이 <b>객석 통로로 내려올 수 있어요</b>. 놀라지 말고, 만지거나 붙잡지 말고 눈으로 즐겨요.</div>
+    <div>⏰ 늦으면 정해진 때까지 입장할 수 없어요. <b>공연 20분 전</b>에 자리에 앉아요.</div>
+    <div>🚻 화장실은 공연 전과 <b>인터미션(20분)</b>에 다녀와요.</div>
+    <div>👏 멋진 노래가 끝나면 <b>박수</b>로 응원해요. 커튼콜 때는 마음껏 환호해도 좋아요!</div>
+  </div>
+  <p class="note" style="margin-top:10px">※ 공연 시간, 촬영 규정, 출연진은 공연장과 주최 측 안내에 따라 바뀔 수 있어요.</p>
+</section>
+
+<section id="quiz" class="quiz">
+  <h2>미니 퀴즈<small>보기 전에 3분!</small></h2>
+  <div id="quizList"></div>
+</section>
+
+<section>
+  <h2 style="font-size:22px">사진 출처</h2>
+  <p class="note">이 페이지의 사진은 모두 위키미디어 공용(Wikimedia Commons)에서 자유 이용이 허락된 사진이에요. 이번 내한 공연의 사진이 아니라, 여러 나라의 캣츠 공연 모습이에요.</p>
+  <ul class="credits" id="credits"></ul>
+</section>
+
+</main>
+
+<script>
+/* 사진: 위키미디어 공용의 자유 이용 사진 (지은이·라이선스는 페이지 아래 출처에 표시) */
+window.CATS_IMG = {
+ "hero": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Cats_2010.jpg/1280px-Cats_2010.jpg",
+  "title": "Cats 2010",
+  "artist": "Meetmeatthemuny",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/79534909"
+ },
+ "company": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Cats-_The_complete_Cast_after_the_Show.Jpeg/1280px-Cats-_The_complete_Cast_after_the_Show.Jpeg",
+  "title": "Cats- The complete Cast after the Show",
+  "artist": "Lord of The Trapdoors",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/4452418"
+ },
+ "broadway": {
+  "src": "cats-preview/broadway.jpg",
+  "title": "Cats at Neil Simon Theatre in Broadway",
+  "artist": "BroadwaySpain",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/65325455"
+ },
+ "singapore": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Cats_at_the_Esplanade_Theatre_2009.jpg/1280px-Cats_at_the_Esplanade_Theatre_2009.jpg",
+  "title": "Cats at the Esplanade Theatre 2009",
+  "artist": "Jan from Singapore, Singapore",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/77615362"
+ },
+ "tent": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Wien03_Neumarx_2012-02-02_Cats-Zelt_0611_GuentherZ.jpg/1280px-Wien03_Neumarx_2012-02-02_Cats-Zelt_0611_GuentherZ.jpg",
+  "title": "Wien03 Neumarx 2012-02-02 Cats-Zelt 0611 GuentherZ",
+  "artist": "GuentherZ",
+  "license": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/18273892"
+ },
+ "uk": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Cats_The_Musical_%28Manchester_2013%29.jpg/1280px-Cats_The_Musical_%28Manchester_2013%29.jpg",
+  "title": "Cats The Musical (Manchester 2013)",
+  "artist": "Mikey from Wythenshawe, Manchester, UK",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/77986902"
+ },
+ "ticket": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Cats_Eintrittskarte_1989.JPG/1280px-Cats_Eintrittskarte_1989.JPG",
+  "title": "Cats Eintrittskarte 1989",
+  "artist": "KarleHorn",
+  "license": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/77028973"
+ },
+ "russia": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/3/38/CATS_%28musical%29_in_Russian_%2845513283%29.jpg",
+  "title": "CATS (musical) in Russian (45513283)",
+  "artist": "Paul L Dineen from Fort Morgan, Colorado, USA",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/77987168"
+ },
+ "india": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Cats_The_Musical_%2815904726351%29.jpg/1280px-Cats_The_Musical_%2815904726351%29.jpg",
+  "title": "Cats The Musical (15904726351)",
+  "artist": "Mike Prince from Bangalore, India",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/79434040"
+ },
+ "hannover": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/9/90/Cats_in_Hannover.jpg",
+  "title": "Cats in Hannover",
+  "artist": "AxelHH",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/15187041"
+ },
+ "mistoffelees": {
+  "src": "cats-preview/mistoffelees.jpg",
+  "title": "Mr. Mistoffelees",
+  "artist": "TimHunter(Actor)",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/90631963"
+ },
+ "mungojerrie": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/3/38/MungoJerry.jpg",
+  "title": "MungoJerry",
+  "artist": "TimHunter(Actor)",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/90631932"
+ },
+ "tumblebrutus": {
+  "src": "https://upload.wikimedia.org/wikipedia/commons/6/64/Tumblebrutus.jpg",
+  "title": "Tumblebrutus",
+  "artist": "TimHunter(Actor)",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/Special:Redirect/page/90610013"
+ }
+};
+</script>
+<script>
+/* ---------- 사진 (위키미디어 공용, 자유 이용 사진) ---------- */
+const IMG = window.CATS_IMG || {};
+document.querySelectorAll('[data-img]').forEach(f => {
+  const m = IMG[f.dataset.img];
+  if(!m){ f.remove(); return; }
+  const img = document.createElement('img'); img.src = m.src; img.alt = f.querySelector('figcaption') ? f.querySelector('figcaption').textContent : ''; img.loading = 'lazy';
+  img.onerror = () => f.remove();   // 사진을 못 불러오면 칸을 숨긴다
+  f.prepend(img);
+});
+if(IMG.hero) document.getElementById('heroBg').style.backgroundImage = `url("${IMG.hero.src}")`;
+const seen = new Set();
+document.getElementById('credits').innerHTML = Object.values(IMG).filter(m => { if(seen.has(m.page)) return false; seen.add(m.page); return true; })
+  .map(m => `<li>${m.title} — ${m.artist}, <a href="${m.page}" target="_blank" rel="noopener">${m.license}</a></li>`).join('');
+
+/* ---------- 등장 고양이 ---------- */
+const CATS = [
+  ['🌙','그리자벨라','Grizabella','한때 가장 화려했던 \'글래머 고양이\'. 지금은 늙고 초라해져 모두에게 따돌림받아요. 명곡 「메모리」를 불러요.','신디-앤 에이브러햄스',''],
+  ['👑','올드 듀터러노미','Old Deuteronomy','젤리클 고양이들의 지혜로운 지도자. 헤비사이드 레이어로 갈 고양이를 골라요. 덥수룩한 털이 트레이드마크.','킹 비',''],
+  ['🛡','멍커스트랩','Munkustrap','은빛 줄무늬의 듬직한 고양이. 무대의 진행자처럼 다른 고양이들을 소개하고 무리를 지켜요.','셰-잔 잡',''],
+  ['🎸','럼 텀 터거','Rum Tum Tugger','"싫다면 좋다 하고 좋다면 싫다 하는" 제멋대로 록스타 고양이. 갈기 같은 털과 허리를 흔드는 춤에 객석이 들썩여요.','딜런 얀서 반 렌스버그',''],
+  ['✨','미스터 미스토펠리스','Mr. Mistoffelees','작은 몸집의 마법사 고양이. 쉬지 않고 도는 화려한 회전 춤과 마법으로 납치된 지도자를 되찾아요.','무케니 넬','mistoffelees'],
+  ['🤍','빅토리아','Victoria','순백색의 어린 고양이. 젤리클 무도회의 시작을 알리는 우아한 솔로 춤을 춰요.','캐시엘 이톡-위닉',''],
+  ['🕵️','맥캐버티','Macavity','"범죄의 천재, 미스터리 고양이". 경찰도 못 잡는 악당으로, 무도회 도중 지도자를 납치해요.','',''],
+  ['🎭','거스 (극장 고양이)','Gus: The Theatre Cat','왕년의 명배우였던 늙은 극장 고양이. 떨리는 손으로 화려했던 무대 시절을 추억해요.','',''],
+  ['🚂','스킴블섕스','Skimbleshanks','야간 우편 열차의 철도 고양이. 그가 없으면 기차가 출발하지 못해요! 기차 소리 같은 신나는 노래.','',''],
+  ['🎩','버스토퍼 존스','Bustopher Jones','하얀 각반을 찬 뚱뚱한 신사 고양이. 고급 클럽을 돌며 맛있는 음식을 먹는 멋쟁이예요.','',''],
+  ['🧶','제니애니닷츠','Jennyanydots','낮에는 잠만 자는 아줌마 고양이. 밤이 되면 쥐와 바퀴벌레에게 탭댄스를 가르쳐요!','',''],
+  ['🃏','멍고제리 & 럼플티저','Mungojerrie & Rumpleteazer','동네를 휘젓는 장난꾸러기 도둑 고양이 콤비. 둘이 주고받는 노래와 곡예가 볼거리.','','mungojerrie'],
+  ['🐾','텀블브루터스 · 제미마 외','Tumblebrutus, Jemima…','무대 곳곳을 누비는 젊은 고양이들. 어린 고양이 제미마는 그리자벨라와 「메모리」 일부를 함께 불러요.','','tumblebrutus']
+];
+document.getElementById('catGrid').innerHTML = CATS.map(([e, ko, en, d, actor, img]) => {
+  const m = img && IMG[img];
+  return `<div class="cat"><div class="pic">${m ? `<img src="${m.src}" alt="${ko} 분장 배우" loading="lazy" onerror="this.parentNode.innerHTML='${e}'"><span class="tag">다른 공연의 ${ko}</span>` : e}</div>
+    <div class="body"><h4>${ko}<small>${en}</small></h4><p>${d}</p>${actor ? `<div class="actor">2026 내한: ${actor}</div>` : ''}</div></div>`;
+}).join('');
+
+/* ---------- 넘버 ---------- */
+const SONGS = [
+  ['1막','젤리클 송스 포 젤리클 캣츠','Jellicle Songs for Jellicle Cats','고양이들이 처음 등장해 "우리가 젤리클 고양이!"라고 소개하는 여는 곡',1],
+  ['1막','고양이 이름 짓기','The Naming of Cats','고양이에게는 이름이 세 개 있다? 엘리엇의 시를 그대로 살린 곡',0],
+  ['1막','럼 텀 터거','The Rum Tum Tugger','록스타 고양이의 신나는 로큰롤. 객석이 가장 들썩이는 순간',1],
+  ['1막','그리자벨라, 글래머 캣','Grizabella: The Glamour Cat','초라해진 그리자벨라가 처음 등장하는 장면',0],
+  ['1막','멍고제리와 럼플티저','Mungojerrie and Rumpleteazer','장난꾸러기 도둑 콤비의 경쾌한 노래',0],
+  ['1막','젤리클 볼','The Jellicle Ball','대사 없이 10분 넘게 이어지는 군무! 캣츠 춤의 하이라이트',1],
+  ['2막','거스: 극장 고양이','Gus: The Theatre Cat','늙은 배우 고양이의 회상',0],
+  ['2막','스킴블섕스','Skimbleshanks: The Railway Cat','기차 소리처럼 칙칙폭폭 달리는 노래',0],
+  ['2막','맥캐버티','Macavity: The Mystery Cat','악당을 노래하는 재즈풍의 곡',0],
+  ['2막','미스터 미스토펠리스','Mr. Mistoffelees','마법사 고양이의 화려한 회전 춤과 마법 쇼',1],
+  ['2막','메모리','Memory','그리자벨라의 노래. 세계적인 가수들이 180번 넘게 녹음한 캣츠의 대표곡',2],
+  ['2막','고양이에게 말을 거는 법','The Ad-Dressing of Cats','"고양이는 개가 아니다!" 관객에게 직접 말을 거는 마지막 곡',0]
+];
+document.getElementById('songList').innerHTML = SONGS.map(([a, ko, en, d, s], i) =>
+  `<div class="song${s ? ' star' : ''}"><span class="n">${i + 1}</span><div><b>${s === 2 ? '★★ ' : s ? '★ ' : ''}${ko}</b><small>${a} · ${en}</small><br><span style="font-size:13.5px;color:#d7dbea">${d}</span></div></div>`).join('');
+
+/* ---------- 미니 퀴즈 ---------- */
+const QUIZ = [
+  ['캣츠는 T. S. 엘리엇의 고양이 시집으로 만든 뮤지컬이다.', 'O', '1939년 시집 『지혜로운 고양이가 되기 위한 지침서』의 시에 앤드루 로이드 웨버가 곡을 붙였어요.'],
+  ['캣츠는 1981년 뉴욕 브로드웨이에서 처음 공연했다.', 'X', '1981년 런던 웨스트엔드가 처음이에요. 브로드웨이는 이듬해인 1982년이에요.'],
+  ['올드 듀터러노미가 헤비사이드 레이어로 보낼 고양이로 그리자벨라를 고른다.', 'O', '따돌림받던 그리자벨라가 「메모리」를 부른 뒤 선택받아 하늘로 올라가요.'],
+  ['악당 맥캐버티는 미스터 미스토펠리스에게 납치된다.', 'X', '맥캐버티가 올드 듀터러노미를 납치하고, 미스터 미스토펠리스가 마법으로 되찾아요.'],
+  ['헤비사이드 레이어는 실제 지구 대기의 층 이름이기도 하다.', 'O', '라디오 전파를 반사하는 전리층(E층)을 헤비사이드 층이라고 불러요.'],
+  ['캣츠에는 배우들이 주고받는 긴 대사가 많다.', 'X', '캣츠는 거의 모든 장면이 노래와 춤으로 이어지는 뮤지컬이에요.']
+];
+document.getElementById('quizList').innerHTML = QUIZ.map(([q, a, ex], i) =>
+  `<div class="q" data-a="${a}"><p>Q${i + 1}. ${q}</p><button type="button">O</button><button type="button">X</button><div class="ex">${ex}</div></div>`).join('');
+document.getElementById('quizList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const q = b.closest('.q'); if(q.dataset.done) return; q.dataset.done = 1;
+  const ok = b.textContent === q.dataset.a;
+  b.classList.add(ok ? 'right' : 'wrong');
+  if(!ok) [...q.querySelectorAll('button')].find(x => x.textContent === q.dataset.a).classList.add('right');
+  const ex = q.querySelector('.ex'); ex.classList.add('show'); ex.textContent = (ok ? '⭕ 정답! ' : '❌ 아쉬워요. ') + ex.textContent;
+});
+
+/* 위 메뉴에 지금 읽는 부분 표시 */
+const links = [...document.querySelectorAll('nav a')];
+const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin:'-40% 0px -55% 0px' });
+document.querySelectorAll('section[id]').forEach(s => io.observe(s));
+</script>
+</body>
+</html>
