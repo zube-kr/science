@@ -64,8 +64,9 @@
   .act{ display:inline-block; font-size:11.5px; font-weight:900; color:#1a1300; background:var(--mint); border-radius:6px; padding:0 7px; margin-right:6px; }
   .cats{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
   .cat{ background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
-  .cat .pic{ aspect-ratio:1/1; background:linear-gradient(160deg,#2b3157,#151a2e); display:flex; align-items:center; justify-content:center; font-size:64px; position:relative; }
-  .cat .pic img{ width:100%; height:100%; object-fit:cover; object-position:center 20%; }
+  .cat .pic{ aspect-ratio:1/1; overflow:hidden; background:linear-gradient(160deg,#2b3157,#151a2e); display:flex; align-items:center; justify-content:center; font-size:64px; position:relative; }
+  .cat .pic img, .cat .pic svg{ width:100%; height:100%; object-fit:cover; object-position:center 20%; display:block; }
+  .cat p.look{ font-size:12.5px; color:var(--soft); margin-top:6px; }
   .cat .pic .tag{ position:absolute; left:10px; top:10px; font-size:11px; font-weight:900; background:rgba(0,0,0,.6); color:var(--gold); border-radius:6px; padding:1px 7px; }
   .cat .body{ padding:12px 14px 14px; }
   .cat h4{ margin:0; font-size:17px; } .cat h4 small{ display:block; font-size:12px; color:var(--soft); font-weight:500; }
@@ -180,6 +181,7 @@
 <section id="cats">
   <h2>등장 고양이<small>이 고양이들을 찾아보세요!</small></h2>
   <p class="lead">고양이마다 털 무늬와 분장, 춤 스타일이 달라요. 노란 글씨는 이번 내한 공연에서 그 역을 맡은 배우예요(공연 날에 따라 바뀔 수 있어요).</p>
+  <p class="note">🎨 공식 공연 사진은 저작권이 있어 학교 누리집에 올릴 수 없어요. 그래서 오리지널 무대 의상으로 알려진 털 색과 무늬(🎨 설명)를 바탕으로 고양이 얼굴을 직접 그렸어요. 이번 내한 공연의 분장과는 조금 다를 수 있으니, 공연장에서 진짜 모습과 비교해 보세요! (미스터 미스토펠리스만 자유 이용 사진)</p>
   <div class="cats" id="catGrid"></div>
 </section>
 
@@ -337,25 +339,82 @@ document.getElementById('credits').innerHTML = Object.values(IMG).filter(m => { 
   .map(m => `<li>${m.title} — ${m.artist}, <a href="${m.page}" target="_blank" rel="noopener">${m.license}</a></li>`).join('');
 
 /* ---------- 등장 고양이 ---------- */
+/* ---------- 고양이 그림: 고전 무대 의상의 털 색·무늬를 바탕으로 직접 그린 그림 ---------- */
+// fur 털색, ear 귓속, eye 눈색, muzzle 주둥이(흰 분장), stripe 줄무늬색, spots 점무늬색, patch [색,색] 얼룩,
+// mane 갈기색, old 나이 든 눈, smudge 번진 눈화장, boa 해진 목도리, sparkle 반짝이, glow 눈빛, collar 목깃
+function catFace(o, k){
+  const id = 'c' + k, eyes = [[76, 98, -10], [124, 98, 10]];
+  const spikes = (r1, r2, n, cy) => { let d = ''; for(let i = 0; i < n * 2; i++){ const a = Math.PI * i / n, r = i % 2 ? r1 : r2; d += (i ? 'L' : 'M') + (100 + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); } return d + 'Z'; };
+  let s = `<svg viewBox="0 0 200 200" role="img" aria-label="${o.label || ''}"><defs><radialGradient id="${id}g" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="${o.bg || '#3a3f6e'}"/><stop offset="1" stop-color="#121628"/></radialGradient>
+    <clipPath id="${id}h"><ellipse cx="100" cy="105" rx="62" ry="56"/></clipPath></defs>
+    <rect width="200" height="200" fill="url(#${id}g)"/>`;
+  if(o.mane) s += `<path d="${spikes(70, 92, 18, 108)}" fill="${o.mane}"/><path d="${spikes(64, 80, 14, 110)}" fill="${o.mane2 || o.mane}" opacity=".85"/>`;
+  s += `<path d="M42 78 L56 16 L92 54 Z" fill="${o.earFur || o.fur}"/><path d="M158 78 L144 16 L108 54 Z" fill="${o.earFur2 || o.earFur || o.fur}"/>
+    <path d="M52 66 L59 32 L80 54 Z" fill="${o.ear || '#f2a7b5'}"/><path d="M148 66 L141 32 L120 54 Z" fill="${o.ear || '#f2a7b5'}"/>
+    <ellipse cx="100" cy="105" rx="62" ry="56" fill="${o.fur}"/><g clip-path="url(#${id}h)">`;
+  if(o.patch) s += `<ellipse cx="62" cy="74" rx="40" ry="30" fill="${o.patch[0]}"/><ellipse cx="146" cy="128" rx="34" ry="30" fill="${o.patch[1]}"/><ellipse cx="128" cy="60" rx="18" ry="14" fill="${o.patch[1]}"/>`;
+  if(o.stripe) s += `<g stroke="${o.stripe}" stroke-width="6" stroke-linecap="round" fill="none"><path d="M86 52 Q88 64 90 76"/><path d="M100 50 L100 78"/><path d="M114 52 Q112 64 110 76"/>
+    <path d="M40 96 Q52 96 62 100"/><path d="M40 112 Q52 110 62 112"/><path d="M160 96 Q148 96 138 100"/><path d="M160 112 Q148 110 138 112"/><path d="M48 128 Q56 124 64 124"/><path d="M152 128 Q144 124 136 124"/></g>`;
+  if(o.spots) s += `<g fill="${o.spots}">${[[70, 64, 5], [132, 66, 5], [58, 84, 4], [144, 86, 4], [52, 120, 5], [148, 122, 5], [84, 60, 3], [118, 60, 3]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r + 1}" ry="${r}"/>`).join('')}</g>`;
+  if(o.tux) s += `<path d="M100 92 L60 170 L140 170 Z" fill="${o.tux}"/>`;
+  s += `<ellipse cx="100" cy="128" rx="34" ry="24" fill="${o.muzzle || '#f6f3ee'}"/>`;
+  if(o.smudge) s += eyes.map(([x, y]) => `<ellipse cx="${x}" cy="${y - 2}" rx="20" ry="14" fill="${o.smudge}" opacity=".55"/>`).join('');
+  s += `</g>`;
+  s += eyes.map(([x, y, r]) => `<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="14" ry="9.5" fill="${o.eye}" ${o.glow ? `style="filter:drop-shadow(0 0 5px ${o.eye})"` : ''}/><ellipse cx="${x}" cy="${y}" rx="2.6" ry="8.5" fill="#111"/>
+    <ellipse cx="${x}" cy="${y}" rx="14" ry="9.5" fill="none" stroke="#111" stroke-width="2.6"/>${o.old ? `<path d="M${x - 15} ${y - 1} Q${x} ${y - 13} ${x + 15} ${y - 1} L${x + 15} ${y - 12} L${x - 15} ${y - 12}Z" fill="${o.fur}"/>` : ''}</g>`).join('');
+  s += `<path d="M93 118 L107 118 L100 126 Z" fill="${o.nose || '#d9788c'}"/><path d="M100 126 Q94 134 88 131 M100 126 Q106 134 112 131" stroke="#333" stroke-width="2" fill="none"/>
+    <g stroke="${o.whisker || '#fff'}" stroke-width="1.4" opacity=".85"><path d="M78 126 L30 118 M78 131 L30 134 M122 126 L170 118 M122 131 L170 134"/></g>`;
+  if(o.beard) s += `<path d="${spikes(18, 30, 9, 158)}" fill="${o.beard}" transform="translate(0,6) scale(1 .7) translate(0,60)"/>`;
+  if(o.collar) s += `<path d="M58 152 Q100 172 142 152 L140 164 Q100 184 60 164 Z" fill="${o.collar}"/>${o.studs ? [70, 85, 100, 115, 130].map(x => `<circle cx="${x}" cy="${163 + (x === 100 ? 6 : x === 85 || x === 115 ? 4 : 0)}" r="2.6" fill="#ddd"/>`).join('') : ''}`;
+  if(o.boa) s += `<path d="${spikes(8, 16, 22, 172)}" fill="${o.boa}" transform="translate(100 172) scale(3.6 .7) translate(-100 -172)"/>`;
+  if(o.sparkle) s += [[30, 40], [170, 46], [34, 160], [168, 150], [150, 24], [52, 28]].map(([x, y]) => `<path d="M${x} ${y - 7} L${x + 2} ${y - 2} L${x + 7} ${y} L${x + 2} ${y + 2} L${x} ${y + 7} L${x - 2} ${y + 2} L${x - 7} ${y} L${x - 2} ${y - 2}Z" fill="${o.sparkle}"/>`).join('');
+  return s + `</svg>`;
+}
+function catPic(o, k){
+  if(o.duo) return `<svg viewBox="0 0 200 200" role="img" aria-label="${o.label}"><rect width="200" height="200" fill="#121628"/>
+    <g transform="translate(-6 34) scale(.62)">${catFace(o.duo[0], k + 'a').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>
+    <g transform="translate(82 34) scale(.62)">${catFace(o.duo[1], k + 'b').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g></svg>`;
+  return catFace(o, k);
+}
+
+/* 고양이: [이모지, 이름, 영어 이름, 설명, 2026 내한 배우, 진짜 사진 키, 그림 설정] */
 const CATS = [
-  ['🌙','그리자벨라','Grizabella','한때 가장 화려했던 \'글래머 고양이\'. 지금은 늙고 초라해져 모두에게 따돌림받아요. 명곡 「메모리」를 불러요.','신디-앤 에이브러햄스',''],
-  ['👑','올드 듀터러노미','Old Deuteronomy','젤리클 고양이들의 지혜로운 지도자. 헤비사이드 레이어로 갈 고양이를 골라요. 덥수룩한 털이 트레이드마크.','킹 비',''],
-  ['🛡','멍커스트랩','Munkustrap','은빛 줄무늬의 듬직한 고양이. 무대의 진행자처럼 다른 고양이들을 소개하고 무리를 지켜요.','셰-잔 잡',''],
-  ['🎸','럼 텀 터거','Rum Tum Tugger','"싫다면 좋다 하고 좋다면 싫다 하는" 제멋대로 록스타 고양이. 갈기 같은 털과 허리를 흔드는 춤에 객석이 들썩여요.','딜런 얀서 반 렌스버그',''],
-  ['✨','미스터 미스토펠리스','Mr. Mistoffelees','작은 몸집의 마법사 고양이. 쉬지 않고 도는 화려한 회전 춤과 마법으로 납치된 지도자를 되찾아요.','무케니 넬','mistoffelees'],
-  ['🤍','빅토리아','Victoria','순백색의 어린 고양이. 젤리클 무도회의 시작을 알리는 우아한 솔로 춤을 춰요.','캐시엘 이톡-위닉',''],
-  ['🕵️','맥캐버티','Macavity','"범죄의 천재, 미스터리 고양이". 경찰도 못 잡는 악당으로, 무도회 도중 지도자를 납치해요.','',''],
-  ['🎭','거스 (극장 고양이)','Gus: The Theatre Cat','왕년의 명배우였던 늙은 극장 고양이. 떨리는 손으로 화려했던 무대 시절을 추억해요.','',''],
-  ['🚂','스킴블섕스','Skimbleshanks','야간 우편 열차의 철도 고양이. 그가 없으면 기차가 출발하지 못해요! 기차 소리 같은 신나는 노래.','',''],
-  ['🎩','버스토퍼 존스','Bustopher Jones','하얀 각반을 찬 뚱뚱한 신사 고양이. 고급 클럽을 돌며 맛있는 음식을 먹는 멋쟁이예요.','',''],
-  ['🧶','제니애니닷츠','Jennyanydots','낮에는 잠만 자는 아줌마 고양이. 밤이 되면 쥐와 바퀴벌레에게 탭댄스를 가르쳐요!','',''],
-  ['🃏','멍고제리 & 럼플티저','Mungojerrie & Rumpleteazer','동네를 휘젓는 장난꾸러기 도둑 고양이 콤비. 둘이 주고받는 노래와 곡예가 볼거리.','','mungojerrie'],
-  ['🐾','텀블브루터스 · 제미마 외','Tumblebrutus, Jemima…','무대 곳곳을 누비는 젊은 고양이들. 어린 고양이 제미마는 그리자벨라와 「메모리」 일부를 함께 불러요.','','tumblebrutus']
+  ['🌙','그리자벨라','Grizabella','한때 가장 화려했던 \'글래머 고양이\'. 지금은 늙고 초라해져 모두에게 따돌림받아요. 명곡 「메모리」를 불러요.','신디-앤 에이브러햄스','',
+    { label:'회색 털에 번진 눈화장, 해진 목도리', fur:'#8b8797', earFur:'#7c7889', eye:'#c9b26a', smudge:'#6b4a7d', muzzle:'#d9d3d6', boa:'#6f6377', whisker:'#ddd', bg:'#3c3550' }],
+  ['👑','올드 듀터러노미','Old Deuteronomy','젤리클 고양이들의 지혜로운 지도자. 헤비사이드 레이어로 갈 고양이를 골라요. 덥수룩한 털이 트레이드마크.','킹 비','',
+    { label:'덥수룩한 회갈색 긴 털과 수염', fur:'#a49582', mane:'#bfb2a0', mane2:'#8f8070', eye:'#d9b55a', old:true, beard:'#e8e1d6', muzzle:'#ece6dc', bg:'#4a3f35' }],
+  ['🛡','멍커스트랩','Munkustrap','은빛 줄무늬의 듬직한 고양이. 무대의 진행자처럼 다른 고양이들을 소개하고 무리를 지켜요.','셰-잔 잡','',
+    { label:'은빛 털에 검은 줄무늬', fur:'#c9ccd3', stripe:'#1d1f26', eye:'#e9c54a', bg:'#2f3d55' }],
+  ['🎸','럼 텀 터거','Rum Tum Tugger','"싫다면 좋다 하고 좋다면 싫다 하는" 제멋대로 록스타 고양이. 갈기 같은 털과 허리를 흔드는 춤에 객석이 들썩여요.','딜런 얀서 반 렌스버그','',
+    { label:'풍성한 갈기와 표범 무늬, 징 박힌 목걸이', fur:'#c99b55', mane:'#4a3520', mane2:'#7a5a33', spots:'#3a2614', eye:'#9bd16a', collar:'#1a1a1a', studs:true, bg:'#5a2d1f' }],
+  ['✨','미스터 미스토펠리스','Mr. Mistoffelees','작은 몸집의 마법사 고양이. 쉬지 않고 도는 화려한 회전 춤과 마법으로 납치된 지도자를 되찾아요.','무케니 넬','mistoffelees',
+    { label:'검은 털에 흰 얼굴, 반짝이는 마법', fur:'#16161c', earFur:'#16161c', ear:'#5a4660', muzzle:'#f3f3f3', eye:'#7fd3ff', sparkle:'#fff3a8', whisker:'#fff', bg:'#24215a' }],
+  ['🤍','빅토리아','Victoria','순백색의 어린 고양이. 젤리클 무도회의 시작을 알리는 우아한 솔로 춤을 춰요.','캐시엘 이톡-위닉','',
+    { label:'새하얀 털', fur:'#f7f6f2', ear:'#f6b8c6', eye:'#8fb8ff', muzzle:'#ffffff', whisker:'#bbb', bg:'#4b4f7a' }],
+  ['🕵️','맥캐버티','Macavity','"범죄의 천재, 미스터리 고양이". 경찰도 못 잡는 악당으로, 무도회 도중 지도자를 납치해요.','','',
+    { label:'헝클어진 붉은 갈기와 빛나는 붉은 눈', fur:'#9a3b1e', mane:'#4d1408', mane2:'#c2501f', stripe:'#3a0f05', eye:'#ff3b2f', glow:true, muzzle:'#d8b9a8', bg:'#3a0d0d' }],
+  ['🎭','거스 (극장 고양이)','Gus: The Theatre Cat','왕년의 명배우였던 늙은 극장 고양이. 떨리는 손으로 화려했던 무대 시절을 추억해요.','','',
+    { label:'낡은 회색 털, 나이 든 눈', fur:'#76736f', stripe:'#57544f', eye:'#c7b27a', old:true, muzzle:'#cfcac2', whisker:'#eee', bg:'#3d3a36' }],
+  ['🚂','스킴블섕스','Skimbleshanks','야간 우편 열차의 철도 고양이. 그가 없으면 기차가 출발하지 못해요! 기차 소리 같은 신나는 노래.','','',
+    { label:'주황 줄무늬 털과 조끼 깃', fur:'#e08a3c', stripe:'#a84f17', eye:'#7fd06a', collar:'#2b4a7a', bg:'#4a3020' }],
+  ['🎩','버스토퍼 존스','Bustopher Jones','하얀 각반을 찬 뚱뚱한 신사 고양이. 고급 클럽을 돌며 맛있는 음식을 먹는 멋쟁이예요.','','',
+    { label:'검은 털에 흰 턱시도 무늬', fur:'#1c1c22', earFur:'#1c1c22', ear:'#6a5560', tux:'#f4f2ee', muzzle:'#f4f2ee', eye:'#e8d15a', whisker:'#fff', bg:'#2c2c3c' }],
+  ['🧶','제니애니닷츠','Jennyanydots','낮에는 잠만 자는 아줌마 고양이. 밤이 되면 쥐와 바퀴벌레에게 탭댄스를 가르쳐요!','','',
+    { label:'호랑이 줄무늬와 표범 점무늬(엘리엇 시 그대로)', fur:'#d9a85c', stripe:'#8a5a22', spots:'#5a3a16', eye:'#a6d46a', bg:'#4a3a24' }],
+  ['🃏','멍고제리 & 럼플티저','Mungojerrie & Rumpleteazer','동네를 휘젓는 장난꾸러기 도둑 고양이 콤비. 둘이 주고받는 노래와 곡예가 볼거리.','','',
+    { label:'주황·검정·흰색 얼룩 고양이 둘', duo:[
+      { fur:'#e7e2da', patch:['#d9762a', '#1d1d1d'], eye:'#9bd16a' },
+      { fur:'#e7e2da', patch:['#1d1d1d', '#d9762a'], eye:'#ffd24a', earFur:'#1d1d1d' } ] }],
+  ['🐾','텀블브루터스 · 제미마 외','Tumblebrutus, Jemima…','무대 곳곳을 누비는 젊은 고양이들. 어린 고양이 제미마는 그리자벨라와 「메모리」 일부를 함께 불러요.','','',
+    { label:'작은 얼룩 아기 고양이', fur:'#efe7dc', patch:['#c8502a', '#26201c'], eye:'#7fb8ff', bg:'#3a2f4a' }]
 ];
-document.getElementById('catGrid').innerHTML = CATS.map(([e, ko, en, d, actor, img]) => {
+document.getElementById('catGrid').innerHTML = CATS.map(([e, ko, en, d, actor, img, look], i) => {
   const m = img && IMG[img];
-  return `<div class="cat"><div class="pic">${m ? `<img src="${m.src}" alt="${ko} 분장 배우" loading="lazy" onerror="this.parentNode.innerHTML='${e}'"><span class="tag">다른 공연의 ${ko}</span>` : e}</div>
-    <div class="body"><h4>${ko}<small>${en}</small></h4><p>${d}</p>${actor ? `<div class="actor">2026 내한: ${actor}</div>` : ''}</div></div>`;
+  const pic = m
+    ? `<img src="${m.src}" alt="${ko} 분장 배우" loading="lazy"><span class="tag">사진 · 다른 공연의 ${ko}</span>`
+    : `${catPic(look, i)}<span class="tag">그림</span>`;
+  return `<div class="cat"><div class="pic">${pic}</div>
+    <div class="body"><h4>${ko}<small>${en}</small></h4><p>${d}</p><p class="look">🎨 ${look.label}</p>${actor ? `<div class="actor">2026 내한: ${actor}</div>` : ''}</div></div>`;
 }).join('');
 
 /* ---------- 넘버 ---------- */
