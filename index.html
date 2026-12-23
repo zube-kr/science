@@ -1872,6 +1872,7 @@ const SKATE_URL = "skate-energy.html";
 const MOON_LANDING_URL = "moon-landing-game.html";
 const SKI_JUMP_URL = "ski-jump-game.html";
 const CLAY_URL = "clay-shooting.html";
+const BASKETBALL_URL = "basketball-game.html";
 
 // ⚠️ seongdan-seongun.html을 GitHub(Pages)에 올린 뒤, 아래 주소를 그 주소로 바꿔주세요.
 const SEONGDAN_SEONGUN_URL = "seongdan-seongun.html";
@@ -2026,6 +2027,12 @@ const topicsData = {
         title: "🎯 클레이 사격 — 바람·중력 챌린지",
         desc: "하늘로 날아가는 클레이(접시)를 산탄총으로 맞히는 3D 사격 게임입니다. 중력에 떨어지고, 공기 저항에 느려지고, 바람에 밀리는 표적을 예측해 앞을 겨냥(리드)해야 해요. 가벼운(60 g)·무거운(150 g) 클레이로 a = F/m을 직접 확인하고, 나무·풍차·새떼·안개·더블 표적까지 5개 스테이션으로 반 전체 랭킹에 도전! 실험실에서는 달·화성 중력과 무게 비교 실험도 할 수 있어요.",
         url: CLAY_URL,
+        ready: true
+      },
+      {
+        title: "🏀 농구 직관 챌린지 — 규칙 배우며 5대5 경기",
+        desc: "프로농구 직관 전에 규칙을 미리 익히는 5대5 농구 게임입니다. 슛 게이지 타이밍으로 2점·3점 슛을 넣고, 슈팅 파울·앤드원·자유투·팀 파울 보너스·U파울·공격자 파울·24초 샷클락(공격 리바운드 14초)·5반칙 퇴장까지 일어날 때마다 심판 판정과 해설이 나와요. 진짜 전광판 보는 법도 배우고, 관전 모드로 AI 경기를 지켜볼 수도 있어요. 우리 팀 득점 × 난이도로 명예의 전당에 도전!",
+        url: BASKETBALL_URL,
         ready: true
       }
     ]
@@ -3391,6 +3398,8 @@ const ARCADE_BOARDS = [
     norm:r => ({ score:Number(r.score), x:arcNum(r.distance) }), cmp:arcScoreDesc, main:e => `${Number(e.score).toFixed(1)}점`, sub:e => e.x === null ? "" : `최고 ${Number(e.x).toFixed(1)}m` },
   { id:"clay",   url:CLAY_URL,             icon:"🎯", name:"클레이 사격",          tag:"", colors:["#fdba74","#ea580c"], sheet:"클레이사격_랭킹",
     norm:r => ({ score:Number(r.score), x:arcNum(r.hits) }), cmp:arcScoreDesc, main:e => `${e.score}점`, sub:e => e.x === null ? "" : `${e.x}/28 명중` },
+  { id:"bball",  url:BASKETBALL_URL,       icon:"🏀", name:"농구 직관 챌린지",      tag:"", colors:["#fb923c","#9a3412"], sheet:"농구_랭킹",
+    norm:r => ({ score:Number(r.score), x:r.stage ? String(r.stage) : "" }), cmp:arcScoreDesc, main:e => `${e.score}점`, sub:e => e.x || "" },
 ];
 const ARCADE_FREE = [
   { url:DALMUTI_URL,   icon:"🃏", name:"달무티 게임",         desc:"방 코드로 친구들과 함께 즐기는 4인 실시간 카드 게임", colors:["#f59e0b","#b45309"] },
