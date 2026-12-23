@@ -122,10 +122,11 @@
   </div>
   <p class="lead">바다 바로 옆을 달리던 <b>옛 기찻길</b>이 관광 열차와 산책길로 다시 태어난 곳이에요.</p>
   <div class="gal">
-    <figure class="ph w4" data-img="sky"><figcaption>바닷가를 따라 높은 레일 위를 달리는 스카이캡슐. 그 옆 옛 철길로는 해변열차가 달려요.</figcaption></figure>
+    <div id="trainArt"></div>
     <figure class="ph w2" data-img="cheongsapo"><figcaption>청사포 포구. 오늘 해변열차에서 내려 산책하는 곳이에요.</figcaption></figure>
   </div>
   <h3>🛤 유래: 85년 달린 동해남부선 옛 철길</h3>
+  <div class="gal"><figure class="ph w6" data-img="oldstation"><figcaption>2007년의 옛 동해남부선 송정역. 기차가 바닷가 철길을 달리던 시절의 역으로, 지금도 역 건물이 남아 있어요.</figcaption></figure></div>
   <p>이 철길은 일제강점기인 <b>1935년</b>에 놓인 <b>동해남부선</b>의 일부예요. 부산과 울산·포항을 잇는 기차가 해운대 바닷가 절벽 바로 위를 오갔지요. 그런데 철도를 두 줄(복선)로 바꾸면서 <b>2013년 12월</b>, 기찻길이 산속 터널로 옮겨 가고 바닷가 옛 철길은 <b>폐선</b>이 되었어요.</p>
   <p>버려질 뻔한 철길을 국가철도공단과 부산시가 함께 살려 냈어요. 미포에서 송정까지 <b>4.8km</b> 옛 철길에 바다를 바라보는 <b>해변열차</b>, 높은 곳을 달리는 <b>스카이캡슐</b>, 그리고 걸을 수 있는 <b>산책로</b>를 만들어 <b>2020년 10월</b>에 문을 열었어요.</p>
   <h3>🚉 오늘 타는 길 (송정 → 미포)</h3>
@@ -244,7 +245,7 @@
 
 <section>
   <h2 style="font-size:20px">사진 출처</h2>
-  <p class="src">이 페이지의 사진은 모두 위키미디어 공용(Wikimedia Commons)에서 자유 이용이 허락된 사진이에요(지은이와 라이선스 표시).</p>
+  <p class="src">이 페이지의 사진은 모두 위키미디어 공용(Wikimedia Commons)에서 자유 이용이 허락된 사진이에요(지은이와 라이선스 표시). 해변열차는 자유 이용 사진이 없어 직접 그린 그림이에요.</p>
   <ul class="src" id="credits"></ul>
   <h2 style="font-size:20px">참고한 자료</h2>
   <ul class="src">
@@ -271,13 +272,13 @@ window.BUSAN_IMG = {
   "license": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Haeundae_District_and_Beach.jpg"
  },
- "sky": {
-  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Sky_Capsule_train_at_Haeundae_Blueline_Park%2C_Busan.jpg/1280px-Sky_Capsule_train_at_Haeundae_Blueline_Park%2C_Busan.jpg",
-  "alt": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Sky_Capsule_train_at_Haeundae_Blueline_Park%2C_Busan.jpg",
-  "title": "Sky Capsule train at Haeundae Blueline Park, Busan",
-  "artist": "VN.NguyenDucDuy",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Sky_Capsule_train_at_Haeundae_Blueline_Park%2C_Busan.jpg"
+ "oldstation": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Korail_Donghae_nambu_Line_Songjeong_Station.jpg/1280px-Korail_Donghae_nambu_Line_Songjeong_Station.jpg",
+  "alt": "https://upload.wikimedia.org/wikipedia/commons/9/94/Korail_Donghae_nambu_Line_Songjeong_Station.jpg",
+  "title": "Korail Donghae nambu Line Songjeong Station",
+  "artist": "G43",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Korail_Donghae_nambu_Line_Songjeong_Station.jpg"
  },
  "cheongsapo": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Cheongsapo.jpg/1280px-Cheongsapo.jpg",
@@ -376,6 +377,27 @@ window.BUSAN_IMG = {
   "page": "https://commons.wikimedia.org/wiki/File:VOC_aandeel_9_september_1606.jpg"
  }
 };
+document.getElementById('trainArt').outerHTML = `<figure class="ph w4" style="background:#9fd6f5"><svg viewBox="0 0 640 480" role="img" aria-label="바닷가 옛 철길을 달리는 해변열차 그림" style="display:block;width:100%;height:100%" preserveAspectRatio="xMidYMid slice">
+      <defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5db7ee"/><stop offset="1" stop-color="#cdeeff"/></linearGradient>
+        <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f86c9"/><stop offset="1" stop-color="#0a4d82"/></linearGradient></defs>
+      <rect width="640" height="480" fill="url(#skyG)"/>
+      <circle cx="540" cy="80" r="38" fill="#ffe07a"/><circle cx="540" cy="80" r="60" fill="#ffe07a" opacity=".25"/>
+      <path d="M0 150 Q90 120 170 140 T330 130" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".7"/>
+      <rect y="200" width="640" height="280" fill="url(#seaG)"/>
+      <g stroke="#cfeaff" stroke-width="3" opacity=".6" fill="none"><path d="M40 240 q20 -8 40 0"/><path d="M160 228 q20 -8 40 0"/><path d="M420 236 q20 -8 40 0"/><path d="M540 250 q20 -8 40 0"/></g>
+      <rect x="568" y="160" width="14" height="40" fill="#e2553b"/><path d="M564 160 L575 140 L586 160Z" fill="#e2553b"/><rect x="600" y="160" width="14" height="40" fill="#fff"/><path d="M596 160 L607 140 L618 160Z" fill="#fff"/>
+      <path d="M0 300 Q160 280 320 296 T640 290 V480 H0Z" fill="#7d6a55"/>
+      <path d="M0 318 Q160 300 320 314 T640 308 V480 H0Z" fill="#5f8f4e"/>
+      <rect x="0" y="380" width="640" height="10" fill="#6b5844"/>
+      <g fill="#4a3a2c">${[...Array(32)].map((_, i) => `<rect x="${i * 20 + 4}" y="388" width="12" height="8"/>`).join('')}</g>
+      <rect x="0" y="378" width="640" height="4" fill="#9aa4ad"/>
+      ${[0, 1, 2].map(i => { const x = 70 + i * 172; return `<g transform="translate(${x} 0)">
+        <rect x="0" y="292" width="164" height="84" rx="16" fill="${['#e2553b', '#f1a823', '#1fa58a'][i]}"/>
+        <rect x="0" y="350" width="164" height="26" rx="6" fill="#fff" opacity=".9"/>
+        ${[0, 1, 2].map(j => `<rect x="${12 + j * 50}" y="304" width="42" height="40" rx="6" fill="#d8f1ff" stroke="#fff" stroke-width="3"/><circle cx="${33 + j * 50}" cy="326" r="7" fill="#7a5a3a"/>`).join('')}
+        <circle cx="34" cy="380" r="10" fill="#333"/><circle cx="130" cy="380" r="10" fill="#333"/></g>`; }).join('')}
+      <rect x="234" y="320" width="8" height="30" fill="#555"/><rect x="406" y="320" width="8" height="30" fill="#555"/>
+    </svg><figcaption>해변열차 그림. 바닷가 옛 철길 위를 달리고, 좌석이 바다 쪽을 보고 있어요. (자유 이용 사진이 없어 그림으로 대신했어요. 실제 열차의 색과 모양은 조금 달라요.)</figcaption></figure>`;
 (function(){
   const IMG = window.BUSAN_IMG;
   const load = (m, ok, fail) => { const im = new Image(); im.onload = () => ok(im.src); im.onerror = () => { if(im.src !== m.alt){ im.src = m.alt; } else fail(); }; im.src = m.src; };
