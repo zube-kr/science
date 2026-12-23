@@ -68,10 +68,13 @@
   .ph.w2{ grid-column:span 2; } .ph.w4{ grid-column:span 4; } .ph.w6{ grid-column:span 6; aspect-ratio:21/9; }
   .ph img{ display:block; width:100%; height:100%; object-fit:cover; }
   .ph figcaption{ position:absolute; left:0; right:0; bottom:0; padding:24px 12px 8px; font-size:12.5px; color:#fff; background:linear-gradient(180deg,transparent,rgba(0,0,0,.72)); line-height:1.45; }
+  .bowl{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin:12px 0; align-items:stretch; }
+  .bowl .ph{ grid-column:auto; aspect-ratio:auto; min-height:320px; } .bowl .find{ background:#fff8e6; border:1px solid #f6dca0; border-radius:14px; padding:12px 14px; font-size:14.5px; }
+  .bowl .find b{ color:#a2600a; } .bowl ul{ margin:6px 0 0; padding-left:2px; list-style:none; } .bowl li{ margin-bottom:4px; }
   header .bg{ position:absolute; inset:0; background-size:cover; background-position:center 60%; opacity:0; transition:opacity .6s; }
   header .bg.on{ opacity:1; }
   header .bg::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(10,77,130,.35),rgba(10,77,130,.75)); }
-  @media (max-width:600px){ .gal{ grid-template-columns:1fr 1fr; } .ph, .ph.w2, .ph.w4{ grid-column:span 2; } .ph.w6{ aspect-ratio:4/3; } section{ padding:20px 14px; } .sec-h svg{ width:58px; height:58px; } .compare{ grid-template-columns:1fr; } table.sch td.t{ width:96px; } .sun{ width:56px; height:56px; } }
+  @media (max-width:600px){ .bowl{ grid-template-columns:1fr; } .bowl .ph{ aspect-ratio:1/1.1; min-height:0; } .gal{ grid-template-columns:1fr 1fr; } .ph, .ph.w2, .ph.w4{ grid-column:span 2; } .ph.w6{ aspect-ratio:4/3; } section{ padding:20px 14px; } .sec-h svg{ width:58px; height:58px; } .compare{ grid-template-columns:1fr; } table.sch td.t{ width:96px; } .sun{ width:56px; height:56px; } }
   @media print{ nav{ display:none; } header{ background:#1f86c9; -webkit-print-color-adjust:exact; print-color-adjust:exact; } section{ page-break-inside:avoid; } }
 </style>
 </head>
@@ -152,11 +155,20 @@
     <div><div class="tm">11:00~12:00 · 점심 · 구포촌국수 미포점</div><h2>구포국수: 중면과 멸치 육수</h2></div>
   </div>
   <p class="lead">오늘 점심 국수 한 그릇에도 부산의 역사가 들어 있어요. '구포국수'는 부산 미래유산으로 선정된 부산의 향토 음식이에요.</p>
-  <div class="gal">
-    <figure class="ph w4" data-img="noodle1"><figcaption>멸치 육수에 국수와 채소를 얹은 국수 한 그릇</figcaption></figure>
-    <figure class="ph w2" data-img="noodle2"><figcaption>달걀지단을 올린 잔치국수</figcaption></figure>
+  <div class="bowl">
+    <figure class="ph"><img src="busan-preview/gupo-chon-guksu.jpg" alt="구포촌국수의 국수 한 그릇과 깍두기, 주전자" loading="lazy"><figcaption>구포촌국수의 국수 한 상</figcaption></figure>
+    <div class="find"><b>🔍 사진 속에서 찾아보기</b>
+      <ul>
+        <li>🍜 <b>국수</b>: 하얗고 매끈한 면 위에 고명을 얹어 나와요.</li>
+        <li>🟡 <b>단무지 채</b>: 노란 단무지를 가늘게 썰었어요. 새콤달콤한 맛.</li>
+        <li>⚫ <b>김가루</b>와 <b>깨</b>: 고소한 맛과 향을 더해요.</li>
+        <li>🟢 <b>부추</b>: 초록색 채소. 색과 향을 더해요.</li>
+        <li>🔴 <b>양념장</b>: 간장·고춧가루·파 등을 섞은 양념. 섞으면 간이 맞춰져요.</li>
+        <li>🫖 <b>주전자</b>: 국수에 곁들이는 따뜻한 국물이 담겨 나와요.</li>
+        <li>🥢 <b>깍두기</b>: 무를 깍둑 썰어 담근 김치. 국수와 함께 먹어요.</li>
+      </ul>
+    </div>
   </div>
-  <p class="src" style="margin-top:-4px">※ 오늘 가는 가게의 사진이 아니라, 같은 멸치 육수 국수를 보여 주는 사진이에요.</p>
   <h3>🌾 유래: 낙동강 나루 '구포'의 국수</h3>
   <p><b>구포</b>(부산 북구)는 조선 시대부터 <b>낙동강의 큰 나루</b>여서 곡식이 모이는 곳이었어요. 1905년 경부선 구포역이 생기며 밀이 들어왔고, 일제강점기에 <b>제분 공장</b>이 들어서면서 국수 공장도 생겨났어요. 한국전쟁 때 부산으로 몰려든 <b>피란민</b>들이 값싸고 배부른 국수로 끼니를 이었고, 1980년대까지 구포에는 국수 공장이 수십 곳이나 있었어요. '구포국수'라는 이름 자체가 하나의 상표처럼 쓰였지요.</p>
   <p>구포국수는 <b>바닷바람에 말린 국수</b>로 유명해요. 낙동강 하굿둑이 생기기 전에는 구포까지 바닷물이 드나들어 <b>소금기 머금은 바람</b>이 불었고, 마당과 옥상 건조대에 국수를 널어 햇볕과 바람에 며칠씩 말렸어요. 그래서 면이 쫄깃하고 간간하다고 전해져요.</p>
@@ -168,7 +180,6 @@
   </div>
   <p style="margin-top:10px">중면은 소면보다 굵어서 뜨거운 국물에 오래 있어도 덜 붇고, 후루룩 씹히는 맛이 좋아요. 그 위에 <b>멸치로 우린 맑은 육수</b>를 붓고 부추, 단무지, 김 같은 간단한 고명을 얹는 것이 부산식 국수의 모습이에요.</p>
   <div class="sci"><b>🔬 과학 쏙 — 멸치 육수는 왜 감칠맛이 날까?</b> · 멸치에는 <b>이노신산</b>이라는 감칠맛 성분이 많아요. 여기에 다시마의 <b>글루탐산</b>이 만나면 감칠맛이 몇 배로 강해지는데, 이것을 <b>맛의 상승 작용</b>이라고 해요. 부산 기장은 멸치가 많이 잡히기로 유명한 곳이라 멸치 육수가 부산 국수의 기본이 되었어요.</div>
-  <div class="gal"><figure class="ph w6" data-img="noodle3"><figcaption>국수 위에 얹는 고명(김·채소·양념)도 살펴보세요</figcaption></figure></div>
   <div class="look"><b>🔍 먹으면서 보세요</b> — 국물 색이 맑은지 진한지, 면이 얼마나 굵은지 소면과 비교해 보세요. 국물에서 어떤 맛(짠맛·감칠맛·단맛)이 나나요?</div>
 </section>
 
@@ -245,7 +256,7 @@
 
 <section>
   <h2 style="font-size:20px">사진 출처</h2>
-  <p class="src">이 페이지의 사진은 모두 위키미디어 공용(Wikimedia Commons)에서 자유 이용이 허락된 사진이에요(지은이와 라이선스 표시).</p>
+  <p class="src">구포촌국수 사진을 뺀 나머지 사진은 위키미디어 공용(Wikimedia Commons)에서 자유 이용이 허락된 사진이에요(지은이와 라이선스 표시).</p>
   <ul class="src" id="credits"></ul>
   <h2 style="font-size:20px">참고한 자료</h2>
   <ul class="src">
@@ -343,30 +354,6 @@ window.BUSAN_IMG = {
   "artist": "Mobius6",
   "license": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Gwangan_Bridge_20200522_001.jpg"
- },
- "noodle1": {
-  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Korean_noodles-Janchi_guksu-01.jpg/1280px-Korean_noodles-Janchi_guksu-01.jpg",
-  "alt": "https://upload.wikimedia.org/wikipedia/commons/8/81/Korean_noodles-Janchi_guksu-01.jpg",
-  "title": "Korean noodles-Janchi guksu-01",
-  "artist": "egg (Hong, Yun Seon)",
-  "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Korean_noodles-Janchi_guksu-01.jpg"
- },
- "noodle2": {
-  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Janchi_guksu_%28noodle_soup%29.jpg/1280px-Janchi_guksu_%28noodle_soup%29.jpg",
-  "alt": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Janchi_guksu_%28noodle_soup%29.jpg",
-  "title": "Janchi guksu (noodle soup)",
-  "artist": "daecheonnet",
-  "license": "CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Janchi_guksu_%28noodle_soup%29.jpg"
- },
- "noodle3": {
-  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Janchi-guksu_2.jpg/1280px-Janchi-guksu_2.jpg",
-  "alt": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Janchi-guksu_2.jpg",
-  "title": "Janchi-guksu 2",
-  "artist": "Chloe Lim",
-  "license": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Janchi-guksu_2.jpg"
  },
  "jeonpo": {
   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/View_of_Busan_from_Jeonpo_Samgeori_bus_stop.jpg/1280px-View_of_Busan_from_Jeonpo_Samgeori_bus_stop.jpg",
