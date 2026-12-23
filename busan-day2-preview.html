@@ -63,12 +63,21 @@
   .quiz button.right{ background:var(--mint); border-color:var(--mint); color:#fff; } .quiz button.wrong{ background:var(--red); border-color:var(--red); color:#fff; }
   .quiz .ex{ display:none; margin-top:6px; font-size:13.5px; color:var(--soft); } .quiz .ex.show{ display:block; }
   .src{ font-size:12px; color:var(--soft); } .src a{ color:var(--sea); }
-  @media (max-width:600px){ section{ padding:20px 14px; } .sec-h svg{ width:58px; height:58px; } .compare{ grid-template-columns:1fr; } table.sch td.t{ width:96px; } .sun{ width:56px; height:56px; } }
+  .gal{ display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin:12px 0; }
+  .ph{ position:relative; margin:0; border-radius:14px; overflow:hidden; background:#cfe3f2; aspect-ratio:4/3; grid-column:span 3; }
+  .ph.w2{ grid-column:span 2; } .ph.w4{ grid-column:span 4; } .ph.w6{ grid-column:span 6; aspect-ratio:21/9; }
+  .ph img{ display:block; width:100%; height:100%; object-fit:cover; }
+  .ph figcaption{ position:absolute; left:0; right:0; bottom:0; padding:24px 12px 8px; font-size:12.5px; color:#fff; background:linear-gradient(180deg,transparent,rgba(0,0,0,.72)); line-height:1.45; }
+  header .bg{ position:absolute; inset:0; background-size:cover; background-position:center 60%; opacity:0; transition:opacity .6s; }
+  header .bg.on{ opacity:1; }
+  header .bg::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(10,77,130,.35),rgba(10,77,130,.75)); }
+  @media (max-width:600px){ .gal{ grid-template-columns:1fr 1fr; } .ph, .ph.w2, .ph.w4{ grid-column:span 2; } .ph.w6{ aspect-ratio:4/3; } section{ padding:20px 14px; } .sec-h svg{ width:58px; height:58px; } .compare{ grid-template-columns:1fr; } table.sch td.t{ width:96px; } .sun{ width:56px; height:56px; } }
   @media print{ nav{ display:none; } header{ background:#1f86c9; -webkit-print-color-adjust:exact; print-color-adjust:exact; } section{ page-break-inside:avoid; } }
 </style>
 </head>
 <body>
 <header>
+  <div class="bg" id="heroBg"></div>
   <div class="sun"></div>
   <div class="in">
     <span class="eb">2026 진로연계 문화·예술 현장체험학습 · 2일차 12. 24.(목)</span>
@@ -112,6 +121,10 @@
     <div><div class="tm">10:00~11:00 · 송정 → 미포</div><h2>해운대 블루라인파크 해변열차</h2></div>
   </div>
   <p class="lead">바다 바로 옆을 달리던 <b>옛 기찻길</b>이 관광 열차와 산책길로 다시 태어난 곳이에요.</p>
+  <div class="gal">
+    <figure class="ph w4" data-img="sky"><figcaption>바닷가를 따라 높은 레일 위를 달리는 스카이캡슐. 그 옆 옛 철길로는 해변열차가 달려요.</figcaption></figure>
+    <figure class="ph w2" data-img="cheongsapo"><figcaption>청사포 포구. 오늘 해변열차에서 내려 산책하는 곳이에요.</figcaption></figure>
+  </div>
   <h3>🛤 유래: 85년 달린 동해남부선 옛 철길</h3>
   <p>이 철길은 일제강점기인 <b>1935년</b>에 놓인 <b>동해남부선</b>의 일부예요. 부산과 울산·포항을 잇는 기차가 해운대 바닷가 절벽 바로 위를 오갔지요. 그런데 철도를 두 줄(복선)로 바꾸면서 <b>2013년 12월</b>, 기찻길이 산속 터널로 옮겨 가고 바닷가 옛 철길은 <b>폐선</b>이 되었어요.</p>
   <p>버려질 뻔한 철길을 국가철도공단과 부산시가 함께 살려 냈어요. 미포에서 송정까지 <b>4.8km</b> 옛 철길에 바다를 바라보는 <b>해변열차</b>, 높은 곳을 달리는 <b>스카이캡슐</b>, 그리고 걸을 수 있는 <b>산책로</b>를 만들어 <b>2020년 10월</b>에 문을 열었어요.</p>
@@ -138,6 +151,11 @@
     <div><div class="tm">11:00~12:00 · 점심 · 구포촌국수 미포점</div><h2>구포국수: 중면과 멸치 육수</h2></div>
   </div>
   <p class="lead">오늘 점심 국수 한 그릇에도 부산의 역사가 들어 있어요. '구포국수'는 부산 미래유산으로 선정된 부산의 향토 음식이에요.</p>
+  <div class="gal">
+    <figure class="ph w4" data-img="noodle1"><figcaption>멸치 육수에 국수와 채소를 얹은 국수 한 그릇</figcaption></figure>
+    <figure class="ph w2" data-img="noodle2"><figcaption>달걀지단을 올린 잔치국수</figcaption></figure>
+  </div>
+  <p class="src" style="margin-top:-4px">※ 오늘 가는 가게의 사진이 아니라, 같은 멸치 육수 국수를 보여 주는 사진이에요.</p>
   <h3>🌾 유래: 낙동강 나루 '구포'의 국수</h3>
   <p><b>구포</b>(부산 북구)는 조선 시대부터 <b>낙동강의 큰 나루</b>여서 곡식이 모이는 곳이었어요. 1905년 경부선 구포역이 생기며 밀이 들어왔고, 일제강점기에 <b>제분 공장</b>이 들어서면서 국수 공장도 생겨났어요. 한국전쟁 때 부산으로 몰려든 <b>피란민</b>들이 값싸고 배부른 국수로 끼니를 이었고, 1980년대까지 구포에는 국수 공장이 수십 곳이나 있었어요. '구포국수'라는 이름 자체가 하나의 상표처럼 쓰였지요.</p>
   <p>구포국수는 <b>바닷바람에 말린 국수</b>로 유명해요. 낙동강 하굿둑이 생기기 전에는 구포까지 바닷물이 드나들어 <b>소금기 머금은 바람</b>이 불었고, 마당과 옥상 건조대에 국수를 널어 햇볕과 바람에 며칠씩 말렸어요. 그래서 면이 쫄깃하고 간간하다고 전해져요.</p>
@@ -149,6 +167,7 @@
   </div>
   <p style="margin-top:10px">중면은 소면보다 굵어서 뜨거운 국물에 오래 있어도 덜 붇고, 후루룩 씹히는 맛이 좋아요. 그 위에 <b>멸치로 우린 맑은 육수</b>를 붓고 부추, 단무지, 김 같은 간단한 고명을 얹는 것이 부산식 국수의 모습이에요.</p>
   <div class="sci"><b>🔬 과학 쏙 — 멸치 육수는 왜 감칠맛이 날까?</b> · 멸치에는 <b>이노신산</b>이라는 감칠맛 성분이 많아요. 여기에 다시마의 <b>글루탐산</b>이 만나면 감칠맛이 몇 배로 강해지는데, 이것을 <b>맛의 상승 작용</b>이라고 해요. 부산 기장은 멸치가 많이 잡히기로 유명한 곳이라 멸치 육수가 부산 국수의 기본이 되었어요.</div>
+  <div class="gal"><figure class="ph w6" data-img="noodle3"><figcaption>국수 위에 얹는 고명(김·채소·양념)도 살펴보세요</figcaption></figure></div>
   <div class="look"><b>🔍 먹으면서 보세요</b> — 국물 색이 맑은지 진한지, 면이 얼마나 굵은지 소면과 비교해 보세요. 국물에서 어떤 맛(짠맛·감칠맛·단맛)이 나나요?</div>
 </section>
 
@@ -158,6 +177,10 @@
     <div><div class="tm">12:00~13:00 · 해운대 달맞이길</div><h2>부산 엑스더스카이 (BUSAN X the SKY)</h2></div>
   </div>
   <p class="lead">해운대 해변 바로 앞에 선 초고층 건물 <b>엘시티(LCT) 랜드마크 타워</b> 꼭대기의 전망대예요.</p>
+  <div class="gal">
+    <figure class="ph w4" data-img="lct"><figcaption>동백섬에서 본 엘시티. 가장 높은 건물 꼭대기(98~100층)가 전망대예요.</figcaption></figure>
+    <figure class="ph w2" data-img="lctbeach"><figcaption>해운대 해수욕장 바로 앞에 선 엘시티</figcaption></figure>
+  </div>
   <div class="facts">
     <div class="fact"><b>건물 높이</b><span>411.6m</span><small>지상 101층 · 국내 2번째로 높은 건물</small></div>
     <div class="fact"><b>전망대 위치</b><span>98~100층</span><small>국내 2번째로 높은 전망대</small></div>
@@ -177,6 +200,13 @@
   <p>· <b>100층 '쇼킹 브릿지'</b>: 바닥이 투명한 유리로 된 길이에요. 발아래로 400m 가까운 허공이 보여요. 무서우면 가장자리로 천천히!<br>
      · <b>99층</b>: 바다를 내려다보는 카페가 있어 '세계에서 가장 높은 곳의 스타벅스'로 알려졌어요.<br>
      · 해운대 해수욕장, 동백섬, <b>광안대교</b>, 마린시티를 찾아보세요. 오전에 탄 <b>블루라인파크 철길</b>과 <b>미포·청사포</b>도 내려다보여요!</p>
+  <h3>🗺 전망대에서 찾아볼 풍경</h3>
+  <div class="gal">
+    <figure class="ph w3" data-img="beach2020"><figcaption>해운대 해수욕장(2020)</figcaption></figure>
+    <figure class="ph w3" data-img="gwangan"><figcaption>바다 위를 가로지르는 광안대교</figcaption></figure>
+    <figure class="ph w3" data-img="beach2018"><figcaption>해운대 해수욕장(2018)</figcaption></figure>
+    <figure class="ph w3" data-img="night"><figcaption>밤의 해운대 해변</figcaption></figure>
+  </div>
   <div class="sci"><b>🔬 과학 쏙 — 귀가 먹먹해지는 이유</b> · 높이 올라갈수록 공기가 누르는 힘(<b>기압</b>)이 낮아져요. 엘리베이터가 빠르게 올라가면 귀 안쪽과 바깥의 기압 차이 때문에 고막이 밀려 귀가 먹먹해져요. 침을 삼키거나 하품을 하면 귀 안의 관이 열려 압력이 맞춰져요. 높은 곳에서 멀리 보이는 것은 지구가 둥글어 <b>높을수록 보이는 수평선이 멀어지기</b> 때문이에요.</div>
   <div class="look"><b>🔍 이렇게 보세요</b> — 바닷가를 따라 건물들이 어떻게 늘어서 있는지, 산과 바다 사이 좁은 땅에 도시가 어떻게 자리 잡았는지 살펴보세요. 부산은 산이 많아 도시가 바닷가와 산비탈을 따라 길게 발달했어요.</div>
 </section>
@@ -188,6 +218,7 @@
   </div>
   <p class="lead">부산이 <b>금융 도시</b>라는 것, 알고 있었나요? 우리나라 주식 시장을 운영하는 <b>한국거래소의 본사</b>가 바로 부산에 있어요.</p>
   <h3>🏢 부산국제금융센터 (BIFC)</h3>
+  <div class="gal"><figure class="ph w6" data-img="jeonpo"><figcaption>전포 삼거리에서 바라본 부산 도심. 문현금융단지 쪽 풍경이에요.</figcaption></figure></div>
   <div class="facts">
     <div class="fact"><b>높이</b><span>289m</span><small>지상 63층 · 지하 4층</small></div>
     <div class="fact"><b>문을 연 해</b><span>2014년</span><small>2013년 완공, 2014년 개장</small></div>
@@ -197,6 +228,7 @@
   <h3>🏛 증권박물관 (부산)</h3>
   <p><b>한국예탁결제원</b>이 BIFC에 세워 <b>2019년 12월</b> 문을 연 박물관이에요. 예탁결제원은 2004년 경기도 일산에 <b>세계에서 두 번째로</b> 증권박물관을 열었는데, 부산 증권박물관은 그보다 약 <b>3배 큰 규모</b>이고 <b>9,000여 점</b>의 자료를 가지고 있어요.</p>
   <p>'<b>증권</b>'은 주식이나 채권처럼 <b>재산에 대한 권리를 적은 종이(증서)</b>예요. 주식의 역사는 세계 최초의 주식회사로 꼽히는 <b>네덜란드 동인도회사(1602)</b>에서 시작돼요. 박물관에서는 옛 증권 실물과 함께, 종이 증권이 오늘날 전자 증권으로 바뀌기까지 <b>증권의 탄생과 변화</b>를 살펴볼 수 있어요. 오늘은 <b>단체 해설과 금융 교육</b>을 함께 들어요.</p>
+  <div class="gal"><figure class="ph w6" data-img="voc" style="aspect-ratio:16/9;background:#f4ecd8"><figcaption>1606년 9월 9일 네덜란드 동인도회사(VOC)가 발행한 주식 증서. 지금까지 알려진 가장 오래된 주식 증서 가운데 하나예요.</figcaption></figure></div>
   <div class="sci"><b>💡 미리 알고 가면 좋은 말</b>
     <br>· <b>주식</b>: 회사의 주인이 될 수 있는 권리를 잘게 나눈 것. 주식을 가진 사람을 <b>주주</b>라고 해요.
     <br>· <b>채권</b>: 나라나 회사가 돈을 빌리면서 "언제까지 이자를 붙여 갚겠다"고 써 준 증서예요.
@@ -211,6 +243,9 @@
 </section>
 
 <section>
+  <h2 style="font-size:20px">사진 출처</h2>
+  <p class="src">이 페이지의 사진은 모두 위키미디어 공용(Wikimedia Commons)에서 자유 이용이 허락된 사진이에요(지은이와 라이선스 표시).</p>
+  <ul class="src" id="credits"></ul>
   <h2 style="font-size:20px">참고한 자료</h2>
   <ul class="src">
     <li><a href="https://www.etoday.co.kr/news/view/1947570" target="_blank" rel="noopener">이투데이 — '해운대 블루라인 파크' 개통, 옛 철길 해안관광벨트로</a></li>
@@ -225,6 +260,138 @@
 </section>
 
 </main>
+<script>
+/* 사진: 위키미디어 공용의 자유 이용 사진 */
+window.BUSAN_IMG = {
+ "hero": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Haeundae_District_and_Beach.jpg/1280px-Haeundae_District_and_Beach.jpg",
+  "alt": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Haeundae_District_and_Beach.jpg",
+  "title": "Haeundae District and Beach",
+  "artist": "Masterhatch",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeundae_District_and_Beach.jpg"
+ },
+ "sky": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Sky_Capsule_train_at_Haeundae_Blueline_Park%2C_Busan.jpg/1280px-Sky_Capsule_train_at_Haeundae_Blueline_Park%2C_Busan.jpg",
+  "alt": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Sky_Capsule_train_at_Haeundae_Blueline_Park%2C_Busan.jpg",
+  "title": "Sky Capsule train at Haeundae Blueline Park, Busan",
+  "artist": "VN.NguyenDucDuy",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sky_Capsule_train_at_Haeundae_Blueline_Park%2C_Busan.jpg"
+ },
+ "cheongsapo": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Cheongsapo.jpg/1280px-Cheongsapo.jpg",
+  "alt": "https://upload.wikimedia.org/wikipedia/commons/6/68/Cheongsapo.jpg",
+  "title": "Cheongsapo",
+  "artist": "Andrewssi2",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cheongsapo.jpg"
+ },
+ "beach2018": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Haeundae_Beach_in_2018_%281%29.jpg/1280px-Haeundae_Beach_in_2018_%281%29.jpg",
+  "alt": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Haeundae_Beach_in_2018_%281%29.jpg",
+  "title": "Haeundae Beach in 2018 (1)",
+  "artist": "Christophe95",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeundae_Beach_in_2018_%281%29.jpg"
+ },
+ "beach2020": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Haeundae_Beach_20200522_005.jpg/1280px-Haeundae_Beach_20200522_005.jpg",
+  "alt": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Haeundae_Beach_20200522_005.jpg",
+  "title": "Haeundae Beach 20200522 005",
+  "artist": "Mobius6",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeundae_Beach_20200522_005.jpg"
+ },
+ "lct": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/LCT_From_Dongbaek_Island_2020.01.04.jpg/1280px-LCT_From_Dongbaek_Island_2020.01.04.jpg",
+  "alt": "https://upload.wikimedia.org/wikipedia/commons/9/99/LCT_From_Dongbaek_Island_2020.01.04.jpg",
+  "title": "LCT From Dongbaek Island 2020.01.04",
+  "artist": "생각하는 나무",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:LCT_From_Dongbaek_Island_2020.01.04.jpg"
+ },
+ "lctbeach": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Haeundae_Beach_and_Haeundae_LCT_The_Sharp.jpg/1280px-Haeundae_Beach_and_Haeundae_LCT_The_Sharp.jpg",
+  "alt": "https://upload.wikimedia.org/wikipedia/commons/5/51/Haeundae_Beach_and_Haeundae_LCT_The_Sharp.jpg",
+  "title": "Haeundae Beach and Haeundae LCT The Sharp",
+  "artist": "A Fun Couple",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeundae_Beach_and_Haeundae_LCT_The_Sharp.jpg"
+ },
+ "night": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Haeundae_Beach_Night_View.jpg/1280px-Haeundae_Beach_Night_View.jpg",
+  "alt": "https://upload.wikimedia.org/wikipedia/commons/1/14/Haeundae_Beach_Night_View.jpg",
+  "title": "Haeundae Beach Night View",
+  "artist": "Weli'mi'nakwan",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Haeundae_Beach_Night_View.jpg"
+ },
+ "gwangan": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Gwangan_Bridge_20200522_001.jpg/1280px-Gwangan_Bridge_20200522_001.jpg",
+  "alt": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Gwangan_Bridge_20200522_001.jpg",
+  "title": "Gwangan Bridge 20200522 001",
+  "artist": "Mobius6",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Gwangan_Bridge_20200522_001.jpg"
+ },
+ "noodle1": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Korean_noodles-Janchi_guksu-01.jpg/1280px-Korean_noodles-Janchi_guksu-01.jpg",
+  "alt": "https://upload.wikimedia.org/wikipedia/commons/8/81/Korean_noodles-Janchi_guksu-01.jpg",
+  "title": "Korean noodles-Janchi guksu-01",
+  "artist": "egg (Hong, Yun Seon)",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean_noodles-Janchi_guksu-01.jpg"
+ },
+ "noodle2": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Janchi_guksu_%28noodle_soup%29.jpg/1280px-Janchi_guksu_%28noodle_soup%29.jpg",
+  "alt": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Janchi_guksu_%28noodle_soup%29.jpg",
+  "title": "Janchi guksu (noodle soup)",
+  "artist": "daecheonnet",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Janchi_guksu_%28noodle_soup%29.jpg"
+ },
+ "noodle3": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Janchi-guksu_2.jpg/1280px-Janchi-guksu_2.jpg",
+  "alt": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Janchi-guksu_2.jpg",
+  "title": "Janchi-guksu 2",
+  "artist": "Chloe Lim",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Janchi-guksu_2.jpg"
+ },
+ "jeonpo": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/View_of_Busan_from_Jeonpo_Samgeori_bus_stop.jpg/1280px-View_of_Busan_from_Jeonpo_Samgeori_bus_stop.jpg",
+  "alt": "https://upload.wikimedia.org/wikipedia/commons/9/9b/View_of_Busan_from_Jeonpo_Samgeori_bus_stop.jpg",
+  "title": "View of Busan from Jeonpo Samgeori bus stop",
+  "artist": "Christian Bolz",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:View_of_Busan_from_Jeonpo_Samgeori_bus_stop.jpg"
+ },
+ "voc": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/VOC_aandeel_9_september_1606.jpg/1280px-VOC_aandeel_9_september_1606.jpg",
+  "alt": "https://upload.wikimedia.org/wikipedia/commons/e/ed/VOC_aandeel_9_september_1606.jpg",
+  "title": "VOC aandeel 9 september 1606",
+  "artist": "VOC (1606)",
+  "license": "퍼블릭 도메인",
+  "page": "https://commons.wikimedia.org/wiki/File:VOC_aandeel_9_september_1606.jpg"
+ }
+};
+(function(){
+  const IMG = window.BUSAN_IMG;
+  const load = (m, ok, fail) => { const im = new Image(); im.onload = () => ok(im.src); im.onerror = () => { if(im.src !== m.alt){ im.src = m.alt; } else fail(); }; im.src = m.src; };
+  document.querySelectorAll('[data-img]').forEach(f => {
+    const m = IMG[f.dataset.img]; if(!m){ f.remove(); return; }
+    const img = document.createElement('img'); img.alt = f.querySelector('figcaption').textContent; img.loading = 'lazy';
+    if(f.dataset.img === 'voc') img.style.objectFit = 'contain';
+    img.src = m.src;
+    img.onerror = () => { if(img.src !== m.alt) img.src = m.alt; else f.remove(); };
+    f.prepend(img);
+  });
+  load(IMG.hero, src => { const b = document.getElementById('heroBg'); b.style.backgroundImage = `url("${src}")`; b.classList.add('on'); }, () => {});
+  document.getElementById('credits').innerHTML = Object.values(IMG).map(m =>
+    `<li>${m.title} — ${m.artist}, <a href="${m.page}" target="_blank" rel="noopener">${m.license}</a></li>`).join('');
+})();
+</script>
 <script>
 const QUIZ = [
   ['블루라인파크 해변열차는 원래 기차가 다니던 옛 철길 위를 달린다.', 'O', '1935년에 놓인 동해남부선 철길이 2013년 폐선된 뒤, 2020년 관광 열차와 산책길로 다시 태어났어요.'],
