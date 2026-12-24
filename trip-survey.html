@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>현장체험학습 돌아보기</title>
+<style>
+body{margin:0;background:#f4f6fb;color:#1f2438;font-family:sans-serif;line-height:1.5}
+main{max-width:480px;margin:0 auto;padding:20px 14px 40px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 8px}p{margin:0 0 10px;color:#5d6478;font-size:14px}
+.box{background:#fff;border:1px solid #dde1ee;border-radius:12px;padding:12px;margin-bottom:10px}
+.box.miss{border:2px solid #c63b2b}
+fieldset{margin:0;padding:0;border:0;min-width:0}legend{font-weight:bold;padding:0;margin-bottom:8px}
+.row{display:flex;gap:6px}.row label{flex:1;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+input[type=radio],input[type=checkbox]{position:absolute;opacity:0}
+span.c{display:block;border:1px solid #cfd4e4;border-radius:9px;padding:9px 8px;font-size:15px;cursor:pointer}
+input:checked+span.c{background:#2b3a6b;border-color:#2b3a6b;color:#fff}
+input:focus-visible+span.c{outline:3px solid #f0a020}
+textarea,select,input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid #cfd4e4;border-radius:9px;background:#fff;color:inherit}
+textarea{height:64px}
+.who{display:flex;gap:8px;margin-bottom:8px}.who label{flex:1;min-width:0;font-size:13px}
+button{width:100%;font:inherit;font-size:18px;font-weight:bold;padding:15px;border:0;border-radius:12px;background:#2b3a6b;color:#fff;margin-top:16px}
+button:disabled{opacity:.5}#msg{text-align:center;font-weight:bold;margin-top:10px;min-height:24px}
+</style></head><body><main>
+<h1>현장체험학습 돌아보기</h1>
+<p>대구·부산 1박 2일, 수고했어요! 솔직한 의견이 내년 체험학습을 만듭니다. 성적과는 상관없어요.</p>
+<form id="f" novalidate>
+<div class="box" id="whoBox"><div class="who">
+<label>학년<select id="wg" name="wg"><option value="">선택</option><option>1</option><option>2</option><option>3</option></select></label>
+<label>반<input type="text" inputmode="numeric" name="wc" maxlength="2" value="1"></label>
+<label>번호<input type="text" inputmode="numeric" name="wn" maxlength="2"></label></div>
+<input type="text" name="nm" placeholder="이름" maxlength="10"></div>
+<div id="q"></div>
+<button id="send">제출하기</button>
+</form>
+<div id="msg" role="status"></div>
+</main>
+<script>
+// 학년별 워크시트 시트의 '체험학습 만족도' 탭에 쌓입니다 (교사 대시보드에서 확인)
+const SHEETS = {
+  1: "https://script.google.com/macros/s/AKfycbw5vnU4-PzBtzfB4SiJWCI9PMH8DWvBjYdp4NuDylHKhwrKwBR-zx9FlJU6p8-nNAZu/exec",
+  2: "https://script.google.com/macros/s/AKfycbwSwS4qcP-m9l-iTmlXxVM9t3qbay9yeuJ92pKvAMG-kUvxqINIzx3fDG3_Fr6s7gaX/exec",
+  3: "https://script.google.com/macros/s/AKfycbzwRey-af1BoWs7MKBSDzUsB5aM6zMV04YnDZiTCLasXkCFnGG17kZ_KVmnUx-uMxY1ZA/exec"
+};
+const PROGRAMS=['원목 목공방 체험','호텔견학·직업체험','간송미술관 겸재 정선','조각공원 산책','뮤지컬 캣츠','해운대 해변열차','엑스더스카이 전망대','증권박물관','KCC 프로농구 관람'];
+const FOODS=['호텔 점심(1일차)','소애뜰 저녁','호텔 조식','구포촌국수 점심','1953형제돼지국밥'];
+const STAR=['1','2','3','4','5','불참'],EAT=['1','2','3','4','5','안 먹음'];
+// 열 이름 앞 번호는 시트에서 문항 순서를 지키기 위한 것
+const Q=[];let no=0;
+const add=(key,title,type,opts,need)=>Q.push({key:String(++no).padStart(2,'0')+' '+key,title,type,opts,need});
+const head=(t,d)=>Q.push({head:t,desc:d});
+head('1. 프로그램별 만족도','1 별로였어요 → 5 최고였어요');
+PROGRAMS.forEach(p=>add(p,p,'one',STAR,true));
+head('2. 가장 좋았던 프로그램');
+add('좋았던 프로그램','좋았던 것을 최대 3개 골라 주세요','many',PROGRAMS,true);
+add('좋았던 이유','제일 좋았던 프로그램과 그 이유','text');
+add('진로에 도움','진로를 생각하는 데 도움이 된 것','many',PROGRAMS.filter(p=>p!=='조각공원 산책').concat('없음'));
+add('새로 관심 생긴 직업·분야','새로 관심이 생긴 직업이나 분야','text');
+head('3. 음식','1 별로 → 5 맛있었어요');
+FOODS.forEach(p=>add(p,p,'one',EAT,true));
+add('최고의 음식','가장 맛있었던 한 끼','one',FOODS,true);
+head('4. 숙소와 일정');
+add('숙소','숙소는 어땠나요? (1~5)','one',['1','2','3','4','5'],true);
+add('일정','일정의 빠듯함은?','one',['여유 있음','적당함','조금 빡빡','너무 빡빡'],true);
+add('이동 시간','이동 시간은?','one',['괜찮았음','조금 힘듦','많이 힘듦'],true);
+head('5. 내년 희망사항');
+add('희망 지역','가 보고 싶은 지역','many',['서울·수도권','부산','대구·경북','전라','강원','제주','기타']);
+add('희망 활동','해 보고 싶은 활동','many',['직업 체험','대학 탐방','공연 관람','스포츠 관람','놀이공원','만들기 체험','과학관·박물관','자연·레저','자유 시간']);
+add('가고 싶은 곳·먹고 싶은 것','구체적으로 가고 싶은 곳이나 먹고 싶은 것','text');
+head('6. 개선할 점');
+add('개선 항목','바뀌면 좋겠는 것','many',['일정 여유','자유 시간','이동','식사','숙소','방 배정','사전 안내','프로그램 선택권','없음']);
+add('개선 의견','어떻게 바뀌면 좋을지 적어 주세요','text');
+add('한 줄 소감','이번 체험학습을 한 줄로!','text');
+
+const $=id=>document.getElementById(id),f=$('f'),say=t=>$('msg').textContent=t;
+const el=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+Q.forEach((q,i)=>{
+  if(q.head){$('q').append(el('h2',{textContent:q.head}));if(q.desc)$('q').append(el('p',{textContent:q.desc}));return}
+  const box=el('fieldset',{},el('legend',{textContent:q.title+(q.need?'':' (선택)')}));
+  if(q.type==='text')box.append(el('textarea',{name:'q'+i,maxLength:300,ariaLabel:q.title}));
+  else box.append(el('div',{className:q.opts===STAR||q.opts===EAT?'row':'chips'},...q.opts.map(o=>
+    el('label',{},el('input',{type:q.type==='one'?'radio':'checkbox',name:'q'+i,value:o}),el('span',{className:'c',textContent:o})))));
+  q.box=el('div',{className:'box'},box);$('q').append(q.box);
+});
+
+// 화면이 새로고침돼도 쓰던 답이 남게 이 휴대폰에만 임시 저장
+const DRAFT='trip-survey-2026';
+const fields=()=>[...f.querySelectorAll('input,select,textarea')];
+const isPick=e=>e.type==='radio'||e.type==='checkbox';
+try{const d=JSON.parse(localStorage.getItem(DRAFT));if(d)fields().forEach((e,i)=>{if(isPick(e))e.checked=!!d[i];else e.value=d[i]})}catch(e){}
+const save=()=>{try{localStorage.setItem(DRAFT,JSON.stringify(fields().map(e=>isPick(e)?e.checked:e.value)))}catch(e){}};
+f.addEventListener('input',save);
+f.addEventListener('change',e=>{ // '좋았던 프로그램'은 3개까지, '없음'은 단독 선택
+  const t=e.target;if(t.type!=='checkbox'||!t.checked)return;
+  const all=[...f.querySelectorAll('[name="'+t.name+'"]')];
+  if(Q[+t.name.slice(1)].key.endsWith('좋았던 프로그램')&&all.filter(x=>x.checked).length>3){t.checked=false;say('3개까지 고를 수 있어요.')}
+  else all.forEach(x=>{if(x!==t&&(t.value==='없음'||x.value==='없음'))x.checked=false});
+  save();
+});
+
+f.onsubmit=async e=>{
+  e.preventDefault();
+  const v=n=>f.elements[n].value.trim(),g=v('wg'),c=v('wc'),n=v('wn'),name=v('nm').replace(/^[=+\-@]+/,'');
+  const ok=g&&/^\d{1,2}$/.test(c)&&/^\d{1,2}$/.test(n)&&name;
+  $('whoBox').classList.toggle('miss',!ok);
+  let first=ok?null:$('whoBox');
+  const data={};
+  Q.forEach((q,i)=>{
+    if(q.head)return;
+    let val=[...f.querySelectorAll('[name="q'+i+'"]')].filter(x=>!isPick(x)||x.checked).map(x=>x.value.trim()).join(', ');
+    if(/^[=+\-@]/.test(val))val="'"+val;
+    data[q.key]=val;
+    const miss=q.need&&!val;q.box.classList.toggle('miss',!!miss);if(miss&&!first)first=q.box;
+  });
+  if(first){say('빨간 칸을 마저 채워 주세요.');first.scrollIntoView({behavior:'smooth',block:'center'});return}
+  $('send').disabled=true;say('보내는 중...');
+  const TAB='체험학습 만족도',json=g==='3';
+  try{
+    await fetch(SHEETS[g],{method:'POST',mode:'no-cors',
+      headers:{'Content-Type':json?'text/plain;charset=utf-8':'application/x-www-form-urlencoded;charset=UTF-8'},
+      body:json?JSON.stringify({form:TAB,stuClass:c,stuNumber:n,name,...data})
+        :new URLSearchParams({worksheet:TAB,grade:g,classNum:c,number:n,name,...data})});
+    try{localStorage.removeItem(DRAFT)}catch(x){}
+    f.hidden=true;say(name+' 학생, 보냈어요. 고마워요!');window.scrollTo(0,0);
+  }catch(err){say('보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.');$('send').disabled=false}
+};
+</script></body></html>
