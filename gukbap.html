@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>국밥 저녁 메뉴 선택</title>
+<style>
+:root{--bg:#f6efe3;--card:#fff;--ink:#2a2118;--sub:#75695a;--line:#e0d4bf;--accent:#9a5a18;--on:#fff2dc}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1611;--card:#272019;--ink:#f3ebe0;--sub:#b5a896;--line:#463a2d;--accent:#c98532;--on:#3a2c1a}}
+:root[data-theme=light]{--bg:#f6efe3;--card:#fff;--ink:#2a2118;--sub:#75695a;--line:#e0d4bf;--accent:#9a5a18;--on:#fff2dc}
+:root[data-theme=dark]{--bg:#1b1611;--card:#272019;--ink:#f3ebe0;--sub:#b5a896;--line:#463a2d;--accent:#c98532;--on:#3a2c1a}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:sans-serif}
+main{max-width:440px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:23px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 10px}
+p{margin:0 0 14px;color:var(--sub)}
+.menu{display:block;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;cursor:pointer}
+.menu:has(input:checked){border-color:var(--accent);background:var(--on)}
+.menu b{font-size:20px}.menu small{display:block;margin-top:6px;color:var(--sub);font-size:14px}
+input[type=text],button{font:inherit;border-radius:10px}
+#name,#send,#copy{width:100%;box-sizing:border-box;font-size:18px;padding:14px}
+#name{background:var(--card);color:var(--ink);border:1px solid var(--line);margin-bottom:10px}
+#send,#copy{border:0;background:var(--accent);color:#fff;font-weight:bold}
+button:disabled{opacity:.5}
+#msg{min-height:22px;margin-top:10px;text-align:center;font-weight:bold;color:var(--ink)}
+.counts{display:flex;gap:10px;margin-bottom:10px}
+.counts div{flex:1;background:var(--card);border-radius:12px;padding:10px;text-align:center}
+.counts strong{display:block;font-size:28px}
+table{width:100%;border-collapse:collapse;background:var(--card);margin-bottom:10px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+td button{background:none;border:1px solid var(--line);color:var(--sub);padding:4px 8px}
+textarea{width:100%;box-sizing:border-box;height:120px}
+.who{display:flex;gap:10px;margin-bottom:10px}.who label{flex:1;min-width:0;font-size:14px;color:var(--sub)}
+.who select,.who input{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:18px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+</style></head><body><main>
+<h1>1953형제돼지국밥</h1>
+<p>오늘 저녁, 어느 국밥을 드실래요?</p>
+<form id="f">
+<label class="menu"><input type="radio" name="menu" value="맑은돼지국밥"> <b>맑은돼지국밥 (淸湯)</b><small>사골 육수에 3가지 공정을 더해, 잡내 없이 진합니다</small></label>
+<label class="menu"><input type="radio" name="menu" value="뽀얀돼지국밥"> <b>뽀얀돼지국밥 (白湯)</b><small>오직 사골만 고아 우려내, 진하고 고소합니다</small></label>
+<div class="who">
+<label>학년<select id="wg"><option value="">선택</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+<label>반<input type="text" inputmode="numeric" id="wc" maxlength="2" value="1"></label>
+<label>번호<input type="text" inputmode="numeric" id="wn" maxlength="2"></label>
+</div>
+<input type="text" id="name" placeholder="이름" maxlength="12" autocomplete="off">
+<button id="send" >선택 완료</button>
+</form>
+<div id="msg" role="status"></div>
+</main>
+<script>
+// 겸재 정선 퀴즈와 같은 방식: 학년별 워크시트 시트의 '저녁메뉴' 탭에 쌓입니다
+const SHEETS = {
+  1: "https://script.google.com/macros/s/AKfycbw5vnU4-PzBtzfB4SiJWCI9PMH8DWvBjYdp4NuDylHKhwrKwBR-zx9FlJU6p8-nNAZu/exec",
+  2: "https://script.google.com/macros/s/AKfycbwSwS4qcP-m9l-iTmlXxVM9t3qbay9yeuJ92pKvAMG-kUvxqINIzx3fDG3_Fr6s7gaX/exec",
+  3: "https://script.google.com/macros/s/AKfycbzwRey-af1BoWs7MKBSDzUsB5aM6zMV04YnDZiTCLasXkCFnGG17kZ_KVmnUx-uMxY1ZA/exec"
+};
+const $=id=>document.getElementById(id),f=$('f'),say=t=>$('msg').textContent=t;
+f.onsubmit=async e=>{
+  e.preventDefault();
+  const name=$('name').value.trim().replace(/^[=+\-@]+/,''),menu=f.menu.value;
+  const g=$('wg').value,c=$('wc').value.trim(),n=$('wn').value.trim();
+  if(!menu){say('메뉴를 골라 주세요.');return}
+  if(!g||!/^\d{1,2}$/.test(c)||!/^\d{1,2}$/.test(n)){say('학년, 반, 번호를 모두 적어 주세요.');return}
+  if(!name){say('이름을 입력해 주세요.');return}
+  $('send').disabled=true;say('보내는 중...');
+  try{
+    // 중1·중2 시트는 폼 형식, 중3 시트는 JSON 형식 (겸재 퀴즈와 같음)
+    const json=g==='3';
+    await fetch(SHEETS[g],{method:'POST',mode:'no-cors',
+      headers:{'Content-Type':json?'text/plain;charset=utf-8':'application/x-www-form-urlencoded;charset=UTF-8'},
+      body:json?JSON.stringify({form:'저녁메뉴',stuClass:c,stuNumber:n,name,'메뉴':menu})
+        :new URLSearchParams({worksheet:'저녁메뉴',grade:g,classNum:c,number:n,name,'메뉴':menu})});
+    say(name+'님, '+menu+' 선택을 보냈습니다.');f.reset();
+  }catch(err){say('보내지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.')}
+  $('send').disabled=false;
+};
+</script></body></html>
