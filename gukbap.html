@@ -29,12 +29,21 @@ td button{background:none;border:1px solid var(--line);color:var(--sub);padding:
 textarea{width:100%;box-sizing:border-box;height:120px}
 .who{display:flex;gap:10px;margin-bottom:10px}.who label{flex:1;min-width:0;font-size:14px;color:var(--sub)}
 .who select,.who input{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:18px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.menu img{display:block;width:100%;aspect-ratio:16/11;object-fit:cover;border-radius:10px;margin:10px 0}
+.menu .lead{display:block;font-size:15px;font-weight:bold}
+.menu ul{margin:8px 0 0;padding-left:18px;color:var(--sub);font-size:14px;line-height:1.6}
 </style></head><body><main>
 <h1>1953형제돼지국밥</h1>
 <p>오늘 저녁, 어느 국밥을 드실래요?</p>
 <form id="f">
-<label class="menu"><input type="radio" name="menu" value="맑은돼지국밥"> <b>맑은돼지국밥 (淸湯)</b><small>사골 육수에 3가지 공정을 더해, 잡내 없이 진합니다</small></label>
-<label class="menu"><input type="radio" name="menu" value="뽀얀돼지국밥"> <b>뽀얀돼지국밥 (白湯)</b><small>오직 사골만 고아 우려내, 진하고 고소합니다</small></label>
+<label class="menu"><input type="radio" name="menu" value="맑은돼지국밥"> <b>맑은돼지국밥 (淸湯)</b>
+<img src="gukbap-preview/clear.jpg" alt="맑은 육수에 고기를 담은 국밥">
+<span class="lead">사골만 우려낸 육수에 3가지 공정을 더해, 잡내 없이 진합니다.</span>
+<ul><li>① 국내산 김치, 야채, 비법소스를 넣고 끓이기</li><li>② 체에 걸러 육수만 추출해 소분하기</li><li>③ 매번 새로운 고기로 고기향을 입히는 과정 6번</li><li>간장을 사용하지 않습니다.</li></ul></label>
+<label class="menu"><input type="radio" name="menu" value="뽀얀돼지국밥"> <b>뽀얀돼지국밥 (白湯)</b>
+<img src="gukbap-preview/white.jpg" alt="뽀얀 육수에 고기를 담은 국밥">
+<span class="lead">오직 사골만 고아 우려내, 진하고 고소합니다.</span>
+<ul><li>국내산 암퇘지 사골만 고아서 만듭니다.</li><li>오래 푹 고아 진득하고 부드러운 질감</li><li>깊고 풍부한 감칠맛과 고소함</li></ul></label>
 <div class="who">
 <label>학년<select id="wg"><option value="">선택</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
 <label>반<input type="text" inputmode="numeric" id="wc" maxlength="2" value="1"></label>
