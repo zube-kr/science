@@ -32,6 +32,7 @@ textarea{width:100%;box-sizing:border-box;height:120px}
 .menu img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin:10px 0}
 .menu .lead{display:block;font-size:15px;font-weight:bold}
 .menu ul{margin:8px 0 0;padding-left:18px;color:var(--sub);font-size:14px;line-height:1.6}
+.who label.st[hidden]{display:none}
 </style></head><body><main>
 <h1>1953형제돼지국밥</h1>
 <p>오늘 저녁, 어느 국밥을 드실래요?</p>
@@ -45,9 +46,9 @@ textarea{width:100%;box-sizing:border-box;height:120px}
 <span class="lead">오직 사골만 고아 우려내, 진하고 고소합니다.</span>
 <ul><li>국내산 암퇘지 사골만 고아서 만듭니다.</li><li>오래 푹 고아 진득하고 부드러운 질감</li><li>깊고 풍부한 감칠맛과 고소함</li></ul></label>
 <div class="who">
-<label>학년<select id="wg"><option value="">선택</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
-<label>반<input type="text" inputmode="numeric" id="wc" maxlength="2" value="1"></label>
-<label>번호<input type="text" inputmode="numeric" id="wn" maxlength="2"></label>
+<label>학년<select id="wg"><option value="">선택</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="T">선생님</option></select></label>
+<label class="st">반<input type="text" inputmode="numeric" id="wc" maxlength="2" value="1"></label>
+<label class="st">번호<input type="text" inputmode="numeric" id="wn" maxlength="2"></label>
 </div>
 <input type="text" id="name" placeholder="이름" maxlength="12" autocomplete="off">
 <button id="send" >선택 완료</button>
@@ -62,12 +63,14 @@ const SHEETS = {
   3: "https://script.google.com/macros/s/AKfycbzwRey-af1BoWs7MKBSDzUsB5aM6zMV04YnDZiTCLasXkCFnGG17kZ_KVmnUx-uMxY1ZA/exec"
 };
 const $=id=>document.getElementById(id),f=$('f'),say=t=>$('msg').textContent=t;
+// 선생님은 이름만 적으면 중3 시트에 기록됩니다 (반·번호는 빈칸)
+$('wg').onchange=()=>document.querySelectorAll('.st').forEach(l=>l.hidden=$('wg').value==='T');
 f.onsubmit=async e=>{
   e.preventDefault();
   const name=$('name').value.trim().replace(/^[=+\-@]+/,''),menu=f.menu.value;
-  const g=$('wg').value,c=$('wc').value.trim(),n=$('wn').value.trim();
+  const t=$('wg').value==='T',g=t?'3':$('wg').value,c=t?'':$('wc').value.trim(),n=t?'':$('wn').value.trim();
   if(!menu){say('메뉴를 골라 주세요.');return}
-  if(!g||!/^\d{1,2}$/.test(c)||!/^\d{1,2}$/.test(n)){say('학년, 반, 번호를 모두 적어 주세요.');return}
+  if(!g||(!t&&(!/^\d{1,2}$/.test(c)||!/^\d{1,2}$/.test(n)))){say('학년, 반, 번호를 모두 적어 주세요.');return}
   if(!name){say('이름을 입력해 주세요.');return}
   $('send').disabled=true;say('보내는 중...');
   try{
@@ -77,7 +80,7 @@ f.onsubmit=async e=>{
       headers:{'Content-Type':json?'text/plain;charset=utf-8':'application/x-www-form-urlencoded;charset=UTF-8'},
       body:json?JSON.stringify({form:'저녁메뉴',stuClass:c,stuNumber:n,name,'메뉴':menu})
         :new URLSearchParams({worksheet:'저녁메뉴',grade:g,classNum:c,number:n,name,'메뉴':menu})});
-    say(name+'님, '+menu+' 선택을 보냈습니다.');f.reset();
+    say(name+'님, '+menu+' 선택을 보냈습니다.');f.reset();$('wg').onchange();
   }catch(err){say('보내지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.')}
   $('send').disabled=false;
 };
