@@ -41,9 +41,9 @@ const SHEETS = {
   2: "https://script.google.com/macros/s/AKfycbwSwS4qcP-m9l-iTmlXxVM9t3qbay9yeuJ92pKvAMG-kUvxqINIzx3fDG3_Fr6s7gaX/exec",
   3: "https://script.google.com/macros/s/AKfycbzwRey-af1BoWs7MKBSDzUsB5aM6zMV04YnDZiTCLasXkCFnGG17kZ_KVmnUx-uMxY1ZA/exec"
 };
-const PROGRAMS=['원목 목공방 체험','호텔견학·직업체험','간송미술관 겸재 정선','조각공원 산책','뮤지컬 캣츠','해운대 해변열차','엑스더스카이 전망대','증권박물관','KCC 프로농구 관람'];
+const PROGRAMS=['원목 목공방 체험','호텔견학·직업체험','간송미술관 겸재 정선','뮤지컬 캣츠','해운대 해변열차','엑스더스카이 전망대','증권박물관','KCC 프로농구 관람'];
 const FOODS=['호텔 점심(1일차)','소애뜰 저녁','호텔 조식','구포촌국수 점심','1953형제돼지국밥'];
-const STAR=['1','2','3','4','5','불참'],EAT=['1','2','3','4','5','안 먹음'];
+const STAR=['1','2','3','4','5'],EAT=['1','2','3','4','5','안 먹음'];
 // 열 이름 앞 번호는 시트에서 문항 순서를 지키기 위한 것
 const Q=[];let no=0;
 const add=(key,title,type,opts,need)=>Q.push({key:String(++no).padStart(2,'0')+' '+key,title,type,opts,need});
@@ -53,7 +53,7 @@ PROGRAMS.forEach(p=>add(p,p,'one',STAR,true));
 head('2. 가장 좋았던 프로그램');
 add('좋았던 프로그램','좋았던 것을 최대 3개 골라 주세요','many',PROGRAMS,true);
 add('좋았던 이유','제일 좋았던 프로그램과 그 이유','text');
-add('진로에 도움','진로를 생각하는 데 도움이 된 것','many',PROGRAMS.filter(p=>p!=='조각공원 산책').concat('없음'));
+add('진로에 도움','진로를 생각하는 데 도움이 된 것','many',PROGRAMS.concat('없음'));
 add('새로 관심 생긴 직업·분야','새로 관심이 생긴 직업이나 분야','text');
 head('3. 음식','1 별로 → 5 맛있었어요');
 FOODS.forEach(p=>add(p,p,'one',EAT,true));
