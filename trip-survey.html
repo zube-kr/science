@@ -20,7 +20,9 @@ textarea{height:64px}
 .who{display:flex;gap:8px;margin-bottom:8px}.who label{flex:1;min-width:0;font-size:13px}
 button{width:100%;font:inherit;font-size:18px;font-weight:bold;padding:15px;border:0;border-radius:12px;background:#2b3a6b;color:#fff;margin-top:16px}
 button:disabled{opacity:.5}#msg{text-align:center;font-weight:bold;margin-top:10px;min-height:24px}
+.pic{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;margin-bottom:8px;clear:both}
 </style></head><body><main>
+<img class="pic" src="trip-preview/top.jpg" alt="해운대 바다" style="aspect-ratio:4/1">
 <h1>현장체험학습 돌아보기</h1>
 <p>대구·부산 1박 2일, 수고했어요! 솔직한 의견이 내년 체험학습을 만듭니다. 성적과는 상관없어요.</p>
 <form id="f" novalidate>
@@ -44,6 +46,7 @@ const SHEETS = {
 const PROGRAMS=['원목 목공방 체험','호텔견학·직업체험','간송미술관 겸재 정선','뮤지컬 캣츠','해운대 해변열차','엑스더스카이 전망대','증권박물관','KCC 프로농구 관람'];
 const FOODS=['호텔 점심(1일차)','소애뜰 저녁','호텔 조식','구포촌국수 점심','1953형제돼지국밥'];
 const STAR=['1','2','3','4','5'],EAT=['1','2','3','4','5','안 먹음'];
+const PIC={'원목 목공방 체험':'wood','호텔견학·직업체험':'hotel','간송미술관 겸재 정선':'gansong','뮤지컬 캣츠':'cats','해운대 해변열차':'train','엑스더스카이 전망대':'sky','증권박물관':'museum','KCC 프로농구 관람':'kcc','호텔 점심(1일차)':'lunch','호텔 조식':'break','구포촌국수 점심':'noodle','1953형제돼지국밥':'../gukbap-preview/white'};
 // 열 이름 앞 번호는 시트에서 문항 순서를 지키기 위한 것
 const Q=[];let no=0;
 const add=(key,title,type,opts,need)=>Q.push({key:String(++no).padStart(2,'0')+' '+key,title,type,opts,need});
@@ -76,6 +79,7 @@ const el=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag)
 Q.forEach((q,i)=>{
   if(q.head){$('q').append(el('h2',{textContent:q.head}));if(q.desc)$('q').append(el('p',{textContent:q.desc}));return}
   const box=el('fieldset',{},el('legend',{textContent:q.title+(q.need?'':' (선택)')}));
+  const pic=PIC[q.title];if(pic)box.append(el('img',{src:'trip-preview/'+pic+'.jpg',alt:q.title,className:'pic',loading:'lazy'}));
   if(q.type==='text')box.append(el('textarea',{name:'q'+i,maxLength:300,ariaLabel:q.title}));
   else box.append(el('div',{className:q.opts===STAR||q.opts===EAT?'row':'chips'},...q.opts.map(o=>
     el('label',{},el('input',{type:q.type==='one'?'radio':'checkbox',name:'q'+i,value:o}),el('span',{className:'c',textContent:o})))));
