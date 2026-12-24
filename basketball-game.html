@@ -31,6 +31,7 @@
   #board .mid .arrow{ font-size:10.5px; color:var(--soft); }
   #board .sc24{ display:flex; flex-direction:column; align-items:center; justify-content:center; padding:3px 9px; background:#1a0b0b; }
   #board .sc24 b{ font-size:9.5px; color:#ff9d8f; font-weight:400; }
+  #board .sc24 b, #board .mid .arrow, #board .mid .q{ white-space:nowrap; }
   #board .sc24 span{ font-size:24px; color:#ff4d3d; line-height:1.05; text-shadow:0 0 8px rgba(255,77,61,.6); }
 
   /* 심판 판정 배너 */
@@ -53,6 +54,8 @@
   #topbtns button{ background:rgba(20,26,46,.9); color:#fff; border:1px solid var(--line); border-radius:10px; padding:6px 10px; font-size:13px; font-weight:700; cursor:pointer; }
 
   /* 조작 */
+  #fsTip{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:30; width:min(88vw,380px); background:rgba(10,14,28,.96); border:2px solid var(--gold); border-radius:14px; padding:14px 16px; font-size:14px; line-height:1.6; text-align:center; color:#e6ecff; }
+  #fsTip b{ color:var(--gold); }
   #pad{ position:absolute; left:18px; bottom:18px; width:132px; height:132px; border-radius:50%; background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.22); z-index:5; touch-action:none; }
   #pad i{ position:absolute; left:50%; top:50%; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%; background:rgba(255,255,255,.35); }
   #btns{ position:absolute; right:14px; bottom:14px; z-index:5; display:grid; grid-template-columns:auto auto; grid-template-rows:auto auto; gap:10px; align-items:end; }
@@ -150,8 +153,9 @@
     <div class="tm away"><span class="nm" id="aName">상대</span><span class="sc" id="aSc">0</span><span class="tf">팀파울<span id="aTf"></span><span class="bonus hidden" id="aBn">보너스</span></span></div>
   </div>
   <div id="call"></div>
+  <div id="fsTip" class="hidden"></div>
   <div id="log" class="hidden"></div>
-  <div id="topbtns" class="hidden"><button id="btnLog">📝 중계</button><button id="btnRule">📖 규칙</button><button id="btnPause">⏸</button></div>
+  <div id="topbtns" class="hidden"><button id="btnFs" class="fsBtn" title="전체화면">⛶ 전체화면</button><button id="btnLog">📝 중계</button><button id="btnRule">📖 규칙</button><button id="btnPause">⏸</button></div>
 
   <div id="pad" class="hidden"><i id="knob"></i></div>
   <div id="btns" class="hidden">
@@ -189,6 +193,7 @@
       <div class="row">
         <button class="big" id="btnPlay">▶ 경기 시작</button>
         <button class="big blue" id="btnWatch">👀 관전 모드 (AI 경기 해설)</button>
+        <button class="big gray fsBtn" id="btnFsMenu" type="button">⛶ 전체화면</button>
       </div>
       <p class="sub">조작 — 💻 키보드: 방향키/WASD 이동 · <b>J(스페이스)</b> 길게 눌렀다 떼서 슛 · <b>K</b> 패스 · 수비 때 <b>J</b> 블록, <b>K</b> 스틸 · <b>L</b> 선수 전환 &nbsp;📱 휴대폰: 왼쪽 조이스틱 + 오른쪽 버튼 (가로 화면 추천)</p>
       <p class="sub">💡 슛은 버튼을 <b>길게 눌렀다가 게이지가 초록 칸에 올 때 떼세요</b>. 수비수가 가까이 붙어 있으면 잘 안 들어가요!</p>
@@ -998,7 +1003,7 @@ let logOn = false;
 function startGame(watch){
   hide('menu'); hide('result'); hide('brk'); hide('pause');
   newGame(watch); setHud(true); updateBoard();
-  $('keys').textContent = '이동: 방향키/WASD · 슛/블록: J 또는 스페이스(길게 눌렀다 떼기) · 패스/스틸: K · 선수 전환: L · 일시정지: Esc';
+  $('keys').textContent = '이동: 방향키/WASD · 슛/블록: J 또는 스페이스(길게 눌렀다 떼기) · 패스/스틸: K · 선수 전환: L · 일시정지: Esc · 전체화면: F';
 }
 function togglePause(){ if(!S || S.over) return; S.paused = !S.paused; $('pause').classList.toggle('hidden', !S.paused); }
 document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
@@ -1009,6 +1014,27 @@ $('btnPlay').onclick = () => startGame(false);
 $('btnWatch').onclick = () => startGame(true);
 $('btnNext').onclick = nextPeriod;
 $('btnPause').onclick = togglePause; $('btnRule').onclick = togglePause; $('btnResume').onclick = togglePause;
+/* 전체화면 */
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+const fsSupported = () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+async function toggleFullscreen(){
+  try{
+    if(fsEl()){ await (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    if(!fsSupported()) throw new Error('unsupported');
+    const el = document.documentElement;
+    await (el.requestFullscreen ? el.requestFullscreen({ navigationUI:'hide' }) : el.webkitRequestFullscreen());
+    if(isTouch && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+  }catch(e){
+    const tip = $('fsTip');
+    tip.innerHTML = '이 브라우저(특히 아이폰 사파리)는 전체화면 버튼을 지원하지 않아요.<br>📱 <b>휴대폰을 가로로 돌리고</b>, 사파리 <b>공유 버튼 → 홈 화면에 추가</b>로 열면 화면을 꽉 채워서 할 수 있어요.<br><small>(화면을 누르면 닫혀요)</small>';
+    tip.classList.remove('hidden'); tip.onclick = () => tip.classList.add('hidden');
+    setTimeout(() => tip.classList.add('hidden'), 6000);
+  }
+}
+function updateFsBtns(){ document.querySelectorAll('.fsBtn').forEach(b => b.textContent = fsEl() ? '⛶ 전체화면 끄기' : '⛶ 전체화면'); setTimeout(resize, 60); }
+document.addEventListener('fullscreenchange', updateFsBtns); document.addEventListener('webkitfullscreenchange', updateFsBtns);
+$('btnFs').onclick = toggleFullscreen; $('btnFsMenu').onclick = toggleFullscreen;
+addEventListener('keydown', e => { if(e.key.toLowerCase() === 'f' && !e.repeat && document.activeElement && document.activeElement.tagName !== 'INPUT') toggleFullscreen(); });
 $('btnLog').onclick = () => { logOn = !logOn; setHud(true); };
 $('btnQuit').onclick = () => { S.paused = false; S = null; hide('pause'); setHud(false); show('menu'); };
 $('btnAgain').onclick = () => startGame(S ? S.watch : false);
