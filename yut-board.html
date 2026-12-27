@@ -114,12 +114,28 @@
     .piece{ font-size:5vw; } .piece .num{ font-size:2.2vw; } .piece .stack{ font-size:2.6vw; }
     #toast div{ font-size:10vw; }
   }
+  body.free .piece, body.free .tok{ cursor:grab; touch-action:none; }
+  body.free .piece:hover{ transform:scale(1.12); }
+  body.free #btnFree{ background:#ffe3b8; border-color:#ff7a00; }
+  .piece.dragging{ opacity:.3 !important; }
+  #ghost{ position:fixed; z-index:80; pointer-events:none; margin:0; transform:translate(-50%,-58%) scale(1.15); transition:none; cursor:grabbing; filter:drop-shadow(0 10px 10px rgba(0,0,0,.35)); }
+  #dropBar{ position:fixed; left:50%; top:8px; transform:translateX(-50%); z-index:70; display:flex; gap:10px; }
+  #dropBar .zone{ font-family:'Jua',sans-serif; font-size:22px; padding:14px 26px; border-radius:16px; background:rgba(255,250,240,.96); border:3px dashed #c8962e; box-shadow:0 8px 20px rgba(0,0,0,.25); white-space:nowrap; }
+  #dropBar .zone.over{ background:#ffe3b8; border-color:#ff3d00; border-style:solid; transform:scale(1.06); }
+  #bench .brow{ display:flex; align-items:center; gap:6px; padding:4px 0; border-bottom:1px dashed #ead9b5; min-height:44px; flex-wrap:wrap; }
+  #bench .brow:last-child{ border-bottom:0; }
+  #bench .brow .nm{ font-family:'Jua',sans-serif; font-size:17px; min-width:72px; }
+  #bench .brow .gl{ margin-left:auto; font-size:12.5px; color:var(--soft); white-space:nowrap; }
+  #bench .tok{ width:38px; height:38px; font-size:21px; }
+  .freeTeam{ border:2px solid #ead9b5; background:#fff; border-radius:999px; padding:5px 12px; font-weight:900; font-size:14px; }
+  .freeTeam.on{ color:#fff; }
   #saveStat{ font-size:12px; color:#2f7d32; font-weight:700; white-space:nowrap; }
   .slot{ display:flex; align-items:center; gap:8px; background:#fff; border:1.5px solid #ead9b5; border-radius:12px; padding:8px 10px; margin-bottom:6px; }
   .slot .info{ flex:1; font-size:13px; line-height:1.45; min-width:0; }
   .slot .info b{ font-size:14.5px; }
   .slot .hbtn{ padding:6px 9px; font-size:13px; }
   @media (max-width:820px){ #saveStat{ display:none; } }
+  @media (max-width:640px){ #dropBar{ width:96vw; gap:6px; } #dropBar .zone{ flex:1; text-align:center; font-size:17px; padding:12px 6px; } }
   @media (max-width:520px){ #teams{ grid-template-columns:1fr; } header .hbtn.opt{ display:none; } }
 </style>
 </head>
@@ -129,6 +145,7 @@
   <span id="saveStat" title="판은 움직일 때마다 이 기기에 자동 저장돼요"></span>
   <button class="hbtn" id="btnUndo" title="되돌리기 (Ctrl+Z)">↩ 되돌리기</button>
   <button class="hbtn" id="btnSave">💾 저장</button>
+  <button class="hbtn" id="btnFree" title="말을 끌어서 아무 칸에나 옮기는 모드">✋ 자유 모드</button>
   <button class="hbtn opt" id="btnRules">📖 규칙</button>
   <button class="hbtn" id="btnNew">🆕 새 게임</button>
   <button class="hbtn opt" id="btnFs">⛶ 전체화면</button>
@@ -136,13 +153,25 @@
 </header>
 <main>
   <div id="boardWrap"><div id="board"><svg id="svg" viewBox="0 0 100 100" aria-label="윷놀이판"></svg><div id="pieces"></div><div id="toast"></div></div></div>
+  <div id="dropBar" class="hidden"><div class="zone" data-zone="home">🏠 대기로 (처음으로)</div><div class="zone" data-zone="goal">🏁 골인</div></div>
   <aside>
+    <div class="card hidden" id="cardFree">
+      <p class="lbl">✋ 자유 모드 — 규칙 없이 말을 손으로 옮겨요</p>
+      <div id="bench"></div>
+      <details><summary class="small" style="cursor:pointer;margin-top:6px">사용법 보기</summary><div class="small" style="color:#5c4630;font-size:14px">
+        · 판 위의 말이나 팀 카드의 <b>대기 말</b>을 <b>꾹 눌러 끌어서</b> 원하는 칸에 놓으세요.<br>
+        · 끄는 동안 화면 위에 <b>🏠 대기로</b> · <b>🏁 골인</b> 칸이 나타나요. 거기에 놓으면 처음으로 돌아가거나 골인해요.<br>
+        · 판 밖에 놓으면 원래 자리로 돌아가요. 잡기·업기는 직접 옮겨 주세요.<br>
+        · 잘못 옮기면 <b>↩ 되돌리기</b>. 다시 <b>✋ 자유 모드 끄기</b>를 누르면 윷 결과로 움직이는 모드로 돌아가요.
+      </div></details>
+      <div class="row" style="margin-top:8px" id="freeTurn"></div>
+    </div>
     <div class="card" id="turn"><div class="em" id="tEm">🦊</div><div><b id="tName">1팀</b><span id="tMsg">윷을 던지고 나온 결과를 눌러 주세요</span></div></div>
-    <div class="card">
+    <div class="card" id="cardRes">
       <p class="lbl">① 던진 결과 고르기 <span style="font-weight:400">(키보드 1~5, 빽도 0)</span></p>
       <div id="rbtns"></div>
     </div>
-    <div class="card">
+    <div class="card" id="cardQueue">
       <p class="lbl">② 쓸 결과 → 움직일 말 누르기 <span style="font-weight:400">(반짝이는 말)</span></p>
       <div id="queue"></div>
     </div>
@@ -300,7 +329,7 @@ function validG(g){
   const queue = Array.isArray(g.queue) ? g.queue.filter(k => RES.some(r => r.k === k)) : [];
   return { teams, pieceN:+g.pieceN || 3, backdo:!!g.backdo, pieces, turn:Math.min(Math.max(+g.turn || 0, 0), teams.length - 1),
     phase:['throw', 'move', 'over'].includes(g.phase) ? g.phase : 'throw', queue, sel:0, bonus:false,
-    order:Array.isArray(g.order) ? g.order.filter(t => t >= 0 && t < teams.length) : [], log:Array.isArray(g.log) ? g.log.map(x => String(x).replace(/<(?!\/?b>)[^>]*>/g, '')).slice(0, 60) : [], over:!!g.over, continued:false };
+    order:Array.isArray(g.order) ? g.order.filter(t => t >= 0 && t < teams.length) : [], log:Array.isArray(g.log) ? g.log.map(x => String(x).replace(/<(?!\/?b>)[^>]*>/g, '')).slice(0, 60) : [], over:!!g.over, continued:false, free:!!g.free };
 }
 function useG(g, msg){
   const v = validG(g); if(!v){ alert('저장 데이터를 읽을 수 없어요.'); return false; }
@@ -417,7 +446,8 @@ function buildPieces(){
     el.className = 'piece'; el.id = 'p-' + p.id;
     el.style.background = `radial-gradient(circle at 35% 30%, ${lighten(t.color, .35)}, ${t.color} 60%, ${darken(t.color, .25)})`;
     el.innerHTML = `<span>${t.emoji}</span><span class="num">${p.idx}</span><span class="stack hidden"></span>`;
-    el.addEventListener('click', () => onPieceClick(p.id));
+    el.addEventListener('click', () => { if(!G.free) onPieceClick(p.id); });
+    el.addEventListener('pointerdown', e => startDrag(e, p.id));
     el.addEventListener('mouseenter', () => { hoverStack = p.id; showPreview(); });
     el.addEventListener('mouseleave', () => { hoverStack = null; showPreview(); });
     box.appendChild(el);
@@ -482,7 +512,7 @@ function canClick(pid){
 
 /* ---------- 입력 ---------- */
 function onResult(k){
-  if(busy || !G || G.over || G.phase !== 'throw') return;
+  if(busy || !G || G.free || G.over || G.phase !== 'throw') return;
   snapshot();
   const r = RES.find(x => x.k === k);
   beep(r.v === 4 || r.v === 5 ? 'yut' : 'click');
@@ -601,11 +631,20 @@ function showPreview(){
 function render(){
   if(!G) return;
   placePieces();
+  const fr = !!G.free;
+  document.body.classList.toggle('free', fr);
+  $('btnFree').textContent = fr ? '✋ 자유 모드 끄기' : '✋ 자유 모드';
+  $('cardFree').classList.toggle('hidden', !fr); $('cardRes').classList.toggle('hidden', fr); $('cardQueue').classList.toggle('hidden', fr);
+  if(fr) $('bench').innerHTML = '<p class="lbl" style="margin:0 0 2px">대기석 — 여기 있는 말을 끌어서 판 위에 놓아요</p>' + G.teams.map((tm, i) => {
+    const ps = G.pieces.filter(p => p.team === i), hm = ps.filter(p => p.node === 'home'), gl = ps.filter(p => p.node === 'goal').length;
+    return `<div class="brow"><span class="nm" style="color:${tm.color}">${tm.emoji} ${tm.name}</span>${hm.map(p => `<span class="tok" data-pid="${p.id}" style="background:${tm.color}" title="${p.idx}번 말">${tm.emoji}</span>`).join('') || '<span class="small">대기 말 없음</span>'}<span class="gl">🏁 ${gl}/${ps.length}</span></div>`;
+  }).join('');
+  if(fr) $('freeTurn').innerHTML = '<span class="small" style="align-self:center">지금 차례:</span>' + G.teams.map((tm, i) => `<button class="freeTeam ${i === G.turn ? 'on' : ''}" data-t="${i}" style="${i === G.turn ? `background:${tm.color};border-color:${tm.color}` : ''}">${tm.emoji} ${tm.name}</button>`).join('');
   const t = team(G.turn);
   $('turn').style.borderColor = t.color;
   $('tEm').style.background = t.color; $('tEm').textContent = t.emoji;
   $('tName').textContent = G.over ? '경기 끝!' : `${t.name} 차례`;
-  $('tMsg').textContent = G.over ? '새 게임을 눌러 다시 시작해요' : G.phase === 'throw' ? (G.queue.length ? '한 번 더! 윷을 던지고 결과를 눌러 주세요' : '윷을 던지고 나온 결과를 눌러 주세요') : '쓸 결과를 고르고, 반짝이는 말을 눌러 주세요';
+  $('tMsg').textContent = fr ? '자유 모드: 말을 끌어서 원하는 칸에 놓으세요' : G.over ? '새 게임을 눌러 다시 시작해요' : G.phase === 'throw' ? (G.queue.length ? '한 번 더! 윷을 던지고 결과를 눌러 주세요' : '윷을 던지고 나온 결과를 눌러 주세요') : '쓸 결과를 고르고, 반짝이는 말을 눌러 주세요';
   // 결과 버튼
   $('rbtns').innerHTML = RES.filter(r => r.k !== '빽도' || G.backdo).map(r =>
     `<button data-k="${r.k}" style="background:linear-gradient(180deg,${lighten(r.col, .15)},${r.col})" ${G.phase !== 'throw' || G.over ? 'disabled' : ''}>${r.k}${r.sticks.length ? `<span class="sticks">${r.sticks.map(c => `<i class="${c}"></i>`).join('')}</span>` : ''}<small>${r.d}</small></button>`).join('');
@@ -638,7 +677,89 @@ function render(){
 }
 $('rbtns').addEventListener('click', e => { const b = e.target.closest('button'); if(b && !b.disabled) onResult(b.dataset.k); });
 $('queue').addEventListener('click', e => { const b = e.target.closest('.chip'); if(!b || G.phase !== 'move' || busy) return; G.sel = +b.dataset.i; render(); });
-$('teams').addEventListener('click', e => { const t = e.target.closest('.tok.can'); if(t) onPieceClick(t.dataset.pid); });
+$('teams').addEventListener('click', e => { if(G.free) return; const t = e.target.closest('.tok.can'); if(t) onPieceClick(t.dataset.pid); });
+for(const id of ['teams', 'bench']) $(id).addEventListener('pointerdown', e => { const t = e.target.closest('.tok'); if(t) startDrag(e, t.dataset.pid); });
+
+/* ---------- 자유 모드: 끌어서 옮기기 ---------- */
+let drag = null;
+function nearestNode(cx, cy){
+  const r = $('board').getBoundingClientRect();
+  if(cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) return null;
+  const x = (cx - r.left) / r.width * 100, y = (cy - r.top) / r.height * 100;
+  let best = null, bd = 1e9;
+  for(const id in POS){ const d = Math.hypot(POS[id][0] - x, POS[id][1] - y); if(d < bd){ bd = d; best = id; } }
+  return bd < 9 ? best : null;
+}
+function zoneAt(cx, cy){ const el = document.elementFromPoint(cx, cy); const z = el && el.closest('#dropBar .zone'); return z ? z.dataset.zone : null; }
+function startDrag(e, pid){
+  if(!G || !G.free || busy || drag) return;
+  if(e.button !== undefined && e.button !== 0) return;
+  e.preventDefault();
+  const p = G.pieces.find(q => q.id === pid); if(!p) return;
+  const tm = team(p.team), w = $('board').getBoundingClientRect().width * .082;
+  const gh = document.createElement('div');
+  gh.id = 'ghost'; gh.className = 'piece';
+  gh.style.cssText = `width:${w}px;height:${w}px;font-size:${w * .45}px;left:${e.clientX}px;top:${e.clientY}px;background:radial-gradient(circle at 35% 30%, ${lighten(tm.color, .35)}, ${tm.color} 60%, ${darken(tm.color, .25)})`;
+  gh.innerHTML = `<span>${tm.emoji}</span><span class="num" style="font-size:${w * .2}px">${p.idx}</span>`;
+  document.body.appendChild(gh);
+  drag = { pid, gh, x0:e.clientX, y0:e.clientY, node:null, zone:null };
+  const el = $('p-' + pid); if(el && POS[p.node]) el.classList.add('dragging');
+  $('dropBar').classList.remove('hidden');
+  addEventListener('pointermove', onDragMove); addEventListener('pointerup', onDragEnd); addEventListener('pointercancel', onDragEnd);
+}
+function onDragMove(e){
+  if(!drag) return;
+  drag.gh.style.left = e.clientX + 'px'; drag.gh.style.top = e.clientY + 'px';
+  const z = zoneAt(e.clientX, e.clientY), n = z ? null : nearestNode(e.clientX, e.clientY);
+  if(z !== drag.zone){ document.querySelectorAll('#dropBar .zone').forEach(d => d.classList.toggle('over', d.dataset.zone === z)); drag.zone = z; }
+  if(n !== drag.node){ clearPreview(); if(n) $('n-' + n).classList.add('dest'); drag.node = n; }
+}
+function onDragEnd(e){
+  if(!drag) return;
+  removeEventListener('pointermove', onDragMove); removeEventListener('pointerup', onDragEnd); removeEventListener('pointercancel', onDragEnd);
+  const { pid, gh } = drag, moved = Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6;
+  const z = e.type === 'pointercancel' ? null : zoneAt(e.clientX, e.clientY);
+  const n = z || e.type === 'pointercancel' ? null : nearestNode(e.clientX, e.clientY);
+  gh.remove(); drag = null; clearPreview();
+  $('dropBar').classList.add('hidden'); document.querySelectorAll('#dropBar .zone').forEach(d => d.classList.remove('over'));
+  document.querySelectorAll('.piece.dragging').forEach(d => d.classList.remove('dragging'));
+  const p = G.pieces.find(q => q.id === pid);
+  const target = z || n;
+  if(!moved || !target || target === p.node){ placePieces(); return; }
+  snapshot();
+  p.node = target; p.trail = POS[target] ? [target] : [];
+  const where = target === 'home' ? '대기로 보냄' : target === 'goal' ? '<b>골인</b>' : `${BIG[target] || '칸'}(으)로 옮김`;
+  addLog(`✋ ${tName(p.team)} ${p.idx}번 말 ${where}`);
+  beep(target === 'goal' ? 'goal' : 'step');
+  freeRanks(p.team);
+  save(); render();
+}
+/* 자유 모드에서 골인 상태가 바뀌면 등수 다시 계산 */
+function freeRanks(t){
+  const all = i => G.pieces.filter(q => q.team === i).every(q => q.node === 'goal');
+  const before = G.order.length;
+  G.order = G.order.filter(all);
+  const changedDown = G.order.length < before;
+  if(changedDown){ G.over = false; if(G.phase === 'over') G.phase = 'throw'; }
+  if(all(t) && !G.order.includes(t)){
+    G.order.push(t); addLog(`🏆 <b>${tName(t)} ${G.order.length}등!</b>`);
+    const left = G.teams.map((_, i) => i).filter(i => !G.order.includes(i));
+    if(left.length <= 1){ if(left.length) G.order.push(left[0]); G.over = true; G.phase = 'over'; }
+    save(); render(); celebrate();
+  }
+}
+function setFree(on){
+  if(!G || busy) return;
+  snapshot();
+  G.free = on; G.queue = []; G.sel = 0;
+  if(!G.over) G.phase = 'throw';
+  if(!on && G.order.includes(G.turn) && !G.over) endTurn();
+  addLog(on ? '✋ 자유 모드 켬' : '🎲 윷 결과 모드로 돌아옴');
+  toast(on ? '✋ 자유 모드' : '🎲 윷 결과 모드', on ? '말을 끌어서 옮기세요' : '결과를 누르고 말을 눌러요', on ? '#e8590c' : '#1971c2', 1200);
+  save(); render();
+}
+$('btnFree').onclick = () => setFree(!G.free);
+$('freeTurn').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if(!b) return; G.turn = +b.dataset.t; save(); render(); });
 
 /* ---------- 효과 ---------- */
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -732,14 +853,14 @@ addEventListener('keydown', e => {
   if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); undo(); return; }
   const map = { '1':'도', '2':'개', '3':'걸', '4':'윷', '5':'모', '0':'빽도', 'n':'낙' };
   const k = map[e.key.toLowerCase()];
-  if(k && G && (k !== '빽도' || G.backdo)) onResult(k);
+  if(k && G && !G.free && (k !== '빽도' || G.backdo)) onResult(k);
 });
 
 /* 시작 */
 drawBoard();
 if(load()){ const v = validG(G); if(v){ G = v; } buildPieces(); save(); render(); if(G.over) celebrate(); else if(G.log.length > 1) toast('이어서 해요', '저장된 게임을 불러왔어요', '#2f7d32', 1600); }
 else { newGame(4, 3, [], false); openSetup(); }
-window.__yut = { get G(){ return G; }, validG, useG, onResult, onPieceClick, routeFor, nextPath, newGame, undo };
+window.__yut = { get G(){ return G; }, setFree, validG, useG, onResult, onPieceClick, routeFor, nextPath, newGame, undo };
 </script>
 </body>
 </html>
