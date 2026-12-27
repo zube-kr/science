@@ -1873,6 +1873,7 @@ const MOON_LANDING_URL = "moon-landing-game.html";
 const SKI_JUMP_URL = "ski-jump-game.html";
 const CLAY_URL = "clay-shooting.html";
 const BASKETBALL_URL = "basketball-game.html";
+const YUT_URL = "yut-board.html";
 
 // ⚠️ seongdan-seongun.html을 GitHub(Pages)에 올린 뒤, 아래 주소를 그 주소로 바꿔주세요.
 const SEONGDAN_SEONGUN_URL = "seongdan-seongun.html";
@@ -2033,6 +2034,12 @@ const topicsData = {
         title: "🏀 농구 직관 챌린지 — 규칙 배우며 5대5 경기",
         desc: "프로농구 직관 전에 규칙을 미리 익히는 5대5 농구 게임입니다. 슛 게이지 타이밍으로 2점·3점 슛을 넣고, 슈팅 파울·앤드원·자유투·팀 파울 보너스·U파울·공격자 파울·24초 샷클락(공격 리바운드 14초)·5반칙 퇴장까지 일어날 때마다 심판 판정과 해설이 나와요. 진짜 전광판 보는 법도 배우고, 관전 모드로 AI 경기를 지켜볼 수도 있어요. 우리 팀 득점 × 난이도로 명예의 전당에 도전!",
         url: BASKETBALL_URL,
+        ready: true
+      },
+      {
+        title: "🎲 아화 어울림 윷놀이판 — 학생회 어울림 프로그램",
+        desc: "진짜 윷을 던지고, 나온 결과(도·개·걸·윷·모)를 누른 뒤 움직일 말만 누르면 판이 알아서 움직여요. 2~4팀, 팀마다 말 2~4개(기본 4팀·3개). 윷·모 한 번 더, 잡기, 업기, 모·뒷모·방 지름길, 골인과 등수까지 자동으로 처리하고, 잘못 누르면 되돌리기도 돼요. 칠판 화면이나 TV에 띄워 놓고 함께 즐겨요!",
+        url: YUT_URL,
         ready: true
       }
     ]
@@ -3403,7 +3410,8 @@ const ARCADE_BOARDS = [
 ];
 const ARCADE_FREE = [
   { url:DALMUTI_URL,   icon:"🃏", name:"달무티 게임",         desc:"방 코드로 친구들과 함께 즐기는 4인 실시간 카드 게임", colors:["#f59e0b","#b45309"] },
-  { url:CHESS_BOT_URL, icon:"♞",  name:"과학 체스", desc:"6단계 과학자 봇과 3D 우주 보드에서 겨루는 체스",       colors:["#64748b","#1e293b"] }
+  { url:CHESS_BOT_URL, icon:"♞",  name:"과학 체스", desc:"6단계 과학자 봇과 3D 우주 보드에서 겨루는 체스",       colors:["#64748b","#1e293b"] },
+  { url:YUT_URL,       icon:"🎲", name:"어울림 윷놀이판", desc:"실제 윷을 던지고 결과만 누르면 말이 알아서 움직이는 4팀 윷놀이판", colors:["#d9a441","#8a5a12"] }
 ];
 
 const arcEls = { grid:null, free:null, hero:null, status:null, refresh:null };
