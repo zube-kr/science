@@ -1427,6 +1427,7 @@ body.frame-mode .frameview-header{
       <li onclick="openQuickLink('teacher-tools', {title:'📄 각종문서변환', url: DOC_TOOLS_URL, ready:true})"><svg class="ico" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>각종문서변환</li>
       <li onclick="openSubject('learning-growth')"><svg class="ico" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>학습성장관리</li>
       <li onclick="openSubject('event-ops')"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9.5 14.5 2 2 3.5-3.5"/></svg>각종행사운영</li>
+      <li onclick="openQuickLink('video-player', {title:'🎬 수업·행사 영상 플레이어', url: VIDEO_PLAYER_URL, ready:true})"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>영상 플레이어</li>
     </ul>
   </details>
 
@@ -1913,6 +1914,7 @@ const SPACE_ASTRONAUT_URL = "space-astronaut-game.html";
 const HWP_TO_PDF_URL = "hwp-to-pdf.html";
 const PDF_ROTATE_URL = "pdf-rotate.html";
 const DOC_TOOLS_URL = "doc-tools.html";
+const VIDEO_PLAYER_URL = "video-player.html";
 const SANGJEOM_MARKET_URL = "sangjeom-market.html";
 const QUESTION_FESTIVAL_URL = "question-festival.html";
 const QUESTION_FESTIVAL_PRACTICE_URL = "question-festival-practice.html";
@@ -2119,9 +2121,26 @@ const topicsData = {
       }
     ]
   },
+  "video-player": {
+    title: "🎬 수업·행사 영상 플레이어",
+    posts: [
+      {
+        title: "🎬 수업·행사 영상 플레이어",
+        desc: "유튜브 링크만 넣으면 관련 영상 추천 없이 깔끔하게 재생해요. 시작·끝 시간을 정해 필요한 구간만 반복(예: 애국가 1절), 전체 화면, 재생 속도·소리 조절, 자주 쓰는 영상 목록 저장, 같은 설정으로 여는 공유 링크까지. 영상을 내려받지 않고 유튜브 공식 플레이어로 재생해요.",
+        url: VIDEO_PLAYER_URL,
+        ready: true
+      }
+    ]
+  },
   "event-ops": {
     title: "🎉 각종행사운영",
     posts: [
+      {
+        title: "🎬 수업·행사 영상 플레이어",
+        desc: "유튜브 링크만 넣으면 관련 영상 추천 없이 깔끔하게 재생해요. 시작·끝 시간을 정해 필요한 구간만 반복(예: 애국가 1절), 전체 화면, 재생 속도·소리 조절, 자주 쓰는 영상 목록 저장, 같은 설정으로 여는 공유 링크까지. 영상을 내려받지 않고 유튜브 공식 플레이어로 재생해요.",
+        url: VIDEO_PLAYER_URL,
+        ready: true
+      },
       {
         title: "🌊 부산 체험학습 프리뷰 — 블루라인파크·구포국수·엑스더스카이·증권박물관",
         desc: "현장체험학습 2일차(12. 24.) 부산 일정을 미리 보는 페이지예요. 동해남부선 옛 철길이 해변열차가 된 블루라인파크의 유래(송정→청사포→미포), 구포국수의 역사와 중면·멸치 육수의 특징(감칠맛의 과학), 국내 2번째로 높은 전망대 엑스더스카이(건물 높이 비교, 기압과 귀 먹먹함), 금융중심지 부산국제금융센터(BIFC)와 증권박물관의 유래, 그리고 O/X 미니 퀴즈 8문항이 들어 있어요.",

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수업·행사 영상 플레이어</title>
+<style>
+  :root{
+    --bg:#F6F4FD; --card:#FFFFFF; --ink:#24213A; --ink-soft:#67637E; --line:#E2DEF2;
+    --pri:#6246EA; --pri-soft:#EEEAFD; --red:#D8493B; --red-soft:#FDEAE7; --green:#1F9D61; --green-soft:#E3F5EC;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#12111c; --card:#1c1a2b; --ink:#ECEAF7; --ink-soft:#ABA6C6; --line:#302c48; --pri:#8f7bff; --pri-soft:#272246; --red:#ff7b6b; --red-soft:#3a1f1d; --green:#4fd18f; --green-soft:#173126; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
+  .wrap{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+  header .ic{font-size:32px}
+  h1{font-size:23px;margin:0}
+  .sub{color:var(--ink-soft);font-size:14px;margin:4px 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+  button,select,input{font:inherit;color:inherit}
+  button{cursor:pointer;border-radius:10px;border:0}
+  .btn{background:var(--pri);color:#fff;font-weight:700;padding:9px 16px;font-size:15px}
+  .btn.ghost{background:var(--card);color:var(--pri);border:1.5px solid var(--pri)}
+  .btn.sm{padding:6px 11px;font-size:13px}
+  .btn.plain{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .url-row{display:flex;gap:8px}
+  .url-row input{flex:1;min-width:0;font-size:16px;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+  input:focus,select:focus{outline:2px solid var(--pri);outline-offset:1px;border-color:transparent}
+  .msg{font-size:14px;margin-top:8px;min-height:1px}
+  .msg.err{color:var(--red)} .msg.ok{color:var(--green)}
+  .hint{font-size:12.5px;color:var(--ink-soft);margin-top:6px}
+  .stage{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9}
+  .stage:fullscreen{border-radius:0;aspect-ratio:auto;width:100vw;height:100vh}
+  .stage #player,.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .stage .empty{position:absolute;inset:0;display:grid;place-items:center;color:#c9c6dc;text-align:center;padding:20px;font-size:15px}
+  .now{display:flex;align-items:center;gap:10px;margin:10px 2px 0;flex-wrap:wrap}
+  .now b{font-size:16px;flex:1;min-width:200px}
+  .now .time{font-variant-numeric:tabular-nums;color:var(--ink-soft);font-size:14px}
+  .ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field label{display:block;font-weight:700;font-size:13.5px;margin-bottom:5px}
+  .seg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .seg input{width:92px;padding:7px 9px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-variant-numeric:tabular-nums}
+  select{padding:7px 9px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+  .toggle{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14px;cursor:pointer;user-select:none}
+  .toggle input{width:18px;height:18px;accent-color:var(--pri)}
+  .vol{display:flex;align-items:center;gap:6px}
+  .vol input{width:120px;accent-color:var(--pri)}
+  h2{font-size:17px;margin:0 0 10px}
+  .list{list-style:none;padding:0;margin:0}
+  .list li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+  .list li:last-child{border:0}
+  .list img{width:96px;height:54px;object-fit:cover;border-radius:8px;flex:none;background:#000}
+  .list .info{flex:1;min-width:0}
+  .list .t{font-weight:700;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .list .m{font-size:12.5px;color:var(--ink-soft)}
+  .empty-list{color:var(--ink-soft);font-size:14px;padding:6px 0}
+  .share{display:flex;gap:8px;margin-top:8px}
+  .share input{flex:1;min-width:0;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-size:13px;color:var(--ink-soft)}
+  .note{font-size:13px;color:var(--ink-soft);line-height:1.65}
+  .note b{color:var(--ink)}
+  .hidden{display:none!important}
+  @media (max-width:640px){ .grid{grid-template-columns:1fr} h1{font-size:20px} .url-row{flex-wrap:wrap} .url-row .btn{flex:1} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="ic">🎬</span><h1>수업·행사 영상 플레이어</h1></header>
+  <p class="sub">유튜브 링크를 넣으면 관련 영상 추천 없이 깔끔하게 재생해요. 필요한 구간만 반복하거나 전체 화면으로 수업·행사에서 바로 틀 수 있어요.</p>
+
+  <section class="card">
+    <div class="url-row">
+      <input id="url" type="url" inputmode="url" autocomplete="off" placeholder="유튜브 링크를 붙여 넣으세요 (예: https://youtu.be/…)">
+      <button class="btn" id="load" type="button">▶ 불러오기</button>
+      <button class="btn plain" id="clear" type="button">지우기</button>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="hint">영상·Shorts·라이브·재생목록 링크, 시작 시간이 붙은 링크(…?t=80)도 쓸 수 있어요.</div>
+  </section>
+
+  <section class="card">
+    <div class="stage" id="stage">
+      <div class="empty" id="empty">위에 링크를 넣고 [불러오기]를 누르면 여기에서 재생돼요.</div>
+      <div id="player"></div>
+    </div>
+    <div class="now"><b id="vtitle">영상이 없어요</b><span class="time" id="vtime"></span></div>
+    <div class="ctrls">
+      <button class="btn" id="play" type="button" disabled>▶ 재생</button>
+      <button class="btn plain" id="restart" type="button" disabled>⏮ 처음(구간 시작)부터</button>
+      <button class="btn plain" id="full" type="button" disabled>⛶ 전체 화면</button>
+      <label class="vol" title="소리 크기">🔊 <input type="range" id="vol" min="0" max="100" value="100"></label>
+      <select id="rate" title="재생 속도"><option value="0.5">0.5배</option><option value="0.75">0.75배</option><option value="1" selected>보통 속도</option><option value="1.25">1.25배</option><option value="1.5">1.5배</option><option value="2">2배</option></select>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>✂️ 구간과 반복</h2>
+    <div class="grid">
+      <div class="field">
+        <label>시작 (분:초)</label>
+        <div class="seg"><input id="s" placeholder="0:00" inputmode="numeric"><button class="btn sm ghost" id="sNow" type="button" disabled>지금 위치로</button></div>
+      </div>
+      <div class="field">
+        <label>끝 (분:초, 비우면 끝까지)</label>
+        <div class="seg"><input id="e" placeholder="끝까지" inputmode="numeric"><button class="btn sm ghost" id="eNow" type="button" disabled>지금 위치로</button></div>
+      </div>
+    </div>
+    <div class="ctrls">
+      <label class="toggle"><input type="checkbox" id="loop"> 🔁 반복 재생 (구간을 계속 되풀이)</label>
+      <button class="btn sm plain" id="segClear" type="button">구간 지우기</button>
+    </div>
+    <div class="hint">예: 애국가 1절만 → 시작 0:05, 끝 1:00. 재생하면서 [지금 위치로]를 누르면 편하게 정할 수 있어요.</div>
+  </section>
+
+  <section class="card">
+    <h2>📌 내 영상 목록 <small style="font-weight:500;color:var(--ink-soft);font-size:12.5px">— 이 브라우저에 저장돼요</small></h2>
+    <div class="ctrls" style="margin-top:0;margin-bottom:8px">
+      <button class="btn sm" id="save" type="button" disabled>＋ 지금 영상(구간 포함) 저장</button>
+    </div>
+    <ul class="list" id="list"></ul>
+    <h2 style="margin-top:14px">🔗 공유 링크</h2>
+    <div class="note">지금 영상과 구간·반복 설정이 담긴 링크예요. 다른 컴퓨터(강당·교실)에서 열면 같은 설정으로 바로 준비돼요.</div>
+    <div class="share"><input id="shareUrl" readonly placeholder="영상을 불러오면 만들어져요"><button class="btn sm" id="copy" type="button" disabled>복사</button></div>
+  </section>
+
+  <section class="card note">
+    <b>알아 두세요</b><br>
+    · 이 플레이어는 유튜브 영상을 유튜브 공식 플레이어로 <b>재생만</b> 해요. 영상을 내려받지 않아요.<br>
+    · 영상 주인이 다른 사이트 재생을 막아 둔 영상은 여기서 열리지 않아요. 그럴 땐 [유튜브에서 열기]를 눌러 주세요.<br>
+    · 인터넷이 없는 곳에서 써야 한다면 정식 경로를 이용하세요: 애국가 등 국가상징 자료는 행정안전부 국가상징 자료실, 선생님이 올린 영상은 YouTube Studio에서 원본 받기, 그 밖의 영상은 유튜브 프리미엄 오프라인 저장이나 제작자 허락.
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const LS = "class-video-list-v1";
+const st = { id: null, list: null, title: "", ready: false, player: null, apiReady: false, pending: null, timer: null };
+
+/* ---------- 링크 · 시간 읽기 ---------- */
+function parseTime(t) {
+  if (t == null || t === "") return null;
+  t = String(t).trim();
+  if (/^\d+(\.\d+)?$/.test(t)) return +t;
+  let m = t.match(/^(?:(\d+):)?(\d{1,2}):(\d{1,2}(?:\.\d+)?)$/);
+  if (m) return (+(m[1] || 0)) * 3600 + (+m[2]) * 60 + (+m[3]);
+  m = t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/i);
+  if (m && (m[1] || m[2] || m[3])) return (+(m[1] || 0)) * 3600 + (+(m[2] || 0)) * 60 + (+(m[3] || 0));
+  return NaN;
+}
+function fmt(sec) {
+  if (sec == null || isNaN(sec)) return "";
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0");
+}
+function parseYT(raw) {
+  const s = String(raw || "").trim();
+  if (/^[\w-]{11}$/.test(s)) return { id: s };
+  let u; try { u = new URL(/^https?:\/\//i.test(s) ? s : "https://" + s); } catch (e) { return null; }
+  const host = u.hostname.toLowerCase().replace(/^(www|m|music)\./, "");
+  let id = null;
+  if (host === "youtu.be") id = u.pathname.slice(1).split("/")[0];
+  else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+    id = u.searchParams.get("v");
+    if (!id) { const m = u.pathname.match(/^\/(?:shorts|live|embed|v)\/([\w-]{11})/); if (m) id = m[1]; }
+  } else return null;
+  const list = u.searchParams.get("list");
+  if (id && !/^[\w-]{11}$/.test(id)) id = null;
+  if (!id && !list) return null;
+  const t = parseTime(u.searchParams.get("t") || u.searchParams.get("start"));
+  return { id, list, start: isNaN(t) ? null : t };
+}
+
+/* ---------- 유튜브 공식 플레이어 ---------- */
+function loadApi() {
+  if (window.YT && window.YT.Player) { st.apiReady = true; return; }
+  window.onYouTubeIframeAPIReady = () => { st.apiReady = true; if (st.pending) { const p = st.pending; st.pending = null; open(p); } };
+  const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api";
+  s.onerror = () => showMsg("유튜브에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.", "err");
+  document.head.appendChild(s);
+}
+function seg() {
+  const a = parseTime($("s").value), b = parseTime($("e").value);
+  return { s: a == null || isNaN(a) ? 0 : a, e: b == null || isNaN(b) ? null : b };
+}
+function open(v) {
+  if (!st.apiReady) { st.pending = v; showMsg("플레이어를 준비하는 중…"); return; }
+  st.id = v.id || null; st.list = v.list || null; st.title = ""; st.ready = false;
+  if (v.start != null) $("s").value = fmt(v.start);
+  const { s } = seg();
+  $("empty").classList.add("hidden");
+  const cue = () => {
+    if (st.id) st.player.cueVideoById({ videoId: st.id, startSeconds: s });
+    else st.player.cuePlaylist({ listType: "playlist", list: st.list });
+  };
+  if (!st.player) {
+    st.player = new YT.Player("player", {
+      playerVars: { rel: 0, playsinline: 1, modestbranding: 1, iv_load_policy: 3, fs: 1 },
+      events: {
+        onReady: () => { st.ready = true; applyVol(); cue(); enable(true); },
+        onStateChange: onState,
+        onError: onErr,
+      },
+    });
+  } else { cue(); enable(true); }
+  showMsg(""); updateShare();
+}
+function onState(e) {
+  const S = YT.PlayerState;
+  if (e.data === S.CUED || e.data === S.PLAYING) {
+    const d = st.player.getVideoData ? st.player.getVideoData() : null;
+    if (d && d.title) { st.title = d.title; if (!st.id && d.video_id) st.id = d.video_id; }
+    $("vtitle").textContent = st.title || "영상";
+  }
+  $("play").textContent = e.data === S.PLAYING ? "⏸ 일시 정지" : "▶ 재생";
+  if (e.data === S.ENDED && $("loop").checked) { st.player.seekTo(seg().s, true); st.player.playVideo(); }
+}
+function onErr(e) {
+  const why = { 2: "링크가 올바르지 않아요.", 5: "이 브라우저에서 재생할 수 없는 영상이에요.", 100: "영상을 찾을 수 없어요(삭제되었거나 비공개).", 101: "영상 주인이 다른 사이트에서 재생하지 못하게 막아 두었어요.", 150: "영상 주인이 다른 사이트에서 재생하지 못하게 막아 두었어요." }[e.data] || "재생할 수 없는 영상이에요.";
+  const link = st.id ? `https://www.youtube.com/watch?v=${st.id}` : st.list ? `https://www.youtube.com/playlist?list=${st.list}` : "";
+  showMsg(why + (link ? ` <a href="${link}" target="_blank" rel="noopener">유튜브에서 열기 ↗</a>` : ""), "err", true);
+}
+// 끝 시간 지키기 + 시간 표시
+setInterval(() => {
+  const p = st.player; if (!p || !st.ready || !p.getCurrentTime) return;
+  const t = p.getCurrentTime(), d = p.getDuration ? p.getDuration() : 0, { s, e } = seg();
+  $("vtime").textContent = d ? `${fmt(t)} / ${fmt(d)}` + (e != null || s ? ` · 구간 ${fmt(s)}~${e != null ? fmt(e) : "끝"}` : "") : "";
+  if (e != null && e > s && t >= e && p.getPlayerState() === YT.PlayerState.PLAYING) {
+    if ($("loop").checked) p.seekTo(s, true); else { p.pauseVideo(); p.seekTo(s, true); }
+  }
+}, 250);
+
+/* ---------- 조작 ---------- */
+function enable(on) { ["play", "restart", "full", "sNow", "eNow", "save", "copy"].forEach(id => $(id).disabled = !on); }
+function showMsg(t, cls, html) { const m = $("msg"); m.className = "msg" + (cls ? " " + cls : ""); if (html) m.innerHTML = t; else m.textContent = t; }
+function load() {
+  const v = parseYT($("url").value);
+  if (!v) { showMsg("유튜브 링크를 알아보지 못했어요. 주소를 다시 확인해 주세요.", "err"); return; }
+  open(v);
+}
+$("load").onclick = load;
+$("url").addEventListener("keydown", e => { if (e.key === "Enter") load(); });
+$("url").addEventListener("paste", () => setTimeout(() => { if (parseYT($("url").value)) load(); }, 0));
+$("clear").onclick = () => { $("url").value = ""; $("url").focus(); showMsg(""); };
+$("play").onclick = () => { const p = st.player; if (!p) return; p.getPlayerState() === YT.PlayerState.PLAYING ? p.pauseVideo() : p.playVideo(); };
+$("restart").onclick = () => { const p = st.player; if (!p) return; p.seekTo(seg().s, true); p.playVideo(); };
+$("full").onclick = () => { const s = $("stage"); (s.requestFullscreen || s.webkitRequestFullscreen || (() => {})).call(s); };
+$("rate").onchange = () => st.player && st.player.setPlaybackRate(+$("rate").value);
+function applyVol() { if (st.player && st.player.setVolume) { st.player.setVolume(+$("vol").value); if (+$("vol").value > 0 && st.player.unMute) st.player.unMute(); } }
+$("vol").oninput = applyVol;
+$("sNow").onclick = () => { if (st.player) { $("s").value = fmt(st.player.getCurrentTime()); updateShare(); } };
+$("eNow").onclick = () => { if (st.player) { $("e").value = fmt(st.player.getCurrentTime()); updateShare(); } };
+$("segClear").onclick = () => { $("s").value = ""; $("e").value = ""; updateShare(); };
+["s", "e"].forEach(id => $(id).addEventListener("change", () => {
+  const t = parseTime($(id).value);
+  if ($(id).value && isNaN(t)) { showMsg("시간은 1:20 이나 80 처럼 적어 주세요.", "err"); return; }
+  if ($(id).value) $(id).value = fmt(t);
+  const { s, e } = seg(); if (e != null && e <= s) showMsg("끝 시간이 시작 시간보다 뒤여야 해요.", "err"); else showMsg("");
+  updateShare();
+}));
+$("loop").onchange = updateShare;
+document.addEventListener("keydown", e => {
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || !st.player) return;
+  if (e.key === " ") { e.preventDefault(); $("play").click(); }
+  if (e.key === "f" || e.key === "F") $("full").click();
+});
+
+/* ---------- 공유 링크 ---------- */
+function shareUrl() {
+  if (!st.id && !st.list) return "";
+  const u = new URL(location.href.split("?")[0]), { s, e } = seg();
+  if (st.id) u.searchParams.set("v", st.id); if (st.list) u.searchParams.set("list", st.list);
+  if (s) u.searchParams.set("s", Math.round(s)); if (e != null) u.searchParams.set("e", Math.round(e));
+  if ($("loop").checked) u.searchParams.set("loop", "1");
+  return u.toString();
+}
+function updateShare() { $("shareUrl").value = shareUrl(); }
+$("copy").onclick = async () => {
+  const v = shareUrl(); if (!v) return;
+  try { await navigator.clipboard.writeText(v); } catch (e) { $("shareUrl").select(); try { document.execCommand("copy"); } catch (x) {} }
+  $("copy").textContent = "복사됨 ✓"; setTimeout(() => $("copy").textContent = "복사", 1500);
+};
+
+/* ---------- 내 영상 목록 (이 브라우저) ---------- */
+function getList() { try { return JSON.parse(localStorage.getItem(LS) || "[]"); } catch (e) { return []; } }
+function setList(a) { try { localStorage.setItem(LS, JSON.stringify(a)); } catch (e) {} }
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function drawList() {
+  const a = getList();
+  $("list").innerHTML = a.length ? a.map((x, i) => `<li>
+      ${x.id ? `<img src="https://i.ytimg.com/vi/${esc(x.id)}/mqdefault.jpg" alt="" loading="lazy">` : `<img alt="">`}
+      <div class="info"><div class="t">${esc(x.title || x.id || "재생목록")}</div>
+        <div class="m">${x.s || x.e != null ? `구간 ${fmt(x.s || 0)}~${x.e != null ? fmt(x.e) : "끝"}` : "처음부터 끝까지"}${x.loop ? " · 🔁 반복" : ""}</div></div>
+      <button class="btn sm" data-play="${i}" type="button">▶ 열기</button>
+      <button class="btn sm plain" data-del="${i}" type="button" title="목록에서 빼기">✕</button></li>`).join("")
+    : '<li class="empty-list">아직 저장한 영상이 없어요. 자주 쓰는 영상(애국가, 행사 영상, 수업 영상)을 저장해 두면 바로 열 수 있어요.</li>';
+  $("list").querySelectorAll("[data-play]").forEach(b => b.onclick = () => {
+    const x = getList()[+b.dataset.play]; if (!x) return;
+    $("s").value = x.s ? fmt(x.s) : ""; $("e").value = x.e != null ? fmt(x.e) : ""; $("loop").checked = !!x.loop;
+    $("url").value = x.id ? `https://youtu.be/${x.id}` : `https://www.youtube.com/playlist?list=${x.list}`;
+    open({ id: x.id, list: x.list }); window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  $("list").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { const a2 = getList(); a2.splice(+b.dataset.del, 1); setList(a2); drawList(); });
+}
+$("save").onclick = () => {
+  if (!st.id && !st.list) return;
+  const { s, e } = seg(), a = getList();
+  a.unshift({ id: st.id, list: st.list, title: st.title || $("vtitle").textContent, s, e, loop: $("loop").checked, ts: Date.now() });
+  setList(a.slice(0, 50)); drawList(); showMsg("내 영상 목록에 저장했어요.", "ok");
+};
+
+/* ---------- 시작 ---------- */
+loadApi(); drawList();
+(function fromQuery() {
+  const q = new URLSearchParams(location.search), v = q.get("v"), list = q.get("list");
+  if (!v && !list) return;
+  if (q.get("s")) $("s").value = fmt(+q.get("s")); if (q.get("e")) $("e").value = fmt(+q.get("e"));
+  $("loop").checked = q.get("loop") === "1";
+  $("url").value = v ? `https://youtu.be/${v}` : `https://www.youtube.com/playlist?list=${list}`;
+  if ((v && /^[\w-]{11}$/.test(v)) || list) open({ id: v, list });
+})();
+</script>
+</body>
+</html>
